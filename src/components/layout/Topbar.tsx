@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { ETIQUETA_ROL } from "@/lib/permisos";
 import type { SeccionMenu } from "@/lib/menu";
 import { NavContenido } from "./NavContenido";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function Topbar({ nombre, rol, secciones }: { nombre: string; rol: string; secciones: SeccionMenu[] }) {
   const [abierto, setAbierto] = useState(false);
@@ -36,6 +37,7 @@ export function Topbar({ nombre, rol, secciones }: { nombre: string; rol: string
       </Sheet>
 
       <div className="flex-1" />
+      <ThemeToggle />
       <div className="hidden text-right leading-tight sm:block">
         <p className="text-sm font-semibold">{nombre}</p>
         <p className="text-xs text-muted-foreground">{ETIQUETA_ROL[rol] ?? rol}</p>

@@ -1,6 +1,6 @@
 # Super MU
 
-Sistema administrativo para la papelería Super MU: ventas, compras, inventario, caja y reportes.
+Sistema administrativo para la papelería Super MU: **vender, comprar, controlar el inventario y la caja, y saber cuánto se ganó.**
 
 ## Puesta en marcha
 
@@ -12,9 +12,23 @@ npm run db:seed             # roles, categorías y administrador inicial
 npm run dev                 # http://localhost:3000
 ```
 
+Administrador inicial: `admin@supermu.com` / `Admin12345` (cámbiala al entrar).
+
 Si vas a servir el sitio por https, pon `COOKIE_SECURE="true"` en `.env`. Por http (red local) déjalo en `false`, o el navegador descarta la sesión.
 
-Administrador inicial: `admin@supermu.com` / `Admin12345` (cámbiala al entrar).
+## Qué incluye
+
+| Módulo | Qué hace |
+|---|---|
+| **Dashboard** | Ventas, ganancia, gastos y utilidad del mes, deuda a proveedores, alertas de stock, gráfica de 30 días |
+| **Ventas** | Punto de venta con escáner, descuento, pago dividido y cambio; historial, ticket imprimible, anulación y devoluciones |
+| **Inventario** | Productos y categorías (importación CSV), movimientos, ajustes y conteo físico, alertas de reposición con pedido por WhatsApp |
+| **Compras** | Compras a proveedores con abonos y anulación; proveedores con su saldo |
+| **Caja** | Apertura y cierre de turno que cuadra, ingresos/egresos/retiros, gastos |
+| **Reportes** | Ventas, inventario, compras, rentabilidad y gastos, con exportación a Excel (CSV) |
+| **Administración** | Usuarios y auditoría de todo lo que pasa |
+
+Atajos del punto de venta: `F2` buscar/escanear · `F9` cobrar.
 
 ## Scripts
 
@@ -25,6 +39,7 @@ Administrador inicial: `admin@supermu.com` / `Admin12345` (cámbiala al entrar).
 | `npm run typecheck` | Revisa tipos |
 | `npm run db:demo` | Llena la BD de desarrollo con datos de demostración a gran escala (2.000 productos, ~6.500 ventas, compras, caja y gastos). Reemplaza los datos de negocio, no toca usuarios |
 | `npm run db:demo -- --productos 5000 --dias 365` | Lo mismo con otro volumen |
+| `npm run db:backup` | Copia de seguridad de la base en `backups/` (una por día, conserva 14). También se hace sola la primera vez que alguien entra cada día |
 | `npm run db:reset` | Borra y recrea la BD de desarrollo con el seed |
 
 ## Documentación

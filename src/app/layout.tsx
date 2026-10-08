@@ -11,9 +11,15 @@ export const metadata: Metadata = {
   description: "Sistema administrativo de la papelería Super MU",
 };
 
+// Aplica el tema guardado (o el del sistema) antes de pintar, para evitar el parpadeo.
+const SCRIPT_TEMA = `try{var t=localStorage.getItem("mu_tema");if(t==="oscuro"||(t!=="claro"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${nunito.variable} ${fredoka.variable}`}>
+    <html lang="es" className={`${nunito.variable} ${fredoka.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+      </head>
       <body>
         {children}
         <Toaster richColors position="top-right" />

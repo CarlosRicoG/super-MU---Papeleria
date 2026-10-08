@@ -61,7 +61,7 @@ export function ProveedoresVista({ resumen }: { resumen: ResumenProveedores }) {
 
   const tarjetas = [
     { titulo: "Proveedores activos", valor: String(resumen.activos), Icon: Users, tono: "bg-secondary text-primary" },
-    { titulo: "Deuda total", valor: formatCOP(resumen.saldoPendiente), Icon: Wallet, tono: "bg-accent/35 text-amber-900" },
+    { titulo: "Deuda total", valor: formatCOP(resumen.saldoPendiente), Icon: Wallet, tono: "bg-accent/35 text-warning" },
     { titulo: "Con saldo por pagar", valor: String(resumen.proveedoresConSaldo), Icon: Truck, tono: "bg-coral/20 text-destructive" },
   ];
 
@@ -144,7 +144,7 @@ export function ProveedoresVista({ resumen }: { resumen: ResumenProveedores }) {
                     {!p.activo ? (
                       <Badge variant="secondary">Inactivo</Badge>
                     ) : p.saldoPendiente > 0 ? (
-                      <Badge className="bg-accent/35 text-amber-900 hover:bg-accent/35">{formatCOP(p.saldoPendiente)}</Badge>
+                      <Badge className="bg-accent/35 text-warning hover:bg-accent/35">{formatCOP(p.saldoPendiente)}</Badge>
                     ) : (
                       <Badge className="bg-mint/25 text-success hover:bg-mint/25">Al día</Badge>
                     )}

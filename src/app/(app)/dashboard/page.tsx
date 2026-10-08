@@ -48,9 +48,9 @@ export default async function DashboardPage() {
         <Kpi titulo={`Ventas de ${mesNombre}`} valor={formatCOP(d.mes.total)} detalle={`${d.mes.ventas.toLocaleString("es-CO")} ventas · ticket ${formatCOP(d.mes.ticketPromedio)}`} Icon={TrendingUp} tono="bg-secondary text-primary" variacion={d.mes.variacionPct} />
         <Kpi titulo="Ganancia del mes" valor={formatCOP(d.mes.ganancia)} detalle={`Margen del ${margen}% sobre lo vendido`} Icon={PiggyBank} tono="bg-mint/25 text-success" />
         <Kpi titulo="Gastos del mes" valor={formatCOP(d.gastosMes)} detalle="Arriendo, servicios, nómina y otros" Icon={Receipt} tono="bg-coral/20 text-destructive" />
-        <Kpi titulo="Utilidad aproximada" valor={formatCOP(utilidad)} detalle="Ganancia menos gastos del mes" Icon={Banknote} tono={utilidad >= 0 ? "bg-accent/35 text-amber-900" : "bg-coral/20 text-destructive"} />
+        <Kpi titulo="Utilidad aproximada" valor={formatCOP(utilidad)} detalle="Ganancia menos gastos del mes" Icon={Banknote} tono={utilidad >= 0 ? "bg-accent/35 text-warning" : "bg-coral/20 text-destructive"} />
         <Kpi titulo="Valor del inventario" valor={formatCOP(d.inventario.valorInventario)} detalle={`${d.inventario.total.toLocaleString("es-CO")} productos activos`} Icon={Boxes} tono="bg-secondary text-primary" />
-        <Kpi titulo="Deuda a proveedores" valor={formatCOP(d.deudaProveedores.total)} detalle={`${d.deudaProveedores.compras} ${d.deudaProveedores.compras === 1 ? "compra pendiente" : "compras pendientes"} de pago`} Icon={Truck} tono="bg-accent/35 text-amber-900" />
+        <Kpi titulo="Deuda a proveedores" valor={formatCOP(d.deudaProveedores.total)} detalle={`${d.deudaProveedores.compras} ${d.deudaProveedores.compras === 1 ? "compra pendiente" : "compras pendientes"} de pago`} Icon={Truck} tono="bg-accent/35 text-warning" />
       </section>
 
       <section className="grid gap-4 lg:grid-cols-3">
@@ -65,7 +65,7 @@ export default async function DashboardPage() {
         <TarjetaAlerta
           titulo="Stock bajo"
           cantidad={d.inventario.bajos}
-          tono="bg-accent/40 text-amber-900"
+          tono="bg-accent/40 text-warning"
           href="/inventario/productos?stock=BAJO"
           vacio="Ningún producto por debajo de su mínimo."
           filas={d.alertas.bajos.map((p) => ({ id: p.id, nombre: p.nombre, detalle: `${p.stockActual} de ${p.stockMinimo} ${p.unidad}` }))}

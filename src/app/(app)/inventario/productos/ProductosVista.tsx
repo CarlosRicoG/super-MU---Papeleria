@@ -24,7 +24,7 @@ const PAGE_SIZE = 15;
 
 const ESTILO_ESTADO: Record<EstadoStock, { texto: string; clase: string }> = {
   DISPONIBLE: { texto: "Disponible", clase: "bg-mint/25 text-success hover:bg-mint/25" },
-  BAJO: { texto: "Stock bajo", clase: "bg-accent/35 text-amber-900 hover:bg-accent/35" },
+  BAJO: { texto: "Stock bajo", clase: "bg-accent/35 text-warning hover:bg-accent/35" },
   AGOTADO: { texto: "Agotado", clase: "bg-coral/25 text-destructive hover:bg-coral/25" },
 };
 
@@ -110,7 +110,7 @@ export function ProductosVista({
   const tarjetas = [
     { titulo: "Productos activos", valor: String(resumen.total), Icon: Package, tono: "bg-secondary text-primary", accion: () => filtrar(() => { setStock("todos"); setEstado("activo"); }) },
     { titulo: "Agotados", valor: String(resumen.agotados), Icon: PackageX, tono: "bg-coral/20 text-destructive", accion: () => filtrar(() => { setStock("AGOTADO"); setEstado("activo"); }) },
-    { titulo: "Stock bajo", valor: String(resumen.bajos), Icon: AlertTriangle, tono: "bg-accent/35 text-amber-900", accion: () => filtrar(() => { setStock("BAJO"); setEstado("activo"); }) },
+    { titulo: "Stock bajo", valor: String(resumen.bajos), Icon: AlertTriangle, tono: "bg-accent/35 text-warning", accion: () => filtrar(() => { setStock("BAJO"); setEstado("activo"); }) },
     { titulo: "Valor del inventario", valor: formatCOP(resumen.valorInventario), Icon: Wallet, tono: "bg-mint/25 text-success", accion: undefined as undefined | (() => void) },
   ];
 

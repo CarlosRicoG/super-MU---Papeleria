@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, CheckCircle2, ChevronDown, ClipboardCopy, MessageCircle, PackageX, Truck, Wallet } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronDown, ClipboardCopy, MessageCircle, PackageX, ShoppingCart, Truck, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -41,7 +41,7 @@ function GrupoCard({ g, abiertoInicial }: { g: Grupo; abiertoInicial: boolean })
             <h3 className="truncate font-bold">{g.proveedor?.nombre ?? "Sin proveedor asignado"}</h3>
             <div className="mt-1 flex flex-wrap gap-1.5">
               {g.agotados > 0 && <Badge className="bg-coral/25 text-destructive hover:bg-coral/25">{g.agotados} agotados</Badge>}
-              {g.bajos > 0 && <Badge className="bg-accent/35 text-amber-900 hover:bg-accent/35">{g.bajos} con stock bajo</Badge>}
+              {g.bajos > 0 && <Badge className="bg-accent/35 text-warning hover:bg-accent/35">{g.bajos} con stock bajo</Badge>}
               {g.proveedor?.contacto && <span className="text-xs text-muted-foreground">Contacto: {g.proveedor.contacto}</span>}
             </div>
           </div>
@@ -55,6 +55,11 @@ function GrupoCard({ g, abiertoInicial }: { g: Grupo; abiertoInicial: boolean })
           <Button variant="outline" size="sm" onClick={() => copiar(texto)}>
             <ClipboardCopy /> Copiar pedido
           </Button>
+          {g.proveedor && (
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/compras/nueva?supplierId=${g.proveedor.id}&p=${g.productos.map((p) => `${p.id}:${p.sugerido}`).join(",")}`}><ShoppingCart /> Crear compra</Link>
+            </Button>
+          )}
           {wa && (
             <Button asChild size="sm" className="bg-success text-white hover:bg-success/90">
               <a href={wa} target="_blank" rel="noreferrer"><MessageCircle /> WhatsApp</a>
@@ -98,7 +103,7 @@ export function AlertasVista({ datos }: { datos: Datos }) {
   const inversion = grupos.reduce((s, g) => s + g.totalEstimado, 0);
   const tarjetas = [
     { titulo: "Agotados", valor: String(resumen.agotados), Icon: PackageX, tono: "bg-coral/20 text-destructive" },
-    { titulo: "Stock bajo", valor: String(resumen.bajos), Icon: AlertTriangle, tono: "bg-accent/35 text-amber-900" },
+    { titulo: "Stock bajo", valor: String(resumen.bajos), Icon: AlertTriangle, tono: "bg-accent/35 text-warning" },
     { titulo: "Proveedores a contactar", valor: String(resumen.proveedores), Icon: Truck, tono: "bg-secondary text-primary" },
     { titulo: "Inversión estimada", valor: formatCOP(inversion), Icon: Wallet, tono: "bg-mint/25 text-success" },
   ];
