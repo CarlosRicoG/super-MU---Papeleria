@@ -2,8 +2,9 @@
 
 import { llamarApi } from "@/lib/cliente";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, FileUp, Package, PackageX, Pencil, Plus, Search, Tags, Wallet } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, FileUp, History, Package, PackageX, Pencil, Plus, Search, Tags, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -215,7 +216,7 @@ export function ProductosVista({
               <TableHead className="hidden text-right md:table-cell">Margen</TableHead>
               <TableHead className="text-right"><CabeceraOrden etiqueta="Stock" columna="stock" orden={orden} dir={dir} onClick={ordenarPor} /></TableHead>
               <TableHead>Estado</TableHead>
-              {puedeEditar && <TableHead className="w-12" />}
+              {puedeEditar && <TableHead className="w-24" />}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -244,9 +245,14 @@ export function ProductosVista({
                   </TableCell>
                   {puedeEditar && (
                     <TableCell>
-                      <Button variant="ghost" size="icon" onClick={() => abrirProducto(p)} aria-label={`Editar ${p.nombre}`}>
-                        <Pencil />
-                      </Button>
+                      <div className="flex justify-end gap-0.5">
+                        <Button asChild variant="ghost" size="icon" aria-label={`Ver movimientos de ${p.nombre}`}>
+                          <Link href={`/inventario/movimientos?productId=${p.id}`}><History /></Link>
+                        </Button>
+                        <Button variant="ghost" size="icon" onClick={() => abrirProducto(p)} aria-label={`Editar ${p.nombre}`}>
+                          <Pencil />
+                        </Button>
+                      </div>
                     </TableCell>
                   )}
                 </TableRow>

@@ -79,7 +79,7 @@ export default async function DashboardPage() {
                 necesitan compra. Empieza por los agotados que más se mueven.
               </p>
             </div>
-            <Link href="/inventario/productos?stock=AGOTADO&orden=stock&dir=asc" className="inline-flex w-fit items-center rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
+            <Link href="/inventario/alertas" className="inline-flex w-fit items-center rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
               Ver lista de reposición
             </Link>
           </CardContent>

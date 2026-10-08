@@ -1,7 +1,7 @@
 "use client";
 
 import { llamarApi } from "@/lib/cliente";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -15,7 +15,7 @@ import type { CategoriaFila, ProductoFila } from "./tipos";
 
 type Form = {
   nombre: string; categoryId: string; sku: string; barcode: string; marca: string; tipo: string; unidad: string;
-  precioCompra: string; precioVenta: string; stockMinimo: string; stockInicial: string; activo: boolean;
+  precioCompra: string; precioVenta: string; stockMinimo: string; stockInicial: string; activo: boolean; supplierId: string;
 };
 
 const desdeProducto = (p: ProductoFila | null): Form => ({
@@ -31,6 +31,7 @@ const desdeProducto = (p: ProductoFila | null): Form => ({
   stockMinimo: p ? String(p.stockMinimo) : "",
   stockInicial: "",
   activo: p?.activo ?? true,
+  supplierId: p?.supplierId ? String(p.supplierId) : "none",
 });
 
 const num = (v: string) => (v.trim() === "" ? 0 : Number(v));
@@ -45,6 +46,13 @@ export function ProductoDialog({
 }) {
   const [f, setF] = useState<Form>(() => desdeProducto(producto));
   const [guardando, setGuardando] = useState(false);
+  const [proveedores, setProveedores] = useState<{ id: number; nombre: string; activo: boolean }[]>([]);
+  useEffect(() => {
+    llamarApi("/api/suppliers?estado=todos&pageSize=100")
+      .then((r) => (r.ok ? r.json() : { items: [] }))
+      .then((d) => setProveedores(d.items))
+      .catch(() => {});
+  }, []);
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((x) => ({ ...x, [k]: v }));
 
   const calc = calcularProducto({ precioCompra: num(f.precioCompra), precioVenta: num(f.precioVenta), stockActual: 0, stockMinimo: 0 });
@@ -57,6 +65,7 @@ export function ProductoDialog({
         nombre: f.nombre, categoryId: Number(f.categoryId), sku: f.sku, barcode: f.barcode, marca: f.marca,
         tipo: f.tipo, unidad: f.unidad, precioCompra: num(f.precioCompra), precioVenta: num(f.precioVenta),
         stockMinimo: num(f.stockMinimo),
+        supplierId: f.supplierId === "none" ? null : Number(f.supplierId),
         ...(producto ? { activo: f.activo } : { stockInicial: num(f.stockInicial) }),
       };
       const res = await llamarApi(producto ? `/api/products/${producto.id}` : "/api/products", {
@@ -157,6 +166,19 @@ export function ProductoDialog({
                   <SelectItem value="INSUMO">Insumo (uso interno)</SelectItem>
                 </SelectContent>
               </Select>
+            </div>
+            <div className="space-y-2 sm:col-span-2">
+              <Label>Proveedor principal</Label>
+              <Select value={f.supplierId} onValueChange={(v) => set("supplierId", v)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Sin proveedor</SelectItem>
+                  {proveedores.map((s) => (
+                    <SelectItem key={s.id} value={String(s.id)}>{s.nombre}{s.activo ? "" : " (inactivo)"}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">Con proveedor, las alertas de reposición agrupan tus pedidos por proveedor.</p>
             </div>
             {producto && (
               <div className="flex items-center justify-between rounded-xl border p-3 sm:col-span-2">

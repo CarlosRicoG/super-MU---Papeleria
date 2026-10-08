@@ -1,24 +1,8 @@
 import { z } from "zod";
+import { MAX_INT, entero, idPositivo, textoOpcional } from "@/lib/zod-utils";
 
-export const MAX_INT = 2_000_000_000;
+export { MAX_INT };
 
-const entero = (nombre: string) =>
-  z
-    .number({ invalid_type_error: `${nombre} debe ser un número`, required_error: `${nombre} es obligatorio` })
-    .int(`${nombre} debe ser un número entero`)
-    .min(0, `${nombre} no puede ser negativo`)
-    .max(MAX_INT, `${nombre} es demasiado grande`);
-
-const idPositivo = (mensaje: string) => z.number({ invalid_type_error: mensaje, required_error: mensaje }).int(mensaje).positive(mensaje).max(MAX_INT, mensaje);
-
-/** Vacío o solo espacios -> null; ausente -> undefined (no tocar). */
-const textoOpcional = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max, `Máximo ${max} caracteres`)
-    .nullish()
-    .transform((v) => (v === undefined ? undefined : v || null));
 
 const codigoOpcional = (mayusculas: boolean) =>
   z

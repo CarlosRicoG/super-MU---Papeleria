@@ -16,6 +16,7 @@ export type ProductoFila = {
   stockMinimo: number;
   activo: boolean;
   categoryId: number;
+  supplierId: number | null;
   category: { id: number; nombre: string };
   gananciaUnidad: number;
   margenPct: number;
