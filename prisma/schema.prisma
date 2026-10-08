@@ -7,6 +7,230 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Temp {
-  id Int @id
+// ---------- Acceso ----------
+model Role {
+  id     Int    @id @default(autoincrement())
+  nombre String @unique // ADMIN | VENDEDOR | INVENTARIO
+  users  User[]
+}
+
+model User {
+  id               Int       @id @default(autoincrement())
+  nombre           String
+  email            String    @unique
+  passwordHash     String
+  roleId           Int
+  role             Role      @relation(fields: [roleId], references: [id])
+  activo           Boolean   @default(true)
+  intentosFallidos Int       @default(0)
+  bloqueadoHasta   DateTime?
+  createdAt        DateTime  @default(now())
+
+  movimientos  InventoryMovement[]
+  compras      Purchase[]
+  pagosCompra  PurchasePayment[]
+  ventas       Sale[]
+  sesionesCaja CashSession[]
+  entradasCaja CashEntry[]
+  auditorias   AuditLog[]
+}
+
+// ---------- Catálogo ----------
+model Category {
+  id       Int       @id @default(autoincrement())
+  nombre   String    @unique
+  activo   Boolean   @default(true)
+  products Product[]
+}
+
+model Supplier {
+  id        Int        @id @default(autoincrement())
+  nombre    String
+  empresa   String?
+  nit       String?
+  telefono  String?
+  whatsapp  String?
+  correo    String?
+  direccion String?
+  contacto  String?
+  notas     String?
+  activo    Boolean    @default(true)
+  products  Product[]
+  purchases Purchase[]
+}
+
+model Product {
+  id           Int       @id @default(autoincrement())
+  nombre       String
+  sku          String?   @unique
+  barcode      String?   @unique
+  categoryId   Int
+  category     Category  @relation(fields: [categoryId], references: [id])
+  marca        String?
+  descripcion  String?
+  imagenUrl    String?
+  tipo         String    @default("VENTA") // VENTA | INSUMO
+  precioCompra Int       @default(0)
+  precioVenta  Int       @default(0)
+  stockActual  Int       @default(0)
+  stockMinimo  Int       @default(0)
+  unidad       String    @default("und")
+  supplierId   Int?
+  supplier     Supplier? @relation(fields: [supplierId], references: [id])
+  activo       Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+
+  movimientos   InventoryMovement[]
+  purchaseItems PurchaseItem[]
+  saleItems     SaleItem[]
+}
+
+// ---------- Inventario ----------
+model InventoryMovement {
+  id            Int      @id @default(autoincrement())
+  productId     Int
+  product       Product  @relation(fields: [productId], references: [id])
+  tipo          String // ENTRADA | SALIDA
+  motivo        String // COMPRA | VENTA | DEVOLUCION_CLIENTE | AJUSTE | DANADO | PERDIDO | CONSUMO_INTERNO | ...
+  cantidad      Int
+  costoUnitario Int      @default(0)
+  userId        Int
+  user          User     @relation(fields: [userId], references: [id])
+  fecha         DateTime @default(now())
+  refTipo       String?
+  refId         Int?
+  observacion   String?
+
+  @@index([productId, fecha])
+}
+
+// ---------- Compras ----------
+model Purchase {
+  id         Int      @id @default(autoincrement())
+  supplierId Int
+  supplier   Supplier @relation(fields: [supplierId], references: [id])
+  fecha      DateTime @default(now())
+  nroFactura String?
+  total      Int
+  estadoPago String   @default("PENDIENTE") // PAGADA | PENDIENTE | PARCIAL
+  pagado     Int      @default(0)
+  estado     String   @default("CONFIRMADA") // CONFIRMADA | ANULADA
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id])
+  notas      String?
+
+  items    PurchaseItem[]
+  payments PurchasePayment[]
+}
+
+model PurchaseItem {
+  id             Int      @id @default(autoincrement())
+  purchaseId     Int
+  purchase       Purchase @relation(fields: [purchaseId], references: [id])
+  productId      Int
+  product        Product  @relation(fields: [productId], references: [id])
+  cantidad       Int
+  precioUnitario Int
+  subtotal       Int
+}
+
+model PurchasePayment {
+  id         Int      @id @default(autoincrement())
+  purchaseId Int
+  purchase   Purchase @relation(fields: [purchaseId], references: [id])
+  valor      Int
+  metodo     String
+  fecha      DateTime @default(now())
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id])
+}
+
+// ---------- Ventas ----------
+model Sale {
+  id            Int          @id @default(autoincrement())
+  nro           Int          @unique
+  fecha         DateTime     @default(now())
+  userId        Int
+  user          User         @relation(fields: [userId], references: [id])
+  subtotal      Int
+  descuento     Int          @default(0)
+  total         Int
+  ganancia      Int
+  estado        String       @default("COMPLETADA") // COMPLETADA | ANULADA
+  cashSessionId Int?
+  cashSession   CashSession? @relation(fields: [cashSessionId], references: [id])
+
+  items SaleItem[]
+  pagos SalePayment[]
+
+  @@index([fecha])
+}
+
+model SaleItem {
+  id               Int     @id @default(autoincrement())
+  saleId           Int
+  sale             Sale    @relation(fields: [saleId], references: [id])
+  productId        Int
+  product          Product @relation(fields: [productId], references: [id])
+  cantidad         Int
+  precioUnitario   Int
+  costoUnitario    Int
+  subtotal         Int
+  cantidadDevuelta Int     @default(0)
+}
+
+model SalePayment {
+  id     Int    @id @default(autoincrement())
+  saleId Int
+  sale   Sale   @relation(fields: [saleId], references: [id])
+  metodo String // EFECTIVO | TRANSFERENCIA | TARJETA | NEQUI | DAVIPLATA | OTRO
+  valor  Int
+}
+
+// ---------- Caja ----------
+model CashSession {
+  id               Int       @id @default(autoincrement())
+  userId           Int
+  user             User      @relation(fields: [userId], references: [id])
+  abiertaEn        DateTime  @default(now())
+  cerradaEn        DateTime?
+  montoInicial     Int
+  efectivoEsperado Int?
+  efectivoContado  Int?
+  diferencia       Int?
+  estado           String    @default("ABIERTA") // ABIERTA | CERRADA
+
+  entries CashEntry[]
+  sales   Sale[]
+}
+
+model CashEntry {
+  id             Int          @id @default(autoincrement())
+  sessionId      Int?
+  session        CashSession? @relation(fields: [sessionId], references: [id])
+  tipo           String // INGRESO | EGRESO | RETIRO
+  valor          Int
+  concepto       String
+  categoria      String?
+  esGasto        Boolean      @default(false)
+  metodoPago     String       @default("EFECTIVO")
+  comprobanteUrl String?
+  userId         Int
+  user           User         @relation(fields: [userId], references: [id])
+  fecha          DateTime     @default(now())
+}
+
+// ---------- Control ----------
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id])
+  accion    String
+  entidad   String
+  entidadId Int?
+  detalle   String? // JSON serializado
+  fecha     DateTime @default(now())
+
+  @@index([entidad, entidadId])
+  @@index([fecha])
 }
