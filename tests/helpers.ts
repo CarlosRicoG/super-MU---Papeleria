@@ -25,12 +25,17 @@ export async function resetDb() {
   await sembrarBase(db);
 }
 
+/** `ADMIN` es el rol real. Cualquier otro nombre (p. ej. "LIMITADO") se crea al vuelo y no tiene permisos. */
+export async function rolPorNombre(nombre: string) {
+  return db.role.upsert({ where: { nombre }, update: {}, create: { nombre } });
+}
+
 export async function crearUsuario(
-  rol: "ADMIN" | "VENDEDOR" | "INVENTARIO",
+  rol: string = "ADMIN",
   email = `${rol.toLowerCase()}@test.com`,
   password = "Clave1234",
 ) {
-  const role = await db.role.findUniqueOrThrow({ where: { nombre: rol } });
+  const role = await rolPorNombre(rol);
   return db.user.create({
     data: { nombre: `Test ${rol}`, email, passwordHash: await hashPassword(password), roleId: role.id },
     include: { role: true },

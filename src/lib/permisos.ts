@@ -1,4 +1,6 @@
-export const ROLES = ["ADMIN", "VENDEDOR", "INVENTARIO"] as const;
+// Super MU es un sistema administrativo: hoy existe un único rol, ADMIN.
+// El mapa rol -> permisos se mantiene para poder añadir roles más adelante sin tocar el resto.
+export const ROLES = ["ADMIN"] as const;
 export type RolNombre = (typeof ROLES)[number];
 
 export const PERMISOS = [
@@ -22,14 +24,10 @@ export type Permiso = (typeof PERMISOS)[number];
 
 const POR_ROL: Record<RolNombre, readonly Permiso[]> = {
   ADMIN: PERMISOS,
-  VENDEDOR: ["ventas.crear", "ventas.ver_propias", "productos.ver", "caja.operar"],
-  INVENTARIO: ["productos.ver", "productos.editar", "inventario.gestionar", "compras.gestionar", "proveedores.gestionar"],
 };
 
 export const ETIQUETA_ROL: Record<string, string> = {
   ADMIN: "Administrador",
-  VENDEDOR: "Vendedor",
-  INVENTARIO: "Inventario",
 };
 
 export function permisosDe(rol: string): Permiso[] {

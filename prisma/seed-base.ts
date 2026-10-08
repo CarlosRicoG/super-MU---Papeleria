@@ -1,7 +1,7 @@
 import type { PrismaClient } from "@prisma/client";
 import { hashPassword } from "../src/lib/hash";
 
-export const ROLES_BASE = ["ADMIN", "VENDEDOR", "INVENTARIO"] as const;
+export const ROLES_BASE = ["ADMIN"] as const;
 
 export const CATEGORIAS_BASE = [
   "Cuadernos",

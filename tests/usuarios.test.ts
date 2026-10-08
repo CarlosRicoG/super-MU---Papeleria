@@ -4,37 +4,35 @@ import { verifyPassword } from "@/lib/hash";
 import { GET as listar, POST as crear } from "@/app/api/users/route";
 import { PATCH as actualizar } from "@/app/api/users/[id]/route";
 import { GET as roles } from "@/app/api/roles/route";
-import { cookieDe, crearUsuario, peticion, resetDb } from "./helpers";
+import { cookieDe, crearUsuario, peticion, resetDb, rolPorNombre } from "./helpers";
 
 const ctx = (id: number | string) => ({ params: Promise.resolve({ id: String(id) }) });
 
 async function rolId(nombre: string) {
-  return (await db.role.findUniqueOrThrow({ where: { nombre } })).id;
+  return (await rolPorNombre(nombre)).id;
 }
 
 describe("permisos de /api/users y /api/roles", () => {
   beforeEach(resetDb);
 
-  it("401 sin sesión, 403 para VENDEDOR e INVENTARIO, 200 para ADMIN", async () => {
+  it("401 sin sesión, 403 sin permisos, 200 para ADMIN", async () => {
     const admin = await crearUsuario("ADMIN");
-    const vend = await crearUsuario("VENDEDOR");
-    const inv = await crearUsuario("INVENTARIO");
+    const limitado = await crearUsuario("LIMITADO");
     expect((await listar(peticion("/api/users"))).status).toBe(401);
-    expect((await listar(peticion("/api/users", { cookie: await cookieDe(vend) }))).status).toBe(403);
-    expect((await listar(peticion("/api/users", { cookie: await cookieDe(inv) }))).status).toBe(403);
-    expect((await roles(peticion("/api/roles", { cookie: await cookieDe(vend) }))).status).toBe(403);
+    expect((await listar(peticion("/api/users", { cookie: await cookieDe(limitado) }))).status).toBe(403);
+    expect((await roles(peticion("/api/roles", { cookie: await cookieDe(limitado) }))).status).toBe(403);
     const res = await listar(peticion("/api/users", { cookie: await cookieDe(admin) }));
     expect(res.status).toBe(200);
     const { users } = await res.json();
-    expect(users).toHaveLength(3);
+    expect(users).toHaveLength(2);
     expect(JSON.stringify(users)).not.toContain("passwordHash");
   });
 
-  it("lista los 3 roles", async () => {
+  it("lista los roles existentes (solo ADMIN)", async () => {
     const admin = await crearUsuario("ADMIN");
     const res = await roles(peticion("/api/roles", { cookie: await cookieDe(admin) }));
     const { roles: lista } = await res.json();
-    expect(lista.map((r: { nombre: string }) => r.nombre)).toEqual(["ADMIN", "VENDEDOR", "INVENTARIO"]);
+    expect(lista.map((r: { nombre: string }) => r.nombre)).toEqual(["ADMIN"]);
   });
 });
 
@@ -47,13 +45,13 @@ describe("crear usuario", () => {
       peticion("/api/users", {
         method: "POST",
         cookie: await cookieDe(admin),
-        body: { nombre: "Laura", email: " Laura@SuperMU.com ", password: "Segura1234", roleId: await rolId("VENDEDOR") },
+        body: { nombre: "Laura", email: " Laura@SuperMU.com ", password: "Segura1234", roleId: await rolId("LIMITADO") },
       }),
     );
     expect(res.status).toBe(201);
     const { user } = await res.json();
     expect(user).toMatchObject({ nombre: "Laura", email: "laura@supermu.com", activo: true });
-    expect(user.role.nombre).toBe("VENDEDOR");
+    expect(user.role.nombre).toBe("LIMITADO");
     const guardado = await db.user.findUniqueOrThrow({ where: { id: user.id } });
     expect(guardado.passwordHash).not.toBe("Segura1234");
     expect(await verifyPassword("Segura1234", guardado.passwordHash)).toBe(true);
@@ -63,7 +61,7 @@ describe("crear usuario", () => {
   it("rechaza contraseña corta, correo repetido (sin importar mayúsculas) y rol inexistente", async () => {
     const admin = await crearUsuario("ADMIN", "admin@test.com");
     const cookie = await cookieDe(admin);
-    const roleId = await rolId("VENDEDOR");
+    const roleId = await rolId("LIMITADO");
     const base = { nombre: "Laura", email: "laura@test.com", password: "Segura1234", roleId };
 
     const corta = await crear(peticion("/api/users", { method: "POST", cookie, body: { ...base, password: "123" } }));
@@ -83,20 +81,20 @@ describe("actualizar usuario", () => {
 
   it("cambia nombre, rol y estado, y resetea contraseña con hash", async () => {
     const admin = await crearUsuario("ADMIN");
-    const vend = await crearUsuario("VENDEDOR");
+    const vend = await crearUsuario("LIMITADO");
     const cookie = await cookieDe(admin);
     const res = await actualizar(
       peticion(`/api/users/${vend.id}`, {
         method: "PATCH",
         cookie,
-        body: { nombre: "Nuevo Nombre", roleId: await rolId("INVENTARIO"), password: "OtraClave99" },
+        body: { nombre: "Nuevo Nombre", roleId: await rolId("EXTRA"), password: "OtraClave99" },
       }),
       ctx(vend.id),
     );
     expect(res.status).toBe(200);
     const { user } = await res.json();
     expect(user.nombre).toBe("Nuevo Nombre");
-    expect(user.role.nombre).toBe("INVENTARIO");
+    expect(user.role.nombre).toBe("EXTRA");
     const db1 = await db.user.findUniqueOrThrow({ where: { id: vend.id } });
     expect(await verifyPassword("OtraClave99", db1.passwordHash)).toBe(true);
 
@@ -117,7 +115,7 @@ describe("actualizar usuario", () => {
     );
     expect(desactivar.status).toBe(409);
     const bajar = await actualizar(
-      peticion(`/api/users/${admin.id}`, { method: "PATCH", cookie, body: { roleId: await rolId("VENDEDOR") } }),
+      peticion(`/api/users/${admin.id}`, { method: "PATCH", cookie, body: { roleId: await rolId("LIMITADO") } }),
       ctx(admin.id),
     );
     expect(bajar.status).toBe(409);
@@ -148,7 +146,7 @@ describe("actualizar usuario", () => {
 
   it("reactivar un usuario desbloquea su cuenta", async () => {
     const admin = await crearUsuario("ADMIN");
-    const vend = await crearUsuario("VENDEDOR");
+    const vend = await crearUsuario("LIMITADO");
     await db.user.update({
       where: { id: vend.id },
       data: { activo: false, intentosFallidos: 3, bloqueadoHasta: new Date(Date.now() + 600_000) },

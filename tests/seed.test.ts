@@ -10,7 +10,7 @@ describe("seed", () => {
     await db.category.deleteMany();
   });
 
-  it("crea los 3 roles y las categorías base, y es idempotente", async () => {
+  it("crea el rol ADMIN y las categorías base, y es idempotente", async () => {
     await sembrarBase(db);
     await sembrarBase(db);
     const roles = await db.role.findMany({ orderBy: { id: "asc" } });

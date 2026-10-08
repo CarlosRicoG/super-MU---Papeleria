@@ -39,14 +39,14 @@ describe("login", () => {
   });
 
   it("bloquea tras 5 intentos fallidos, incluso con la clave correcta", async () => {
-    await crearUsuario("VENDEDOR", "v@test.com", "Clave1234");
+    await crearUsuario("ADMIN", "v@test.com", "Clave1234");
     for (let i = 0; i < 5; i++) await login(credenciales("v@test.com", "mala"));
     const res = await login(credenciales("v@test.com", "Clave1234"));
     expect(res.status).toBe(423);
   });
 
   it("un login correcto reinicia el contador de fallos", async () => {
-    await crearUsuario("VENDEDOR", "v@test.com", "Clave1234");
+    await crearUsuario("ADMIN", "v@test.com", "Clave1234");
     for (let i = 0; i < 3; i++) await login(credenciales("v@test.com", "mala"));
     expect((await login(credenciales("v@test.com", "Clave1234"))).status).toBe(200);
     const u = await db.user.findUniqueOrThrow({ where: { email: "v@test.com" } });
@@ -54,7 +54,7 @@ describe("login", () => {
   });
 
   it("el bloqueo resiste intentos fallidos simultáneos", async () => {
-    await crearUsuario("VENDEDOR", "v@test.com", "Clave1234");
+    await crearUsuario("ADMIN", "v@test.com", "Clave1234");
     await Promise.all(Array.from({ length: 10 }, () => login(credenciales("v@test.com", "mala"))));
     const res = await login(credenciales("v@test.com", "Clave1234"));
     expect(res.status).toBe(423);
@@ -74,7 +74,7 @@ describe("login", () => {
   });
 
   it("no deja entrar a un usuario desactivado", async () => {
-    const u = await crearUsuario("VENDEDOR", "v@test.com", "Clave1234");
+    const u = await crearUsuario("ADMIN", "v@test.com", "Clave1234");
     await db.user.update({ where: { id: u.id }, data: { activo: false } });
     expect((await login(credenciales("v@test.com", "Clave1234"))).status).toBe(403);
   });
@@ -95,13 +95,19 @@ describe("/api/auth/me y logout", () => {
   beforeEach(resetDb);
 
   it("devuelve el usuario y sus permisos con sesión válida", async () => {
-    const u = await crearUsuario("VENDEDOR");
+    const u = await crearUsuario("ADMIN");
     const res = await me(peticion("/api/auth/me", { cookie: await cookieDe(u) }));
     expect(res.status).toBe(200);
     const { user } = await res.json();
-    expect(user.rol).toBe("VENDEDOR");
+    expect(user.rol).toBe("ADMIN");
     expect(user.permisos).toContain("ventas.crear");
-    expect(user.permisos).not.toContain("admin.usuarios");
+    expect(user.permisos).toContain("admin.usuarios");
+  });
+
+  it("un rol sin permisos recibe lista de permisos vacía", async () => {
+    const u = await crearUsuario("LIMITADO");
+    const { user } = await (await me(peticion("/api/auth/me", { cookie: await cookieDe(u) }))).json();
+    expect(user.permisos).toEqual([]);
   });
 
   it("401 sin cookie y con cookie manipulada", async () => {
@@ -110,7 +116,7 @@ describe("/api/auth/me y logout", () => {
   });
 
   it("401 si el usuario fue desactivado aunque su cookie siga vigente", async () => {
-    const u = await crearUsuario("VENDEDOR");
+    const u = await crearUsuario("ADMIN");
     const cookie = await cookieDe(u);
     await db.user.update({ where: { id: u.id }, data: { activo: false } });
     expect((await me(peticion("/api/auth/me", { cookie }))).status).toBe(401);

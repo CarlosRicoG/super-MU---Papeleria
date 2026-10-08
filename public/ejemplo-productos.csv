@@ -1,0 +1,29 @@
+nombre,sku,barcode,categoria,marca,precio_compra,precio_venta,stock,stock_minimo,unidad,tipo
+Cuaderno cosido 100 hojas rayado,CUA-100R,7701000000011,Cuadernos,Norma,3200,4800,40,10,und,VENTA
+Cuaderno argollado 5 materias,CUA-5MA,7701000000028,Cuadernos,Norma,9500,13500,18,6,und,VENTA
+Cuaderno cuadriculado 50 hojas,CUA-50C,7701000000035,Cuadernos,Scribe,2100,3200,4,8,und,VENTA
+Libreta de notas pequeña,LIB-NOT,7701000000042,Cuadernos,Scribe,1200,2000,0,5,und,VENTA
+Lápiz HB,LAP-HB,7701000000059,Lápices y esferos,Faber-Castell,450,800,150,40,und,VENTA
+Esfero negro punta fina,ESF-NEG,7701000000066,Lápices y esferos,Bic,700,1200,90,30,und,VENTA
+Esfero azul punta fina,ESF-AZU,7701000000073,Lápices y esferos,Bic,700,1200,12,30,und,VENTA
+Portaminas 0.5 mm,POR-05,7701000000080,Lápices y esferos,Pentel,4200,6500,15,5,und,VENTA
+Resma de papel carta 500 hojas,RES-CAR,7701000000097,Papel y cartulina,Reprograf,13500,18500,25,8,paquete,VENTA
+Cartulina plana blanca,CAR-BLA,7701000000103,Papel y cartulina,Propalcote,600,1000,80,25,pliego,VENTA
+Papel crepé surtido,PAP-CRE,7701000000110,Papel y cartulina,Colibrí,900,1500,0,10,pliego,VENTA
+Colores x12,COL-12,7701000000127,Colores y marcadores,Faber-Castell,5200,8200,22,8,caja,VENTA
+Marcadores x12,MAR-12,7701000000134,Colores y marcadores,Crayola,9800,14500,9,6,caja,VENTA
+Resaltador amarillo,RES-AMA,7701000000141,Colores y marcadores,Stabilo,1800,3000,35,10,und,VENTA
+Regla de 30 cm,REG-30,7701000000158,Útiles escolares,Maped,900,1600,28,10,und,VENTA
+Tijeras escolares,TIJ-ESC,7701000000165,Útiles escolares,Maped,2400,4000,14,6,und,VENTA
+Sacapuntas metálico,SAC-MET,7701000000172,Útiles escolares,Faber-Castell,600,1100,3,12,und,VENTA
+Borrador de nata,BOR-NAT,7701000000189,Útiles escolares,Pelikan,500,900,60,20,und,VENTA
+Grapadora de escritorio,GRA-ESC,7701000000196,Oficina,Rapid,8500,13000,7,3,und,VENTA
+Caja de grapas x1000,GRA-1000,7701000000202,Oficina,Rapid,1500,2600,30,10,caja,VENTA
+Carpeta oficio con gancho,CAR-OFI,7701000000219,Oficina,Legis,1100,1900,45,15,und,VENTA
+Pegante en barra 21 g,PEG-BAR,7701000000226,Pegantes y cintas,UHU,2300,3800,24,8,und,VENTA
+Cinta pegante transparente,CIN-TRA,7701000000233,Pegantes y cintas,3M,1400,2400,2,10,und,VENTA
+Silicona líquida 60 ml,SIL-LIQ,7701000000240,Pegantes y cintas,Colbón,2800,4500,16,6,und,VENTA
+Tempera x6 colores,TEM-06,7701000000257,Arte y manualidades,Pelikan,6200,9800,11,5,caja,VENTA
+Foami tamaño carta,FOA-CAR,7701000000264,Arte y manualidades,Genérico,700,1300,70,20,und,VENTA
+Tóner impresora genérico,,,Impresión y copias,Genérico,38000,0,3,1,und,INSUMO
+Resma para fotocopias,,,Impresión y copias,Reprograf,13500,0,12,4,paquete,INSUMO

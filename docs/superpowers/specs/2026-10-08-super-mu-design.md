@@ -5,7 +5,7 @@ Fecha: 2026-10-08 · Fuentes: `PRD-papeleria.md`, `TDD-papeleria.md` (este docum
 ## 1. Objetivo
 Aplicación web para que el administrador de la papelería **Super MU** venda, compre, controle inventario y caja, y sepa cuánto ganó. Simple, rápida, clara y visualmente cuidada. No es un sistema contable.
 
-**Usuarios:** Administrador (todo), Vendedor (mostrador y caja), Inventario (productos, movimientos, compras, proveedores).
+**Usuarios:** un único rol, **Administrador**, que hace todo (es una página administrativa de la papelería). *Decisión 2026-10-08: se descartan los roles Vendedor e Inventario del PRD; el mapa rol → permisos queda en código para añadir roles más adelante si hiciera falta.*
 
 **Éxito:** una venta en menos de 30 s; el stock siempre igual a la suma de movimientos; el cierre de caja cuadra; usable en PC, tablet y celular.
 
@@ -47,16 +47,7 @@ Reglas: dinero como entero COP; borrado lógico (`activo`/`estado`); insumos = `
 - **Cierre de caja:** esperado = inicial + ventas en efectivo + ingresos − egresos − retiros; diferencia = contado − esperado.
 
 ## 6. Permisos
-| Capacidad | Admin | Vendedor | Inventario |
-|---|:-:|:-:|:-:|
-| Dashboard completo | ✔ | – | – |
-| Vender / ver mis ventas | ✔ | ✔ | – |
-| Anular venta / devolución | ✔ | – | – |
-| Ver productos | ✔ | ✔ | ✔ |
-| Crear/editar productos, movimientos, ajustes | ✔ | – | ✔ |
-| Compras y proveedores | ✔ | – | ✔ |
-| Caja (abrir/cerrar) | ✔ | ✔ | – |
-| Gastos, reportes, usuarios, auditoría | ✔ | – | – |
+Solo existe el rol **ADMIN**, con todos los permisos. El backend sigue exigiendo el permiso en cada ruta (`requireUser(req, permiso)`) y un usuario con un rol sin permisos recibe 403; así, añadir un rol nuevo es agregar una línea al mapa `rol → claves` en `lib/permisos.ts`.
 
 ## 7. API
 Prefijo `/api`, todas con sesión y permiso: `auth` (login, logout, me) · `products` (+import) · `categories` · `inventory` (+movements, adjust, alerts) · `suppliers` · `purchases` (+pay, void) · `sales` (+void, returns) · `cash` (current, open, movement, close, sessions; gastos como entradas) · `dashboard` · `reports/{sales,inventory,purchases,profit,expenses}` con `format=csv` · `users`, `roles`, `audit`.
@@ -75,7 +66,7 @@ Pruebas automáticas obligatorias en: finalizar venta, confirmar compra, devoluc
 | Fase | Entregable | Aceptación |
 |---|---|---|
 | 0 Cimientos | Proyecto, tema, logo/ícono, esquema Prisma, seed | App con marca y BD creada |
-| 1 Acceso | Login, sesión, layout y menú por rol, usuarios y roles | Cada rol ve solo su menú |
+| 1 Acceso | Login, sesión, layout y menú, usuarios | Solo entra el administrador; sin sesión redirige a login |
 | 2 Productos | Productos, categorías, importación CSV | Catálogo de ejemplo cargado |
 | 3 Proveedores e inventario | Proveedores, movimientos, ajustes, alertas | Ajuste genera movimiento |
 | 4 Compras | Compras con abonos | Sube stock y deuda |
