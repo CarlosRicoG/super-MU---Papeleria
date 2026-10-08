@@ -69,13 +69,25 @@ export async function listarProductos(f: ListarProductosInput) {
   if (f.categoryId) where.categoryId = f.categoryId;
   if (f.tipo) where.tipo = f.tipo;
   if (f.estado !== "todos") where.activo = f.estado === "activo";
+  if (f.stock) {
+    const minimo = db.product.fields.stockMinimo;
+    where.AND = [
+      f.stock === "AGOTADO"
+        ? { stockActual: { lte: 0 } }
+        : f.stock === "BAJO"
+          ? { stockActual: { gt: 0, lte: minimo } }
+          : { stockActual: { gt: 0 } },
+      ...(f.stock === "DISPONIBLE" ? [{ stockActual: { gt: minimo } }] : []),
+    ];
+  }
 
+  const columna = { nombre: "nombre", stock: "stockActual", precio: "precioVenta", compra: "precioCompra" } as const;
   const [total, items] = await Promise.all([
     db.product.count({ where }),
     db.product.findMany({
       where,
       include,
-      orderBy: { nombre: "asc" },
+      orderBy: [{ [columna[f.orden]]: f.dir }, { id: "asc" }],
       skip: (f.page - 1) * f.pageSize,
       take: f.pageSize,
     }),

@@ -173,6 +173,25 @@ describe("listado y permisos", () => {
     expect(categoria.id).toBeGreaterThan(0);
   });
 
+  it("filtra por estado de stock y ordena por nombre, stock o precio", async () => {
+    const { cookie, nuevo, base } = await contexto();
+    await nuevo({ ...base, nombre: "Producto A", stockInicial: 10, stockMinimo: 2, precioVenta: 3000 });
+    await nuevo({ ...base, nombre: "Producto B", stockInicial: 2, stockMinimo: 2, precioVenta: 1000 });
+    await nuevo({ ...base, nombre: "Producto C", stockInicial: 0, stockMinimo: 2, precioVenta: 2000 });
+
+    const nombres = async (qs: string) =>
+      ((await (await listar(peticion(`/api/products${qs}`, { cookie }))).json()).items as { nombre: string }[]).map((p) => p.nombre);
+
+    expect(await nombres("?stock=DISPONIBLE")).toEqual(["Producto A"]);
+    expect(await nombres("?stock=BAJO")).toEqual(["Producto B"]);
+    expect(await nombres("?stock=AGOTADO")).toEqual(["Producto C"]);
+    expect(await nombres("")).toEqual(["Producto A", "Producto B", "Producto C"]);
+    expect(await nombres("?orden=precio&dir=desc")).toEqual(["Producto A", "Producto C", "Producto B"]);
+    expect(await nombres("?orden=stock&dir=asc")).toEqual(["Producto C", "Producto B", "Producto A"]);
+    expect((await listar(peticion("/api/products?orden=margen", { cookie }))).status).toBe(400);
+    expect((await listar(peticion("/api/products?stock=NADA", { cookie }))).status).toBe(400);
+  });
+
   it("pagina los resultados", async () => {
     const { cookie, nuevo, base } = await contexto();
     for (let i = 1; i <= 5; i++) await nuevo({ ...base, nombre: `Producto ${i}` });

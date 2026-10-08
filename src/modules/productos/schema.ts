@@ -66,6 +66,9 @@ export const listarProductosSchema = z.object({
   categoryId: z.coerce.number().int().positive().max(MAX_INT).optional(),
   tipo: z.enum(["VENTA", "INSUMO"]).optional(),
   estado: z.enum(["activo", "inactivo", "todos"]).default("activo"),
+  stock: z.enum(["DISPONIBLE", "BAJO", "AGOTADO"]).optional(),
+  orden: z.enum(["nombre", "stock", "precio", "compra"]).default("nombre"),
+  dir: z.enum(["asc", "desc"]).default("asc"),
   page: z.coerce.number().int().min(1).max(100000).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(20),
 });

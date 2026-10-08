@@ -1,5 +1,6 @@
 "use client";
 
+import { llamarApi } from "@/lib/cliente";
 import { useRef, useState } from "react";
 import { CheckCircle2, Download, FileUp, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -19,7 +20,7 @@ export function ImportarDialog({ onCerrar, onImportado }: { onCerrar: () => void
     setCargando(true);
     try {
       const csv = await archivo.text();
-      const res = await fetch("/api/products/import", {
+      const res = await llamarApi("/api/products/import", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ csv }),

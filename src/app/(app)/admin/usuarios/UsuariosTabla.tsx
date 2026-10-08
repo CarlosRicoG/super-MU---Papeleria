@@ -1,5 +1,6 @@
 "use client";
 
+import { llamarApi } from "@/lib/cliente";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, Plus } from "lucide-react";
@@ -45,7 +46,7 @@ export function UsuariosTabla({ usuarios, roles }: { usuarios: UsuarioFila[]; ro
     try {
       const roleId = Number(form.roleId);
       const res = editando
-        ? await fetch(`/api/users/${editando.id}`, {
+        ? await llamarApi(`/api/users/${editando.id}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -55,7 +56,7 @@ export function UsuariosTabla({ usuarios, roles }: { usuarios: UsuarioFila[]; ro
               ...(form.password ? { password: form.password } : {}),
             }),
           })
-        : await fetch("/api/users", {
+        : await llamarApi("/api/users", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ nombre: form.nombre, email: form.email, password: form.password, roleId }),

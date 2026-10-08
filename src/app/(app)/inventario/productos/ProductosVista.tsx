@@ -1,8 +1,9 @@
 "use client";
 
+import { llamarApi } from "@/lib/cliente";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ChevronLeft, ChevronRight, FileUp, Package, PackageX, Pencil, Plus, Search, Tags, Wallet } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, FileUp, Package, PackageX, Pencil, Plus, Search, Tags, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,21 +28,30 @@ const ESTILO_ESTADO: Record<EstadoStock, { texto: string; clase: string }> = {
 };
 
 type Dialogo = "producto" | "importar" | "categorias" | null;
+export type FiltrosIniciales = { stock?: string; orden?: string; dir?: string };
+
+const STOCKS = ["DISPONIBLE", "BAJO", "AGOTADO"];
+const ORDENES = ["nombre", "stock", "precio", "compra"];
 
 export function ProductosVista({
   categorias,
   resumen,
   puedeEditar,
+  inicial = {},
 }: {
   categorias: CategoriaFila[];
   resumen: Resumen;
   puedeEditar: boolean;
+  inicial?: FiltrosIniciales;
 }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [categoria, setCategoria] = useState("todas");
   const [tipo, setTipo] = useState("todos");
   const [estado, setEstado] = useState("activo");
+  const [stock, setStock] = useState(STOCKS.includes(inicial.stock ?? "") ? inicial.stock! : "todos");
+  const [orden, setOrden] = useState(ORDENES.includes(inicial.orden ?? "") ? inicial.orden! : "nombre");
+  const [dir, setDir] = useState(inicial.dir === "desc" ? "desc" : "asc");
   const [page, setPage] = useState(1);
   const [datos, setDatos] = useState<{ items: ProductoFila[]; total: number } | null>(null);
   const [cargando, setCargando] = useState(true);
@@ -53,12 +63,13 @@ export function ProductosVista({
     const t = setTimeout(
       async () => {
         setCargando(true);
-        const p = new URLSearchParams({ estado, page: String(page), pageSize: String(PAGE_SIZE) });
+        const p = new URLSearchParams({ estado, orden, dir, page: String(page), pageSize: String(PAGE_SIZE) });
+        if (stock !== "todos") p.set("stock", stock);
         if (q.trim()) p.set("q", q.trim());
         if (categoria !== "todas") p.set("categoryId", categoria);
         if (tipo !== "todos") p.set("tipo", tipo);
         try {
-          const res = await fetch(`/api/products?${p}`);
+          const res = await llamarApi(`/api/products?${p}`);
           if (res.ok) setDatos(await res.json());
           else toast.error("No se pudo cargar el catálogo");
         } catch {
@@ -70,7 +81,7 @@ export function ProductosVista({
       q ? 250 : 0,
     );
     return () => clearTimeout(t);
-  }, [q, categoria, tipo, estado, page, version]);
+  }, [q, categoria, tipo, estado, stock, orden, dir, page, version]);
 
   const filtrar = (fn: () => void) => {
     fn();
@@ -80,6 +91,14 @@ export function ProductosVista({
     setVersion((v) => v + 1);
     router.refresh();
   };
+  const ordenarPor = (columna: string) => {
+    if (orden === columna) setDir(dir === "asc" ? "desc" : "asc");
+    else {
+      setOrden(columna);
+      setDir(columna === "nombre" ? "asc" : "desc");
+    }
+    setPage(1);
+  };
   const abrirProducto = (p: ProductoFila | null) => {
     setEditando(p);
     setDialogo("producto");
@@ -88,10 +107,10 @@ export function ProductosVista({
   const total = datos?.total ?? 0;
   const paginas = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const tarjetas = [
-    { titulo: "Productos activos", valor: String(resumen.total), Icon: Package, tono: "bg-secondary text-primary" },
-    { titulo: "Agotados", valor: String(resumen.agotados), Icon: PackageX, tono: "bg-coral/20 text-destructive" },
-    { titulo: "Stock bajo", valor: String(resumen.bajos), Icon: AlertTriangle, tono: "bg-accent/35 text-amber-900" },
-    { titulo: "Valor del inventario", valor: formatCOP(resumen.valorInventario), Icon: Wallet, tono: "bg-mint/25 text-success" },
+    { titulo: "Productos activos", valor: String(resumen.total), Icon: Package, tono: "bg-secondary text-primary", accion: () => filtrar(() => { setStock("todos"); setEstado("activo"); }) },
+    { titulo: "Agotados", valor: String(resumen.agotados), Icon: PackageX, tono: "bg-coral/20 text-destructive", accion: () => filtrar(() => { setStock("AGOTADO"); setEstado("activo"); }) },
+    { titulo: "Stock bajo", valor: String(resumen.bajos), Icon: AlertTriangle, tono: "bg-accent/35 text-amber-900", accion: () => filtrar(() => { setStock("BAJO"); setEstado("activo"); }) },
+    { titulo: "Valor del inventario", valor: formatCOP(resumen.valorInventario), Icon: Wallet, tono: "bg-mint/25 text-success", accion: undefined as undefined | (() => void) },
   ];
 
   return (
@@ -117,8 +136,15 @@ export function ProductosVista({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {tarjetas.map(({ titulo, valor, Icon, tono }) => (
-          <Card key={titulo} className="rounded-2xl">
+        {tarjetas.map(({ titulo, valor, Icon, tono, accion }) => (
+          <Card
+            key={titulo}
+            onClick={accion}
+            className={cn("rounded-2xl transition-shadow", accion && "cursor-pointer hover:shadow-md hover:ring-2 hover:ring-primary/20")}
+            role={accion ? "button" : undefined}
+            tabIndex={accion ? 0 : undefined}
+            onKeyDown={accion ? (e) => (e.key === "Enter" || e.key === " ") && accion() : undefined}
+          >
             <CardContent className="flex items-center gap-4 p-5">
               <div className={cn("grid size-12 shrink-0 place-items-center rounded-xl", tono)}>
                 <Icon className="size-6" />
@@ -159,6 +185,15 @@ export function ProductosVista({
             <SelectItem value="INSUMO">Insumo</SelectItem>
           </SelectContent>
         </Select>
+        <Select value={stock} onValueChange={(v) => filtrar(() => setStock(v))}>
+          <SelectTrigger className="w-40 bg-card"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="todos">Todo el stock</SelectItem>
+            <SelectItem value="DISPONIBLE">Disponibles</SelectItem>
+            <SelectItem value="BAJO">Stock bajo</SelectItem>
+            <SelectItem value="AGOTADO">Agotados</SelectItem>
+          </SelectContent>
+        </Select>
         <Select value={estado} onValueChange={(v) => filtrar(() => setEstado(v))}>
           <SelectTrigger className="w-36 bg-card"><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -173,12 +208,12 @@ export function ProductosVista({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Producto</TableHead>
+              <TableHead className=""><CabeceraOrden etiqueta="Producto" columna="nombre" orden={orden} dir={dir} onClick={ordenarPor} /></TableHead>
               <TableHead className="hidden lg:table-cell">Categoría</TableHead>
-              <TableHead className="hidden text-right md:table-cell">Compra</TableHead>
-              <TableHead className="text-right">Venta</TableHead>
+              <TableHead className="hidden text-right md:table-cell"><CabeceraOrden etiqueta="Compra" columna="compra" orden={orden} dir={dir} onClick={ordenarPor} /></TableHead>
+              <TableHead className="text-right"><CabeceraOrden etiqueta="Venta" columna="precio" orden={orden} dir={dir} onClick={ordenarPor} /></TableHead>
               <TableHead className="hidden text-right md:table-cell">Margen</TableHead>
-              <TableHead className="text-right">Stock</TableHead>
+              <TableHead className="text-right"><CabeceraOrden etiqueta="Stock" columna="stock" orden={orden} dir={dir} onClick={ordenarPor} /></TableHead>
               <TableHead>Estado</TableHead>
               {puedeEditar && <TableHead className="w-12" />}
             </TableRow>
@@ -268,5 +303,16 @@ export function ProductosVista({
       {dialogo === "importar" && <ImportarDialog onCerrar={() => setDialogo(null)} onImportado={recargar} />}
       {dialogo === "categorias" && <CategoriasDialog categorias={categorias} onCerrar={() => setDialogo(null)} onCambio={recargar} />}
     </div>
+  );
+}
+
+function CabeceraOrden({ etiqueta, columna, orden, dir, onClick }: { etiqueta: string; columna: string; orden: string; dir: string; onClick: (c: string) => void }) {
+  const activa = orden === columna;
+  const Icono = !activa ? ArrowUpDown : dir === "asc" ? ArrowUp : ArrowDown;
+  return (
+    <button type="button" onClick={() => onClick(columna)} className={cn("inline-flex items-center gap-1 font-medium hover:text-foreground", activa && "text-foreground")}>
+      {etiqueta}
+      <Icono className={cn("size-3.5", !activa && "opacity-40")} />
+    </button>
   );
 }

@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { formatCOP, parseCOP } from "@/lib/money";
+import { formatCOP, formatCorto, parseCOP } from "@/lib/money";
+
+describe("formato corto para gráficas", () => {
+  it("abrevia miles, millones y miles de millones", () => {
+    expect(formatCorto(800)).toBe("$800");
+    expect(formatCorto(45_000)).toBe("$45 mil");
+    expect(formatCorto(1_500_000)).toBe("$1,5 M");
+    expect(formatCorto(98_765_432)).toBe("$98,8 M");
+    expect(formatCorto(2_300_000_000)).toBe("$2,3 mil M");
+    expect(formatCorto(-2_500_000)).toBe("-$2,5 M");
+    expect(formatCorto(0)).toBe("$0");
+  });
+});
 
 describe("dinero COP", () => {
   it("formatea con separador de miles y sin decimales", () => {

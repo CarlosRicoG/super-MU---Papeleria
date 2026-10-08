@@ -6,12 +6,24 @@ import { listarCategorias } from "@/modules/categorias/service";
 import { resumenProductos } from "@/modules/productos/service";
 import { ProductosVista } from "./ProductosVista";
 
-export default async function ProductosPage() {
+export default async function ProductosPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ stock?: string; orden?: string; dir?: string }>;
+}) {
   const user = await getUsuarioActual();
   if (!user) redirect("/login");
   const rol = user.role.nombre;
   if (!tienePermiso(rol, "productos.ver")) redirect(rutaInicio(rol));
 
-  const [categorias, resumen] = await Promise.all([listarCategorias(), resumenProductos()]);
-  return <ProductosVista categorias={categorias} resumen={resumen} puedeEditar={tienePermiso(rol, "productos.editar")} />;
+  const [categorias, resumen, inicial] = await Promise.all([listarCategorias(), resumenProductos(), searchParams]);
+  return (
+    <ProductosVista
+      key={`${inicial.stock ?? ""}${inicial.orden ?? ""}${inicial.dir ?? ""}`}
+      categorias={categorias}
+      resumen={resumen}
+      puedeEditar={tienePermiso(rol, "productos.editar")}
+      inicial={inicial}
+    />
+  );
 }

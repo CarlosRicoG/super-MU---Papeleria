@@ -1,5 +1,6 @@
 "use client";
 
+import { llamarApi } from "@/lib/cliente";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -58,7 +59,7 @@ export function ProductoDialog({
         stockMinimo: num(f.stockMinimo),
         ...(producto ? { activo: f.activo } : { stockInicial: num(f.stockInicial) }),
       };
-      const res = await fetch(producto ? `/api/products/${producto.id}` : "/api/products", {
+      const res = await llamarApi(producto ? `/api/products/${producto.id}` : "/api/products", {
         method: producto ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),

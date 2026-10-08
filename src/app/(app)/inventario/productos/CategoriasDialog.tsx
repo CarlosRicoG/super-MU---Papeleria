@@ -1,5 +1,6 @@
 "use client";
 
+import { llamarApi } from "@/lib/cliente";
 import { useState } from "react";
 import { Check, Pencil, Plus, X } from "lucide-react";
 import { toast } from "sonner";
@@ -21,7 +22,7 @@ export function CategoriasDialog({
   const [nombreEdit, setNombreEdit] = useState("");
 
   async function enviar(url: string, method: string, body: object, ok: string) {
-    const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const res = await llamarApi(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       toast.error(data.error ?? "No se pudo guardar");
