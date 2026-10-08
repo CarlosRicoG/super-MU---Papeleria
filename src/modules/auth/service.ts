@@ -1,0 +1,49 @@
+import { ApiError } from "@/lib/api";
+import { registrarAuditoria } from "@/lib/audit";
+import { db } from "@/lib/db";
+import { hashPassword, verifyPassword } from "@/lib/hash";
+import { firmarToken } from "@/lib/token";
+
+const MAX_INTENTOS = 5;
+const BLOQUEO_MINUTOS = 15;
+const MENSAJE_CREDENCIALES = "Correo o contraseña incorrectos";
+
+export const normalizarEmail = (email: string) => email.trim().toLowerCase();
+
+let hashFalso: Promise<string> | null = null;
+const obtenerHashFalso = () => (hashFalso ??= hashPassword("contraseña-falsa"));
+
+export async function iniciarSesion(emailCrudo: string, password: string) {
+  const email = normalizarEmail(emailCrudo);
+  const user = await db.user.findUnique({ where: { email }, include: { role: true } });
+
+  if (!user) {
+    await verifyPassword(password, await obtenerHashFalso()); // mismo costo que un login real
+    throw new ApiError(401, MENSAJE_CREDENCIALES);
+  }
+
+  if (user.bloqueadoHasta && user.bloqueadoHasta > new Date()) {
+    throw new ApiError(423, "Cuenta bloqueada temporalmente por demasiados intentos. Intenta en unos minutos");
+  }
+
+  if (!(await verifyPassword(password, user.passwordHash))) {
+    const intentos = user.intentosFallidos + 1;
+    const bloquear = intentos >= MAX_INTENTOS;
+    await db.user.update({
+      where: { id: user.id },
+      data: {
+        intentosFallidos: bloquear ? 0 : intentos,
+        bloqueadoHasta: bloquear ? new Date(Date.now() + BLOQUEO_MINUTOS * 60_000) : null,
+      },
+    });
+    throw new ApiError(401, MENSAJE_CREDENCIALES);
+  }
+
+  if (!user.activo) throw new ApiError(403, "Tu usuario está desactivado. Habla con el administrador");
+
+  await db.user.update({ where: { id: user.id }, data: { intentosFallidos: 0, bloqueadoHasta: null } });
+  await registrarAuditoria(db, { userId: user.id, accion: "LOGIN", entidad: "User", entidadId: user.id });
+
+  const token = await firmarToken({ uid: user.id, rol: user.role.nombre, nombre: user.nombre });
+  return { token, user: { id: user.id, nombre: user.nombre, email: user.email, rol: user.role.nombre } };
+}
