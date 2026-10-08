@@ -53,6 +53,26 @@ describe("login", () => {
     expect(u.intentosFallidos).toBe(0);
   });
 
+  it("el bloqueo resiste intentos fallidos simultáneos", async () => {
+    await crearUsuario("VENDEDOR", "v@test.com", "Clave1234");
+    await Promise.all(Array.from({ length: 10 }, () => login(credenciales("v@test.com", "mala"))));
+    const res = await login(credenciales("v@test.com", "Clave1234"));
+    expect(res.status).toBe(423);
+  });
+
+  it("la cookie es Secure solo cuando COOKIE_SECURE=true", async () => {
+    await crearUsuario("ADMIN", "admin@test.com", "Clave1234");
+    const sin = await login(credenciales("admin@test.com", "Clave1234"));
+    expect((sin.headers.get("set-cookie") ?? "").toLowerCase()).not.toContain("secure");
+    process.env.COOKIE_SECURE = "true";
+    try {
+      const con = await login(credenciales("admin@test.com", "Clave1234"));
+      expect((con.headers.get("set-cookie") ?? "").toLowerCase()).toContain("secure");
+    } finally {
+      delete process.env.COOKIE_SECURE;
+    }
+  });
+
   it("no deja entrar a un usuario desactivado", async () => {
     const u = await crearUsuario("VENDEDOR", "v@test.com", "Clave1234");
     await db.user.update({ where: { id: u.id }, data: { activo: false } });

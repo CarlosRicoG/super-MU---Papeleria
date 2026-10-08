@@ -27,15 +27,18 @@ export async function iniciarSesion(emailCrudo: string, password: string) {
   }
 
   if (!(await verifyPassword(password, user.passwordHash))) {
-    const intentos = user.intentosFallidos + 1;
-    const bloquear = intentos >= MAX_INTENTOS;
-    await db.user.update({
+    // Incremento atómico: resiste intentos simultáneos.
+    const { intentosFallidos } = await db.user.update({
       where: { id: user.id },
-      data: {
-        intentosFallidos: bloquear ? 0 : intentos,
-        bloqueadoHasta: bloquear ? new Date(Date.now() + BLOQUEO_MINUTOS * 60_000) : null,
-      },
+      data: { intentosFallidos: { increment: 1 } },
+      select: { intentosFallidos: true },
     });
+    if (intentosFallidos >= MAX_INTENTOS) {
+      await db.user.update({
+        where: { id: user.id },
+        data: { intentosFallidos: 0, bloqueadoHasta: new Date(Date.now() + BLOQUEO_MINUTOS * 60_000) },
+      });
+    }
     throw new ApiError(401, MENSAJE_CREDENCIALES);
   }
 

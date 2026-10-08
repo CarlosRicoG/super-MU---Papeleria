@@ -5,9 +5,12 @@ export const SESSION_HORAS = 8;
 
 export type SesionPayload = { uid: number; rol: string; nombre: string };
 
+const SECRETO_DE_EJEMPLO = "cambia-esto-por-un-texto-aleatorio-de-32-o-mas-caracteres";
+
 function clave() {
   const secreto = process.env.SESSION_SECRET;
   if (!secreto || secreto.length < 32) throw new Error("SESSION_SECRET debe tener al menos 32 caracteres");
+  if (secreto === SECRETO_DE_EJEMPLO) throw new Error("SESSION_SECRET sigue siendo el valor de ejemplo: cámbialo en .env");
   return new TextEncoder().encode(secreto);
 }
 

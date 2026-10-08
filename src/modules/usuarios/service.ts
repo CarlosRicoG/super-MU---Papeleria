@@ -55,11 +55,6 @@ export async function actualizarUsuario(actorId: number, id: number, input: Actu
 
   const dejaDeSerAdminActivo =
     actual.role.nombre === "ADMIN" && actual.activo && (input.activo === false || rolDestino.nombre !== "ADMIN");
-  if (dejaDeSerAdminActivo) {
-    const otros = await db.user.count({ where: { id: { not: id }, activo: true, role: { nombre: "ADMIN" } } });
-    if (otros === 0) throw new ApiError(409, "Debe quedar al menos un administrador activo");
-  }
-
   const data: Prisma.UserUncheckedUpdateInput = {};
   if (input.nombre !== undefined) data.nombre = input.nombre;
   if (input.roleId !== undefined) data.roleId = rolDestino.id;
@@ -74,6 +69,11 @@ export async function actualizarUsuario(actorId: number, id: number, input: Actu
 
   return db.$transaction(async (tx) => {
     const user = await tx.user.update({ where: { id }, data, select: usuarioSelect });
+    if (dejaDeSerAdminActivo) {
+      // Se cuenta DESPUÉS de escribir y dentro de la transacción: si quedó en 0, se revierte todo.
+      const admins = await tx.user.count({ where: { activo: true, role: { nombre: "ADMIN" } } });
+      if (admins === 0) throw new ApiError(409, "Debe quedar al menos un administrador activo");
+    }
     await registrarAuditoria(tx, {
       userId: actorId,
       accion: "USUARIO_ACTUALIZADO",

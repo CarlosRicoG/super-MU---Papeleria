@@ -134,6 +134,18 @@ describe("actualizar usuario", () => {
     expect(res.status).toBe(200);
   });
 
+  it("con dos administradores que se desactivan a la vez, siempre queda uno activo", async () => {
+    const a1 = await crearUsuario("ADMIN", "a1@test.com");
+    const a2 = await crearUsuario("ADMIN", "a2@test.com");
+    const [c1, c2] = [await cookieDe(a1), await cookieDe(a2)];
+    await Promise.all([
+      actualizar(peticion(`/api/users/${a2.id}`, { method: "PATCH", cookie: c1, body: { activo: false } }), ctx(a2.id)),
+      actualizar(peticion(`/api/users/${a1.id}`, { method: "PATCH", cookie: c2, body: { activo: false } }), ctx(a1.id)),
+    ]);
+    const activos = await db.user.count({ where: { activo: true, role: { nombre: "ADMIN" } } });
+    expect(activos).toBeGreaterThanOrEqual(1);
+  });
+
   it("reactivar un usuario desbloquea su cuenta", async () => {
     const admin = await crearUsuario("ADMIN");
     const vend = await crearUsuario("VENDEDOR");

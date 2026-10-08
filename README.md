@@ -12,6 +12,8 @@ npm run db:seed             # roles, categorías y administrador inicial
 npm run dev                 # http://localhost:3000
 ```
 
+Si vas a servir el sitio por https, pon `COOKIE_SECURE="true"` en `.env`. Por http (red local) déjalo en `false`, o el navegador descarta la sesión.
+
 Administrador inicial: `admin@supermu.com` / `Admin12345` (cámbiala al entrar).
 
 ## Scripts
