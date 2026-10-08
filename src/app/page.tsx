@@ -1,9 +1,9 @@
-import { Logo } from "@/components/marca/Logo";
+import { redirect } from "next/navigation";
+import { rutaInicio } from "@/lib/menu";
+import { getUsuarioActual } from "@/lib/session";
 
-export default function Home() {
-  return (
-    <main className="grid min-h-screen place-items-center">
-      <Logo size="lg" />
-    </main>
-  );
+export default async function Home() {
+  const user = await getUsuarioActual();
+  if (!user) redirect("/login");
+  redirect(rutaInicio(user.role.nombre));
 }
