@@ -90,6 +90,41 @@ describe("resumen del dashboard", () => {
     expect(r.metodosPago[0].metodo).toBe("EFECTIVO");
   });
 
+  it("con un período elegido, las cifras, la serie, el top y los métodos cubren solo ese rango", async () => {
+    const desde = new Date(2026, 9, 5);
+    const hasta = new Date(2026, 9, 7, 23, 59, 59, 999);
+    const p = await resumenDashboard(AHORA, { desde, hasta });
+    const enRango = ventas.filter((v) => v.fecha >= desde && v.fecha <= hasta);
+    const suma = (xs: typeof ventas, k: "total" | "ganancia") => xs.reduce((s, v) => s + v[k], 0);
+
+    expect(p.mes).toMatchObject({ ventas: enRango.length, total: suma(enRango, "total"), ganancia: suma(enRango, "ganancia") });
+    expect(p.hoy.total).toBe(r.hoy.total); // "hoy" no depende del período
+    expect(p.ventasPorDia.map((d) => d.fecha)).toEqual(["2026-10-05", "2026-10-06", "2026-10-07"]);
+    expect(p.ventasPorDia.reduce((s, d) => s + d.total, 0)).toBe(suma(enRango, "total"));
+    expect(p.metodosPago.reduce((s, m) => s + m.total, 0)).toBe(p.mes.total);
+    const gastos = await db.cashEntry.findMany({ where: { esGasto: true, fecha: { gte: desde, lte: hasta } } });
+    expect(p.gastosMes).toBe(gastos.reduce((s, g) => s + g.valor, 0));
+    const porProducto = new Map<number, number>();
+    for (const v of enRango) for (const i of v.items) porProducto.set(i.productId, (porProducto.get(i.productId) ?? 0) + i.subtotal);
+    expect(p.topProductos[0].ingresos).toBe(Math.max(...porProducto.values()));
+  });
+
+  it("compara el período elegido con el tramo anterior de la misma duración", async () => {
+    const desde = new Date(2026, 9, 5);
+    const hasta = new Date(2026, 9, 7, 23, 59, 59, 999);
+    const p = await resumenDashboard(AHORA, { desde, hasta });
+    const ini = new Date(2026, 9, 2);
+    const fin = new Date(2026, 9, 4, 23, 59, 59, 999);
+    const prev = ventas.filter((v) => v.fecha >= ini && v.fecha <= fin).reduce((s, v) => s + v.total, 0);
+    expect(p.mesAnterior.total).toBe(prev);
+  });
+
+  it("limita el rango a un año para no devolver series enormes", async () => {
+    const p = await resumenDashboard(AHORA, { desde: new Date(2020, 0, 1), hasta: AHORA });
+    expect(p.ventasPorDia.length).toBeLessThanOrEqual(366);
+    expect(p.ventasPorDia.at(-1)?.fecha).toBe("2026-10-08");
+  });
+
   it("lista productos agotados y con stock bajo para atender primero", () => {
     expect(r.alertas.agotados.length).toBeGreaterThan(0);
     expect(r.alertas.agotados.length).toBeLessThanOrEqual(5);

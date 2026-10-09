@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, type LucideIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { aFechaIso } from "@/lib/fechas";
 import { formatCOP, formatCorto } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
@@ -35,7 +36,7 @@ export function Kpi({
                 "inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-bold",
                 variacion >= 0 ? "bg-mint/25 text-success" : "bg-coral/25 text-destructive",
               )}
-              title="Frente al mismo tramo del mes anterior"
+              title="Frente al tramo anterior de igual duración"
             >
               {variacion >= 0 ? <ArrowUpRight className="size-3.5" /> : <ArrowDownRight className="size-3.5" />}
               {Math.abs(variacion)}%
@@ -54,6 +55,7 @@ export function Kpi({
 
 export function GraficaVentas({ serie }: { serie: { fecha: string; total: number; ventas: number }[] }) {
   const max = Math.max(...serie.map((d) => d.total), 1);
+  const hoyClave = aFechaIso(new Date());
   const marcas = [0, Math.floor(serie.length / 2), serie.length - 1];
   return (
     <div>
@@ -68,7 +70,7 @@ export function GraficaVentas({ serie }: { serie: { fecha: string; total: number
             <div key={p} className="pointer-events-none absolute inset-x-0 border-t border-dashed border-border/50" style={{ bottom: `${p}%` }} />
           ))}
           {serie.map((d, i) => {
-            const esHoy = i === serie.length - 1;
+            const esHoy = d.fecha === hoyClave;
             return (
               <div key={d.fecha} className="relative flex h-full flex-1 items-end" title={`${diaMes(d.fecha)}: ${formatCOP(d.total)} · ${d.ventas} ${d.ventas === 1 ? "venta" : "ventas"}`}>
                 <div
@@ -82,7 +84,7 @@ export function GraficaVentas({ serie }: { serie: { fecha: string; total: number
       </div>
       <div className="ml-12 mt-2 flex justify-between text-[11px] text-muted-foreground">
         {marcas.map((i) => (
-          <span key={i}>{i === serie.length - 1 ? "Hoy" : diaMes(serie[i].fecha)}</span>
+          <span key={i}>{serie[i].fecha === hoyClave ? "Hoy" : diaMes(serie[i].fecha)}</span>
         ))}
       </div>
     </div>
@@ -91,7 +93,7 @@ export function GraficaVentas({ serie }: { serie: { fecha: string; total: number
 
 export function MetodosPago({ metodos }: { metodos: { metodo: string; total: number }[] }) {
   const total = metodos.reduce((s, m) => s + m.total, 0) || 1;
-  if (metodos.length === 0) return <p className="text-sm text-muted-foreground">Aún no hay ventas este mes.</p>;
+  if (metodos.length === 0) return <p className="text-sm text-muted-foreground">Aún no hay ventas en este período.</p>;
   return (
     <div className="space-y-4">
       <div className="flex h-3 overflow-hidden rounded-full bg-muted">
@@ -114,7 +116,7 @@ export function MetodosPago({ metodos }: { metodos: { metodo: string; total: num
 }
 
 export function TopProductos({ productos }: { productos: { productId: number; nombre: string; unidades: number; ingresos: number }[] }) {
-  if (productos.length === 0) return <p className="text-sm text-muted-foreground">Aún no hay ventas este mes.</p>;
+  if (productos.length === 0) return <p className="text-sm text-muted-foreground">Aún no hay ventas en este período.</p>;
   const max = Math.max(...productos.map((p) => p.ingresos), 1);
   return (
     <ol className="space-y-4">

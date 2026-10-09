@@ -1,0 +1,25 @@
+import Link from "next/link";
+import { CalendarRange } from "lucide-react";
+import { PRESETS_PERIODO } from "@/lib/fechas";
+import { cn } from "@/lib/utils";
+
+/** Selector de período del dashboard: enlaces (`?p=`) y un rango propio (`?desde=&hasta=`), sin JavaScript en el cliente. */
+export function SelectorPeriodo({ activo, desde, hasta, hoy }: { activo: string; desde: string; hasta: string; hoy: string }) {
+  const chip = "rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors";
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {PRESETS_PERIODO.map((p) => (
+        <Link key={p.id} href={`/dashboard?p=${p.id}`} className={cn(chip, activo === p.id ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground ring-1 ring-border hover:text-foreground")}>
+          {p.etiqueta}
+        </Link>
+      ))}
+      <form method="get" action="/dashboard" className={cn("flex flex-wrap items-center gap-2 rounded-full pl-3 pr-1 py-1 ring-1", activo === "rango" ? "bg-primary/10 ring-primary" : "bg-card ring-border")}>
+        <CalendarRange className="size-4 text-muted-foreground" />
+        <input type="date" name="desde" defaultValue={activo === "rango" ? desde : ""} max={hoy} required aria-label="Desde" className="h-8 rounded-md bg-transparent px-1 text-sm outline-none" />
+        <span className="text-muted-foreground">→</span>
+        <input type="date" name="hasta" defaultValue={activo === "rango" ? hasta : ""} max={hoy} required aria-label="Hasta" className="h-8 rounded-md bg-transparent px-1 text-sm outline-none" />
+        <button type="submit" className={cn(chip, "bg-primary text-primary-foreground hover:bg-primary/90")}>Ver</button>
+      </form>
+    </div>
+  );
+}

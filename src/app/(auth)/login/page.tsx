@@ -9,7 +9,7 @@ const DECORACION = [
   { Icon: Ruler, pos: "right-[10%] top-[22%]", giro: "rotate-6", tono: "bg-white/15 text-white" },
   { Icon: Scissors, pos: "left-[16%] top-[52%]", giro: "rotate-12", tono: "bg-coral text-white" },
   { Icon: NotebookPen, pos: "right-[14%] top-[58%]", giro: "-rotate-6", tono: "bg-white/15 text-white" },
-  { Icon: Highlighter, pos: "left-[40%] top-[78%]", giro: "rotate-3", tono: "bg-mint text-foreground" },
+  { Icon: Highlighter, pos: "right-[10%] top-[80%]", giro: "rotate-3", tono: "bg-mint text-foreground" },
   { Icon: Paperclip, pos: "right-[34%] top-[8%]", giro: "rotate-45", tono: "bg-white/15 text-white" },
 ];
 

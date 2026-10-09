@@ -230,7 +230,7 @@ export function PuntoDeVenta() {
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void enter(); } }}
-            placeholder="Escanea el código de barras o escribe el nombre del producto…"
+            placeholder="Escanea o busca un producto…"
             className="h-14 rounded-2xl border-2 bg-card pl-12 pr-12 text-base shadow-sm focus-visible:border-primary"
             aria-label="Buscar producto o escanear código"
           />

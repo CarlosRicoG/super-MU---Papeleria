@@ -2,31 +2,48 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Banknote, Boxes, PiggyBank, Receipt, TrendingUp, Truck } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { aFechaIso, fechaCorta, PRESETS_PERIODO, rangoPreset } from "@/lib/fechas";
 import { formatCOP } from "@/lib/money";
 import { rutaInicio } from "@/lib/menu";
 import { tienePermiso } from "@/lib/permisos";
 import { getUsuarioActual } from "@/lib/session";
 import { resumenDashboard } from "@/modules/dashboard/service";
+import { inicioDelDia, finDelDia } from "@/lib/zod-utils";
 import { GraficaVentas, Kpi, MetodosPago, TarjetaAlerta, TopProductos } from "./componentes";
+import { SelectorPeriodo } from "./SelectorPeriodo";
 
-export default async function DashboardPage() {
+const ES_FECHA = /^\d{4}-\d{2}-\d{2}$/;
+type Params = { p?: string; desde?: string; hasta?: string };
+
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<Params> }) {
   const user = await getUsuarioActual();
   if (!user) redirect("/login");
   if (!tienePermiso(user.role.nombre, "dashboard.ver")) redirect(rutaInicio(user.role.nombre));
 
+  const { p, desde, hasta } = await searchParams;
   const ahora = new Date();
-  const d = await resumenDashboard(ahora);
+  const preset = PRESETS_PERIODO.find((x) => x.id === p);
+  let rango: { desde: string; hasta: string } | undefined = preset ? rangoPreset(preset.id, ahora) : undefined;
+  if (!rango && desde && hasta && ES_FECHA.test(desde) && ES_FECHA.test(hasta) && desde <= hasta) rango = { desde, hasta };
+  const activo = preset ? preset.id : rango ? "rango" : "mes";
+  const d = await resumenDashboard(ahora, rango && { desde: inicioDelDia(rango.desde), hasta: finDelDia(rango.hasta) });
+  const sufijo = ahora.toLocaleDateString("es-CO", { month: "long" });
+  const etiquetaPeriodo =
+    activo === "rango" ? `${fechaCorta(d.periodo.desde)} – ${fechaCorta(d.periodo.hasta)}`
+    : activo === "mes_anterior" ? new Date(ahora.getFullYear(), ahora.getMonth() - 1, 1).toLocaleDateString("es-CO", { month: "long" })
+    : activo === "semana" ? "últimos 7 días"
+    : activo === "mes" ? sufijo
+    : activo;
   const fecha = ahora.toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
   const utilidad = d.mes.ganancia - d.gastosMes;
   const margen = d.mes.total > 0 ? Math.round((d.mes.ganancia / d.mes.total) * 100) : 0;
-  const mesNombre = ahora.toLocaleDateString("es-CO", { month: "long" });
 
   return (
     <div className="space-y-8">
       <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-primary to-[#7c3aed] p-6 text-white shadow-lg sm:p-8">
         <div className="absolute -right-10 -top-10 size-52 rounded-full bg-accent/30 blur-3xl" />
         <div className="absolute -bottom-16 left-1/3 size-40 rounded-full bg-white/10 blur-2xl" />
-        <p className="relative text-sm capitalize text-white/75">{fecha}</p>
+        <p className="relative text-sm text-white/75 first-letter:uppercase">{fecha}</p>
         <h1 className="relative mt-1 text-3xl font-bold">¡Hola, {user.nombre.split(" ")[0]}! 👋</h1>
         <div className="relative mt-5 flex flex-wrap gap-x-10 gap-y-3">
           <div>
@@ -44,11 +61,13 @@ export default async function DashboardPage() {
         </div>
       </section>
 
+      <SelectorPeriodo activo={activo} desde={rango?.desde ?? ""} hasta={rango?.hasta ?? ""} hoy={aFechaIso(ahora)} />
+
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
-        <Kpi titulo={`Ventas de ${mesNombre}`} valor={formatCOP(d.mes.total)} detalle={`${d.mes.ventas.toLocaleString("es-CO")} ventas · ticket ${formatCOP(d.mes.ticketPromedio)}`} Icon={TrendingUp} tono="bg-secondary text-primary" variacion={d.mes.variacionPct} />
-        <Kpi titulo="Ganancia del mes" valor={formatCOP(d.mes.ganancia)} detalle={`Margen del ${margen}% sobre lo vendido`} Icon={PiggyBank} tono="bg-mint/25 text-success" />
-        <Kpi titulo="Gastos del mes" valor={formatCOP(d.gastosMes)} detalle="Arriendo, servicios, nómina y otros" Icon={Receipt} tono="bg-coral/20 text-destructive" />
-        <Kpi titulo="Utilidad aproximada" valor={formatCOP(utilidad)} detalle="Ganancia menos gastos del mes" Icon={Banknote} tono={utilidad >= 0 ? "bg-accent/35 text-warning" : "bg-coral/20 text-destructive"} />
+        <Kpi titulo={`Ventas · ${etiquetaPeriodo}`} valor={formatCOP(d.mes.total)} detalle={`${d.mes.ventas.toLocaleString("es-CO")} ventas · ticket ${formatCOP(d.mes.ticketPromedio)}`} Icon={TrendingUp} tono="bg-secondary text-primary" variacion={d.mes.variacionPct} />
+        <Kpi titulo="Ganancia" valor={formatCOP(d.mes.ganancia)} detalle={`Margen del ${margen}% sobre lo vendido`} Icon={PiggyBank} tono="bg-mint/25 text-success" />
+        <Kpi titulo="Gastos" valor={formatCOP(d.gastosMes)} detalle="Arriendo, servicios, nómina y otros" Icon={Receipt} tono="bg-coral/20 text-destructive" />
+        <Kpi titulo="Utilidad aproximada" valor={formatCOP(utilidad)} detalle="Ganancia menos gastos del período" Icon={Banknote} tono={utilidad >= 0 ? "bg-accent/35 text-warning" : "bg-coral/20 text-destructive"} />
         <Kpi titulo="Valor del inventario" valor={formatCOP(d.inventario.valorInventario)} detalle={`${d.inventario.total.toLocaleString("es-CO")} productos activos`} Icon={Boxes} tono="bg-secondary text-primary" />
         <Kpi titulo="Deuda a proveedores" valor={formatCOP(d.deudaProveedores.total)} detalle={`${d.deudaProveedores.compras} ${d.deudaProveedores.compras === 1 ? "compra pendiente" : "compras pendientes"} de pago`} Icon={Truck} tono="bg-accent/35 text-warning" />
       </section>
@@ -90,7 +109,7 @@ export default async function DashboardPage() {
         <Card className="rounded-2xl xl:col-span-2">
           <CardContent className="p-5">
             <div className="mb-5 flex items-baseline justify-between">
-              <h3 className="text-lg font-bold">Ventas de los últimos 30 días</h3>
+              <h3 className="text-lg font-bold">{p || rango ? `Ventas por día · ${etiquetaPeriodo}` : "Ventas de los últimos 30 días"}</h3>
               <span className="text-sm text-muted-foreground">
                 Total {formatCOP(d.ventasPorDia.reduce((s, x) => s + x.total, 0))}
               </span>
@@ -108,7 +127,7 @@ export default async function DashboardPage() {
 
       <Card className="rounded-2xl">
         <CardContent className="p-5">
-          <h3 className="mb-5 text-lg font-bold">Los más vendidos de {mesNombre}</h3>
+          <h3 className="mb-5 text-lg font-bold">Los más vendidos · {etiquetaPeriodo}</h3>
           <TopProductos productos={d.topProductos} />
         </CardContent>
       </Card>
