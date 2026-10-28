@@ -336,7 +336,7 @@ export async function generarDemo(db: PrismaClient, o: OpcionesDemo): Promise<Es
           pagosCompra.push({ purchaseId: id, valor: pagado, metodo: peso([["TRANSFERENCIA", 70], ["EFECTIVO", 20], ["OTRO", 10]]), fecha: new Date(finPago), userId: admin });
         }
         compras.push({
-          id, supplierId: provId, fecha, nroFactura: `F-${++nroFactura}`, total, estadoPago: pagado >= total ? "PAGADA" : pagado > 0 ? "PARCIAL" : "PENDIENTE",
+          id, supplierId: provId, fecha, nroFactura: `F-${++nroFactura}`, vencimiento: new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate() + 10 + ((id * 7) % 36), 12), total, estadoPago: pagado >= total ? "PAGADA" : pagado > 0 ? "PARCIAL" : "PENDIENTE",
           pagado, estado: "CONFIRMADA", userId: admin, notas: null,
         });
         audit("COMPRA_CONFIRMADA", "Purchase", id, fecha, { proveedor: provId, total });

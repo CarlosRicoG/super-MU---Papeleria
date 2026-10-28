@@ -26,6 +26,7 @@ export const MENU: SeccionMenu[] = [
     items: [
       { label: "Nueva compra", href: "/compras/nueva", permiso: "compras.gestionar" },
       { label: "Historial", href: "/compras", permiso: "compras.gestionar" },
+      { label: "Agenda de pagos", href: "/compras/agenda", permiso: "compras.gestionar" },
       { label: "Proveedores", href: "/compras/proveedores", permiso: "proveedores.gestionar" },
     ],
   },

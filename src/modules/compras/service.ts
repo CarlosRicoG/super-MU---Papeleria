@@ -75,10 +75,19 @@ export async function crearCompra(actorId: number, input: CrearCompraInput) {
   }
 
   const pagado = input.pago?.valor ?? 0;
+  let vencimiento: Date | null = null;
+  if (input.vencimiento) {
+    vencimiento = new Date(inicioDelDia(input.vencimiento).getTime() + 12 * 3600_000);
+    if (vencimiento.getTime() < new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate()).getTime()) {
+      throw new ApiError(400, "El vencimiento no puede ser anterior a la fecha de la compra");
+    }
+  } else if (pagado < total) {
+    vencimiento = new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate() + 30, 12, 0, 0);
+  }
   return db.$transaction(async (tx) => {
     const compra = await tx.purchase.create({
       data: {
-        supplierId: proveedor.id, fecha, nroFactura: input.nroFactura ?? null, total, pagado, estadoPago: estadoDePago(total, pagado),
+        supplierId: proveedor.id, fecha, nroFactura: input.nroFactura ?? null, vencimiento, total, pagado, estadoPago: estadoDePago(total, pagado),
         estado: "CONFIRMADA", userId: actorId, notas: input.notas ?? null,
         items: { create: input.items.map((i) => ({ productId: i.productId, cantidad: i.cantidad, precioUnitario: i.precioUnitario, subtotal: i.cantidad * i.precioUnitario })) },
         ...(input.pago ? { payments: { create: { valor: input.pago.valor, metodo: input.pago.metodo, fecha, userId: actorId } } } : {}),

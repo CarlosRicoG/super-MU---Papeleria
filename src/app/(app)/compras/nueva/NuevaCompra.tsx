@@ -25,6 +25,7 @@ export function NuevaCompra({ proveedorInicial, lineasIniciales }: { proveedorIn
   const [supplierId, setSupplierId] = useState(proveedorInicial ? String(proveedorInicial) : "");
   const [fecha, setFecha] = useState(aFechaIso(new Date()));
   const [factura, setFactura] = useState("");
+  const [vencimiento, setVencimiento] = useState("");
   const [notas, setNotas] = useState("");
   const [lineas, setLineas] = useState<LineaCompra[]>(lineasIniciales);
   const [busqueda, setBusqueda] = useState("");
@@ -96,6 +97,7 @@ export function NuevaCompra({ proveedorInicial, lineasIniciales }: { proveedorIn
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           supplierId: Number(supplierId), fecha, nroFactura: factura, notas,
+          ...(modo !== "pagada" && vencimiento ? { vencimiento } : {}),
           items: lineas.map((l) => ({ productId: l.productId, cantidad: l.cantidad, precioUnitario: l.precio })),
           ...(valorAbono > 0 ? { pago: { valor: valorAbono, metodo } } : {}),
         }),
@@ -130,6 +132,9 @@ export function NuevaCompra({ proveedorInicial, lineasIniciales }: { proveedorIn
               </div>
               <div className="space-y-2"><Label htmlFor="nc-fecha">Fecha</Label><Input id="nc-fecha" type="date" max={aFechaIso(new Date())} value={fecha} onChange={(e) => setFecha(e.target.value)} /></div>
               <div className="space-y-2"><Label htmlFor="nc-factura">N° de factura</Label><Input id="nc-factura" value={factura} onChange={(e) => setFactura(e.target.value)} placeholder="Opcional" /></div>
+              {modo !== "pagada" && (
+                <div className="space-y-2"><Label htmlFor="nc-venc">Vence el</Label><Input id="nc-venc" type="date" min={fecha} value={vencimiento} onChange={(e) => setVencimiento(e.target.value)} /><p className="text-xs text-muted-foreground">Vacío = 30 días</p></div>
+              )}
               <div className="space-y-2"><Label htmlFor="nc-notas">Notas</Label><Input id="nc-notas" value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Opcional" /></div>
             </CardContent>
           </Card>

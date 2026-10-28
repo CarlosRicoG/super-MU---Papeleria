@@ -13,6 +13,7 @@ export const crearCompraSchema = z.object({
   supplierId: idPositivo("Elige un proveedor"),
   fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida (AAAA-MM-DD)").optional(),
   nroFactura: textoOpcional(40),
+  vencimiento: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Vencimiento inválido (AAAA-MM-DD)").optional(),
   notas: textoOpcional(500),
   items: z
     .array(

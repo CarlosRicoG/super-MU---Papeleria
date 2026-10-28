@@ -111,6 +111,7 @@ model Purchase {
   supplier   Supplier @relation(fields: [supplierId], references: [id])
   fecha      DateTime @default(now())
   nroFactura String?
+  vencimiento DateTime? // fecha límite de pago; sin dato se asume fecha + 30 días
   total      Int
   estadoPago String   @default("PENDIENTE") // PAGADA | PENDIENTE | PARCIAL
   pagado     Int      @default(0)
