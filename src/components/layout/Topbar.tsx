@@ -1,17 +1,31 @@
 "use client";
 
-import { useState } from "react";
-import { LogOut, Menu } from "lucide-react";
+import { useEffect, useState } from "react";
+import { LogOut, Menu, Search } from "lucide-react";
 import { Logo } from "@/components/marca/Logo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { ETIQUETA_ROL } from "@/lib/permisos";
 import type { SeccionMenu } from "@/lib/menu";
+import { CampanaAvisos } from "./CampanaAvisos";
 import { NavContenido } from "./NavContenido";
+import { PaletaBusqueda } from "./PaletaBusqueda";
 import { ThemeToggle } from "./ThemeToggle";
 
 export function Topbar({ nombre, rol, secciones }: { nombre: string; rol: string; secciones: SeccionMenu[] }) {
   const [abierto, setAbierto] = useState(false);
+  const [buscando, setBuscando] = useState(false);
+
+  useEffect(() => {
+    const atajo = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setBuscando((b) => !b);
+      }
+    };
+    window.addEventListener("keydown", atajo);
+    return () => window.removeEventListener("keydown", atajo);
+  }, []);
   const iniciales = nombre.split(" ").filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join("");
 
   async function salir() {
@@ -36,7 +50,18 @@ export function Topbar({ nombre, rol, secciones }: { nombre: string; rol: string
         </SheetContent>
       </Sheet>
 
+      <button
+        type="button"
+        onClick={() => setBuscando(true)}
+        className="hidden h-10 min-w-0 max-w-md flex-1 items-center gap-2 rounded-xl border bg-card px-3 text-sm text-muted-foreground transition-colors hover:border-primary/40 sm:flex"
+      >
+        <Search className="size-4" />
+        <span className="flex-1 truncate text-left">Buscar productos, ventas, proveedores…</span>
+        <kbd className="rounded-md border bg-muted px-1.5 py-0.5 text-[10px]">Ctrl K</kbd>
+      </button>
       <div className="flex-1" />
+      <Button variant="ghost" size="icon" className="sm:hidden" aria-label="Buscar" onClick={() => setBuscando(true)}><Search /></Button>
+      <CampanaAvisos />
       <ThemeToggle />
       <div className="hidden text-right leading-tight sm:block">
         <p className="text-sm font-semibold">{nombre}</p>
@@ -48,6 +73,7 @@ export function Topbar({ nombre, rol, secciones }: { nombre: string; rol: string
       <Button variant="outline" size="sm" onClick={salir}>
         <LogOut /> Salir
       </Button>
+      <PaletaBusqueda secciones={secciones} abierta={buscando} onCambiar={setBuscando} />
     </header>
   );
 }

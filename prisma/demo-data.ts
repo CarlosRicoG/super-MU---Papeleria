@@ -327,7 +327,8 @@ export async function generarDemo(db: PrismaClient, o: OpcionesDemo): Promise<Es
         }
         const reciente = DIAS - 1 - d <= 7;
         const suerte = r();
-        const estado = reciente ? (suerte < 0.5 ? "PENDIENTE" : suerte < 0.8 ? "PARCIAL" : "PAGADA") : (suerte < 0.62 ? "PAGADA" : suerte < 0.84 ? "PARCIAL" : "PENDIENTE");
+        const antigua = DIAS - 1 - d > 25; // lo viejo casi siempre ya se pagó
+        const estado = antigua && suerte < 0.93 ? "PAGADA" : reciente ? (suerte < 0.5 ? "PENDIENTE" : suerte < 0.8 ? "PARCIAL" : "PAGADA") : (suerte < 0.62 ? "PAGADA" : suerte < 0.84 ? "PARCIAL" : "PENDIENTE");
         let pagado = 0;
         if (estado === "PAGADA") pagado = total;
         else if (estado === "PARCIAL") pagado = Math.min(total - 1000, Math.max(1000, redondear(total * (0.3 + r() * 0.4), 1000)));

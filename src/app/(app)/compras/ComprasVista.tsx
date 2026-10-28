@@ -1,5 +1,6 @@
 "use client";
 
+import { useQDeUrl } from "@/lib/use-q-param";
 import { useState } from "react";
 import Link from "next/link";
 import { Plus, Search, ShoppingCart, Truck, Wallet } from "lucide-react";
@@ -25,6 +26,7 @@ export type CompraFila = {
 
 export function ComprasVista({ deuda }: { deuda: { activos: number; saldoPendiente: number; proveedoresConSaldo: number } }) {
   const [q, setQ] = useState("");
+  useQDeUrl(setQ);
   const [proveedor, setProveedor] = useState("todos");
   const [estadoPago, setEstadoPago] = useState("todos");
   const [estado, setEstado] = useState("todos");

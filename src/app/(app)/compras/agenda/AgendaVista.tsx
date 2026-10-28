@@ -84,7 +84,7 @@ export function AgendaVista() {
         <Card className="rounded-2xl xl:col-span-1 xl:self-start">
           <CardContent className="p-5">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-bold capitalize">{mes.toLocaleDateString("es-CO", { month: "long", year: "numeric" })}</h3>
+              <h3 className="font-bold first-letter:uppercase">{mes.toLocaleDateString("es-CO", { month: "long", year: "numeric" })}</h3>
               <div className="flex gap-1">
                 <Button variant="ghost" size="icon" aria-label="Mes anterior" onClick={() => setMes(new Date(mes.getFullYear(), mes.getMonth() - 1, 1))}><ChevronLeft /></Button>
                 <Button variant="ghost" size="sm" onClick={() => setMes(new Date(new Date().getFullYear(), new Date().getMonth(), 1))}>Hoy</Button>

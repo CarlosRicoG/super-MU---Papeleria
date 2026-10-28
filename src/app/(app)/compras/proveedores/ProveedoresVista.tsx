@@ -1,5 +1,6 @@
 "use client";
 
+import { useQDeUrl } from "@/lib/use-q-param";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, MessageCircle, Pencil, Plus, Search, Truck, Users, Wallet } from "lucide-react";
@@ -23,6 +24,7 @@ const PAGE_SIZE = 15;
 export function ProveedoresVista({ resumen }: { resumen: ResumenProveedores }) {
   const router = useRouter();
   const [q, setQ] = useState("");
+  useQDeUrl(setQ);
   const [estado, setEstado] = useState("activo");
   const [page, setPage] = useState(1);
   const [datos, setDatos] = useState<{ items: ProveedorFila[]; total: number } | null>(null);

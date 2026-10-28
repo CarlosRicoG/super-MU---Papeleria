@@ -1,5 +1,6 @@
 "use client";
 
+import { useQDeUrl } from "@/lib/use-q-param";
 import { llamarApi } from "@/lib/cliente";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -47,6 +48,7 @@ export function ProductosVista({
 }) {
   const router = useRouter();
   const [q, setQ] = useState("");
+  useQDeUrl(setQ);
   const [categoria, setCategoria] = useState("todas");
   const [tipo, setTipo] = useState("todos");
   const [estado, setEstado] = useState("activo");
