@@ -20,9 +20,9 @@ Si vas a servir el sitio por https, pon `COOKIE_SECURE="true"` en `.env`. Por ht
 
 | Módulo | Qué hace |
 |---|---|
-| **Dashboard** | Ventas, ganancia, gastos y utilidad por período (hoy, ayer, semana, mes o rango), deuda a proveedores, alertas de stock, gráficas e **informe ejecutivo imprimible/PDF** |
+| **Dashboard** | Ventas, ganancia, gastos y utilidad por período (hoy, ayer, semana, mes o rango), deuda a proveedores, alertas de stock, gráficas, **meta de ventas del mes** (avance, ritmo, proyección y cuánto vender por día) e **informe ejecutivo imprimible/PDF** |
 | **Ventas** | Punto de venta con escáner, descuento, pago dividido y cambio; historial, ticket imprimible, anulación y devoluciones |
-| **Inventario** | Productos y categorías (importación CSV), movimientos, ajustes y conteo físico, alertas de reposición con pedido por WhatsApp |
+| **Inventario** | Productos y categorías (importación CSV), movimientos, ajustes y conteo físico, alertas de reposición con pedido por WhatsApp y **orden de compra imprimible** por proveedor |
 | **Compras** | Compras a proveedores con vencimiento, abonos y anulación; proveedores con su saldo; **agenda de pagos** con calendario y aviso por WhatsApp |
 | **Caja** | Apertura y cierre de turno que cuadra, ingresos/egresos/retiros, gastos |
 | **Reportes** | Ventas, inventario, compras, rentabilidad y gastos, con exportación a Excel (CSV) |
