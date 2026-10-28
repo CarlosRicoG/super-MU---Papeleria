@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, CheckCircle2, ChevronDown, ClipboardCopy, MessageCircle, PackageX, ShoppingCart, Truck, Wallet } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronDown, ClipboardCopy, FileText, MessageCircle, PackageX, ShoppingCart, Truck, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -58,6 +58,11 @@ function GrupoCard({ g, abiertoInicial }: { g: Grupo; abiertoInicial: boolean })
           {g.proveedor && (
             <Button asChild variant="outline" size="sm">
               <Link href={`/compras/nueva?supplierId=${g.proveedor.id}&p=${g.productos.map((p) => `${p.id}:${p.sugerido}`).join(",")}`}><ShoppingCart /> Crear compra</Link>
+            </Button>
+          )}
+          {g.proveedor && (
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/orden-compra?supplierId=${g.proveedor.id}`} target="_blank"><FileText /> Orden de compra</Link>
             </Button>
           )}
           {wa && (
