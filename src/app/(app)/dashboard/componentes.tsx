@@ -56,7 +56,7 @@ export function Kpi({
 export function GraficaVentas({ serie }: { serie: { fecha: string; total: number; ventas: number }[] }) {
   const max = Math.max(...serie.map((d) => d.total), 1);
   const hoyClave = aFechaIso(new Date());
-  const marcas = [0, Math.floor(serie.length / 2), serie.length - 1];
+  const marcas = [...new Set([0, Math.floor(serie.length / 2), serie.length - 1])]; // sin repetir en series de 1 o 2 días
   return (
     <div>
       <div className="flex gap-3">
