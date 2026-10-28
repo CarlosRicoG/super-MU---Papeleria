@@ -5,6 +5,8 @@ import { getUsuarioActual } from "@/lib/session";
 import { alertasReposicion } from "@/modules/inventario/service";
 import { AlertasVista } from "./AlertasVista";
 
+export const metadata = { title: "Alertas de stock" };
+
 export default async function AlertasPage() {
   const user = await getUsuarioActual();
   if (!user) redirect("/login");

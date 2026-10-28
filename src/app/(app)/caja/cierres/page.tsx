@@ -4,6 +4,8 @@ import { tienePermiso } from "@/lib/permisos";
 import { getUsuarioActual } from "@/lib/session";
 import { CierresVista } from "./CierresVista";
 
+export const metadata = { title: "Cierres de caja" };
+
 export default async function CierresPage() {
   const user = await getUsuarioActual();
   if (!user) redirect("/login");

@@ -5,6 +5,8 @@ import { getUsuarioActual } from "@/lib/session";
 import { listarRoles, listarUsuarios } from "@/modules/usuarios/service";
 import { UsuariosTabla } from "./UsuariosTabla";
 
+export const metadata = { title: "Usuarios" };
+
 export default async function UsuariosPage() {
   const user = await getUsuarioActual();
   if (!user) redirect("/login");

@@ -4,6 +4,8 @@ import { tienePermiso } from "@/lib/permisos";
 import { getUsuarioActual } from "@/lib/session";
 import { GastosVista } from "./GastosVista";
 
+export const metadata = { title: "Gastos" };
+
 export default async function GastosPage() {
   const user = await getUsuarioActual();
   if (!user) redirect("/login");

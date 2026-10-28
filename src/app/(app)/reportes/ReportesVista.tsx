@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BarChart3, Boxes, Download, FileSpreadsheet, Receipt, ShoppingCart, TrendingUp, Truck, type LucideIcon } from "lucide-react";
+import { BarChart3, Boxes, Download, FileSpreadsheet, FileText, Receipt, ShoppingCart, TrendingUp, Truck, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -55,9 +55,14 @@ export function ReportesVista({ categorias }: { categorias: { id: number; nombre
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Reportes</h1>
-        <p className="text-muted-foreground">Cinco reportes para entender el negocio. Todos se pueden bajar a Excel.</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-bold">Reportes</h1>
+          <p className="text-muted-foreground">Cinco reportes para entender el negocio. Todos se pueden bajar a Excel.</p>
+        </div>
+        <Button asChild variant="outline">
+          <a href={`/informe?desde=${desde}&hasta=${hasta}`} target="_blank" rel="noreferrer"><FileText /> Informe ejecutivo (PDF)</a>
+        </Button>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">

@@ -16,6 +16,8 @@ import { TarjetaMeta } from "./TarjetaMeta";
 
 type Params = { p?: string; desde?: string; hasta?: string };
 
+export const metadata = { title: "Dashboard" };
+
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<Params> }) {
   const user = await getUsuarioActual();
   if (!user) redirect("/login");

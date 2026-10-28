@@ -6,6 +6,8 @@ import { listarCategorias } from "@/modules/categorias/service";
 import { resumenProductos } from "@/modules/productos/service";
 import { ProductosVista } from "./ProductosVista";
 
+export const metadata = { title: "Productos" };
+
 export default async function ProductosPage({
   searchParams,
 }: {

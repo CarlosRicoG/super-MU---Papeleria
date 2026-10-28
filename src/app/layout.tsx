@@ -7,7 +7,7 @@ const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito" });
 const fredoka = Fredoka({ subsets: ["latin"], variable: "--font-fredoka" });
 
 export const metadata: Metadata = {
-  title: "Super MU",
+  title: { default: "Super MU", template: "%s · Super MU" },
   description: "Sistema administrativo de la papelería Super MU",
 };
 

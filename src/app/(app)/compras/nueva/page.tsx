@@ -6,6 +6,8 @@ import { getUsuarioActual } from "@/lib/session";
 import { NuevaCompra, type LineaCompra } from "./NuevaCompra";
 
 /** Admite precarga desde Alertas: /compras/nueva?supplierId=3&p=12:24,15:10  (producto:cantidad) */
+export const metadata = { title: "Nueva compra" };
+
 export default async function NuevaCompraPage({ searchParams }: { searchParams: Promise<{ supplierId?: string; p?: string }> }) {
   const user = await getUsuarioActual();
   if (!user) redirect("/login");

@@ -5,6 +5,8 @@ import { tienePermiso } from "@/lib/permisos";
 import { getUsuarioActual } from "@/lib/session";
 import { MovimientosVista } from "./MovimientosVista";
 
+export const metadata = { title: "Movimientos" };
+
 export default async function MovimientosPage({ searchParams }: { searchParams: Promise<{ productId?: string }> }) {
   const user = await getUsuarioActual();
   if (!user) redirect("/login");

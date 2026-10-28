@@ -8,7 +8,7 @@ import { getUsuarioActual } from "@/lib/session";
 import { informeEjecutivo } from "@/modules/reportes/informe";
 import { AccionesInforme } from "./AccionesInforme";
 
-export const metadata = { title: "Informe ejecutivo · Super MU" };
+export const metadata = { title: "Informe ejecutivo" };
 
 type Params = { p?: string; desde?: string; hasta?: string };
 

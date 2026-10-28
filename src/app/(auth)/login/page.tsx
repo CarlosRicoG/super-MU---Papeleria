@@ -13,6 +13,8 @@ const DECORACION = [
   { Icon: Paperclip, pos: "right-[34%] top-[8%]", giro: "rotate-45", tono: "bg-white/15 text-white" },
 ];
 
+export const metadata = { title: "Iniciar sesión" };
+
 export default async function LoginPage() {
   if (await getUsuarioActual()) redirect("/");
 

@@ -5,6 +5,8 @@ import { getUsuarioActual } from "@/lib/session";
 import { resumenProveedores } from "@/modules/proveedores/service";
 import { ProveedoresVista } from "./ProveedoresVista";
 
+export const metadata = { title: "Proveedores" };
+
 export default async function ProveedoresPage() {
   const user = await getUsuarioActual();
   if (!user) redirect("/login");

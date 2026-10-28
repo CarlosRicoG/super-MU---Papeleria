@@ -7,7 +7,7 @@ import { getUsuarioActual } from "@/lib/session";
 import { obtenerVenta } from "@/modules/ventas/service";
 import { AccionesTicket } from "./AccionesTicket";
 
-export const metadata = { title: "Ticket · Super MU" };
+export const metadata = { title: "Ticket" };
 
 export default async function TicketPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ auto?: string }> }) {
   const user = await getUsuarioActual();

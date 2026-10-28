@@ -6,7 +6,7 @@ import { getUsuarioActual } from "@/lib/session";
 import { ordenDeCompra, parsearCantidades } from "@/modules/compras/orden";
 import { AccionesInforme } from "../informe/AccionesInforme";
 
-export const metadata = { title: "Orden de compra · Super MU" };
+export const metadata = { title: "Orden de compra" };
 
 export default async function OrdenCompraPage({ searchParams }: { searchParams: Promise<{ supplierId?: string; p?: string }> }) {
   const user = await getUsuarioActual();
