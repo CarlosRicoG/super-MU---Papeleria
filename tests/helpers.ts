@@ -6,6 +6,7 @@ import { sembrarBase } from "../prisma/seed-base";
 
 export async function resetDb() {
   await db.$transaction([
+    db.meta.deleteMany(),
     db.auditLog.deleteMany(),
     db.salePayment.deleteMany(),
     db.saleItem.deleteMany(),

@@ -8,9 +8,11 @@ import { rutaInicio } from "@/lib/menu";
 import { tienePermiso } from "@/lib/permisos";
 import { getUsuarioActual } from "@/lib/session";
 import { resumenDashboard } from "@/modules/dashboard/service";
+import { progresoMeta } from "@/modules/metas/service";
 import { inicioDelDia, finDelDia } from "@/lib/zod-utils";
 import { GraficaVentas, Kpi, MetodosPago, TarjetaAlerta, TopProductos } from "./componentes";
 import { SelectorPeriodo } from "./SelectorPeriodo";
+import { TarjetaMeta } from "./TarjetaMeta";
 
 type Params = { p?: string; desde?: string; hasta?: string };
 
@@ -22,7 +24,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const { p, desde, hasta } = await searchParams;
   const ahora = new Date();
   const { activo, rango } = resolverPeriodo({ p, desde, hasta }, ahora);
-  const d = await resumenDashboard(ahora, rango && { desde: inicioDelDia(rango.desde), hasta: finDelDia(rango.hasta) });
+  const [d, meta] = await Promise.all([
+    resumenDashboard(ahora, rango && { desde: inicioDelDia(rango.desde), hasta: finDelDia(rango.hasta) }),
+    progresoMeta(ahora),
+  ]);
   const sufijo = ahora.toLocaleDateString("es-CO", { month: "long" });
   const etiquetaPeriodo =
     activo === "rango" ? `${fechaCorta(d.periodo.desde)} – ${fechaCorta(d.periodo.hasta)}`
@@ -67,6 +72,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <Kpi titulo="Valor del inventario" valor={formatCOP(d.inventario.valorInventario)} detalle={`${d.inventario.total.toLocaleString("es-CO")} productos activos`} Icon={Boxes} tono="bg-secondary text-primary" />
         <Kpi titulo="Deuda a proveedores" valor={formatCOP(d.deudaProveedores.total)} detalle={`${d.deudaProveedores.compras} ${d.deudaProveedores.compras === 1 ? "compra pendiente" : "compras pendientes"} de pago`} Icon={Truck} tono="bg-accent/35 text-warning" />
       </section>
+
+      <TarjetaMeta p={meta} mesNombre={sufijo} />
 
       <section className="grid gap-4 lg:grid-cols-3">
         <TarjetaAlerta

@@ -235,3 +235,10 @@ model AuditLog {
   @@index([entidad, entidadId])
   @@index([fecha])
 }
+
+/// Meta de ventas de un mes (clave "AAAA-MM"), en pesos.
+model Meta {
+  mes       String   @id
+  ventas    Int
+  updatedAt DateTime @updatedAt
+}
