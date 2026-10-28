@@ -20,15 +20,16 @@ Si vas a servir el sitio por https, pon `COOKIE_SECURE="true"` en `.env`. Por ht
 
 | Módulo | Qué hace |
 |---|---|
-| **Dashboard** | Ventas, ganancia, gastos y utilidad del mes, deuda a proveedores, alertas de stock, gráfica de 30 días |
+| **Dashboard** | Ventas, ganancia, gastos y utilidad por período (hoy, ayer, semana, mes o rango), deuda a proveedores, alertas de stock, gráficas e **informe ejecutivo imprimible/PDF** |
 | **Ventas** | Punto de venta con escáner, descuento, pago dividido y cambio; historial, ticket imprimible, anulación y devoluciones |
 | **Inventario** | Productos y categorías (importación CSV), movimientos, ajustes y conteo físico, alertas de reposición con pedido por WhatsApp |
-| **Compras** | Compras a proveedores con abonos y anulación; proveedores con su saldo |
+| **Compras** | Compras a proveedores con vencimiento, abonos y anulación; proveedores con su saldo; **agenda de pagos** con calendario y aviso por WhatsApp |
 | **Caja** | Apertura y cierre de turno que cuadra, ingresos/egresos/retiros, gastos |
 | **Reportes** | Ventas, inventario, compras, rentabilidad y gastos, con exportación a Excel (CSV) |
 | **Administración** | Usuarios y auditoría de todo lo que pasa |
 
 Atajos del punto de venta: `F2` buscar/escanear · `F9` cobrar.
+En toda la app: `Ctrl K` abre la búsqueda global (productos, proveedores, ventas por número, facturas y pantallas) y la campana de la barra superior avisa de pagos vencidos, agotados, stock bajo y caja.
 
 ## Scripts
 

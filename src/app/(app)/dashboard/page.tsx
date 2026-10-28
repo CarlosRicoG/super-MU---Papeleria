@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Banknote, Boxes, PiggyBank, Receipt, TrendingUp, Truck } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { aFechaIso, fechaCorta, PRESETS_PERIODO, rangoPreset } from "@/lib/fechas";
+import { aFechaIso, fechaCorta, resolverPeriodo } from "@/lib/fechas";
 import { formatCOP } from "@/lib/money";
 import { rutaInicio } from "@/lib/menu";
 import { tienePermiso } from "@/lib/permisos";
@@ -12,7 +12,6 @@ import { inicioDelDia, finDelDia } from "@/lib/zod-utils";
 import { GraficaVentas, Kpi, MetodosPago, TarjetaAlerta, TopProductos } from "./componentes";
 import { SelectorPeriodo } from "./SelectorPeriodo";
 
-const ES_FECHA = /^\d{4}-\d{2}-\d{2}$/;
 type Params = { p?: string; desde?: string; hasta?: string };
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<Params> }) {
@@ -22,10 +21,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   const { p, desde, hasta } = await searchParams;
   const ahora = new Date();
-  const preset = PRESETS_PERIODO.find((x) => x.id === p);
-  let rango: { desde: string; hasta: string } | undefined = preset ? rangoPreset(preset.id, ahora) : undefined;
-  if (!rango && desde && hasta && ES_FECHA.test(desde) && ES_FECHA.test(hasta) && desde <= hasta) rango = { desde, hasta };
-  const activo = preset ? preset.id : rango ? "rango" : "mes";
+  const { activo, rango } = resolverPeriodo({ p, desde, hasta }, ahora);
   const d = await resumenDashboard(ahora, rango && { desde: inicioDelDia(rango.desde), hasta: finDelDia(rango.hasta) });
   const sufijo = ahora.toLocaleDateString("es-CO", { month: "long" });
   const etiquetaPeriodo =
@@ -61,7 +57,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </div>
       </section>
 
-      <SelectorPeriodo activo={activo} desde={rango?.desde ?? ""} hasta={rango?.hasta ?? ""} hoy={aFechaIso(ahora)} />
+      <SelectorPeriodo informeHref={`/informe?${new URLSearchParams(rango ?? resolverPeriodo({ p: "mes" }, ahora).rango!)}`} activo={activo} desde={rango?.desde ?? ""} hasta={rango?.hasta ?? ""} hoy={aFechaIso(ahora)} />
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
         <Kpi titulo={`Ventas · ${etiquetaPeriodo}`} valor={formatCOP(d.mes.total)} detalle={`${d.mes.ventas.toLocaleString("es-CO")} ventas · ticket ${formatCOP(d.mes.ticketPromedio)}`} Icon={TrendingUp} tono="bg-secondary text-primary" variacion={d.mes.variacionPct} />

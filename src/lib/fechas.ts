@@ -29,3 +29,21 @@ export function rangoPreset(id: (typeof PRESETS_PERIODO)[number]["id"], hoy = ne
     case "mes_anterior": return { desde: aFechaIso(new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1)), hasta: aFechaIso(new Date(hoy.getFullYear(), hoy.getMonth(), 0)) };
   }
 }
+
+const ES_FECHA = /^\d{4}-\d{2}-\d{2}$/;
+const fechaValida = (s: string) => {
+  if (!ES_FECHA.test(s)) return false;
+  const [y, m, d] = s.split("-").map(Number);
+  return aFechaIso(new Date(y, m - 1, d)) === s;
+};
+
+/** Período elegido por URL: un atajo (`?p=`) o un rango propio (`?desde=&hasta=`). Sin nada válido, el mes en curso. */
+export function resolverPeriodo(
+  { p, desde, hasta }: { p?: string; desde?: string; hasta?: string },
+  hoy = new Date(),
+): { activo: string; rango: { desde: string; hasta: string } | undefined } {
+  const preset = PRESETS_PERIODO.find((x) => x.id === p);
+  if (preset) return { activo: preset.id, rango: rangoPreset(preset.id, hoy) };
+  if (desde && hasta && fechaValida(desde) && fechaValida(hasta) && desde <= hasta) return { activo: "rango", rango: { desde, hasta } };
+  return { activo: "mes", rango: undefined };
+}
