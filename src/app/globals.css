@@ -37,6 +37,10 @@
 
   /* estados y apoyos */
   --destructive: #e11d48;
+  --success-ink: #047857;
+  --danger-ink: #be123c;
+  --info-ink: #0369a1;
+  --brand-ink: #5b21b6;
   --coral: #fb7185;
   --mint: #34d399;
   --sky: #38bdf8;
@@ -51,6 +55,19 @@
   --sidebar-primary: #facc15;
 
   /* degradados */
+  /* paleta de gráficas (se reparte bien en claro y oscuro) */
+  --chart-1: #7c3aed;
+  --chart-2: #facc15;
+  --chart-3: #34d399;
+  --chart-4: #fb7185;
+  --chart-5: #38bdf8;
+  --chart-6: #f472b6;
+
+  /* movimiento */
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-slow: 500ms;
+
   --gradient-brand: linear-gradient(135deg, #4c1d95 0%, #6d28d9 45%, #a855f7 100%);
   --gradient-accent: linear-gradient(135deg, #fde047 0%, #facc15 50%, #f59e0b 100%);
   --gradient-success: linear-gradient(135deg, #34d399 0%, #059669 100%);
@@ -94,6 +111,12 @@
   --destructive: #fb7185;
   --success: #34d399;
   --warning: #fcd34d;
+  --success-ink: #6ee7b7;
+  --danger-ink: #fda4af;
+  --info-ink: #7dd3fc;
+  --brand-ink: #c4b5fd;
+
+  --chart-1: #a78bfa;
 
   --sidebar: #0f0a22;
   --sidebar-foreground: #ede9fe;
@@ -149,6 +172,39 @@
   --radius-3xl: calc(var(--radius) + 10px);
   --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-fredoka), var(--font-nunito), sans-serif;
+
+  /* escala de marca 50–950 (fija: no cambia con el tema) */
+  --color-brand-50: #f6f1ff;
+  --color-brand-100: #ede3ff;
+  --color-brand-200: #dccbff;
+  --color-brand-300: #c4a6ff;
+  --color-brand-400: #a878fb;
+  --color-brand-500: #8d4ff3;
+  --color-brand-600: #7c3aed;
+  --color-brand-700: #6d28d9;
+  --color-brand-800: #5b21b6;
+  --color-brand-900: #4c1d95;
+  --color-brand-950: #2e1065;
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+
+  /* escala tipográfica con carácter: titulares compactos, etiquetas abiertas */
+  --text-display: clamp(2.5rem, 1.7rem + 2.4vw, 3.75rem);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.035em;
+  --text-headline: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+  --text-headline--line-height: 1.12;
+  --text-headline--letter-spacing: -0.025em;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.3;
+  --text-title--letter-spacing: -0.012em;
+  --text-eyebrow: 0.6875rem;
+  --text-eyebrow--line-height: 1;
+  --text-eyebrow--letter-spacing: 0.14em;
 
   --shadow-soft: var(--shadow-soft);
   --shadow-lift: var(--shadow-lift);
@@ -304,6 +360,97 @@
   }
 }
 
+/* tonos semánticos: fondo teñido + tinta legible + aro fino. Sustituyen a bg-mint/25 text-success y similares */
+@utility tone-success {
+  background-color: color-mix(in srgb, var(--mint) 22%, transparent);
+  color: var(--success-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mint) 38%, transparent);
+}
+@utility tone-warning {
+  background-color: color-mix(in srgb, var(--accent) 32%, transparent);
+  color: var(--warning);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-2) 35%, transparent);
+}
+@utility tone-danger {
+  background-color: color-mix(in srgb, var(--coral) 22%, transparent);
+  color: var(--danger-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--coral) 38%, transparent);
+}
+@utility tone-info {
+  background-color: color-mix(in srgb, var(--sky) 22%, transparent);
+  color: var(--info-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sky) 38%, transparent);
+}
+@utility tone-brand {
+  background-color: color-mix(in srgb, var(--brand-2) 15%, transparent);
+  color: var(--brand-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand-2) 28%, transparent);
+}
+
+/* tipografía */
+@utility eyebrow {
+  font-size: var(--text-eyebrow);
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: var(--muted-foreground);
+}
+@utility num {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+@utility font-balance {
+  text-wrap: balance;
+}
+
+/* título de pantalla: tamaño de titular y subrayado de marca que se dibuja al entrar */
+@utility page-title {
+  font-size: var(--text-headline);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  position: relative;
+  padding-bottom: 0.6rem;
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 2.75rem;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--gradient-accent);
+    transform-origin: left;
+    animation: grow-x 0.8s var(--ease-out-expo) 0.2s both;
+  }
+}
+
+/* esqueleto de carga con brillo */
+@utility skeleton {
+  background-image: linear-gradient(100deg, var(--muted) 30%, color-mix(in srgb, var(--card) 80%, var(--muted)) 50%, var(--muted) 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+  border-radius: var(--radius-lg);
+}
+
+/* aro con degradado de marca (borde de 1px que cambia de color) */
+@utility ring-brand {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--brand-3) 65%, transparent), transparent 42%, color-mix(in srgb, var(--accent) 55%, transparent));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -325,9 +472,21 @@
       radial-gradient(44rem 30rem at -12% 4%, rgb(250 204 21 / 0.05), transparent 58%),
       radial-gradient(40rem 26rem at 60% 112%, rgb(168 85 247 / 0.12), transparent 60%);
   }
-  h1, h2, h3 {
+  h1, h2, h3, h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  h1 {
+    font-weight: 700;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* foco visible y coherente en todo lo interactivo */
+  :where(a, button, [role="button"], summary):focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--ring) 55%, transparent);
+    outline-offset: 2px;
   }
   ::selection {
     background: color-mix(in srgb, var(--accent) 70%, transparent);
