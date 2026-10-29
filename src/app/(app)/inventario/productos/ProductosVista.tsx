@@ -160,8 +160,8 @@ export function ProductosVista({
                 <Icon className="size-6" />
               </div>
               <div className="min-w-0">
-                <p className="text-sm text-muted-foreground">{titulo}</p>
-                <p className="truncate font-display text-2xl font-bold">{valor}</p>
+                <p className="eyebrow">{titulo}</p>
+                <p className="num mt-1.5 truncate font-display text-2xl font-bold">{valor}</p>
               </div>
             </CardContent>
           </Card>

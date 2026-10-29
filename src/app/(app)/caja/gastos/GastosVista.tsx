@@ -1,5 +1,6 @@
 "use client";
 
+import { ChipsPeriodo } from "@/components/comunes/ChipsPeriodo";
 import { useState } from "react";
 import { Plus, Receipt, Search, Tag, Trash2, TrendingDown } from "lucide-react";
 import { toast } from "sonner";
@@ -14,7 +15,7 @@ import { EstadoVacio } from "@/components/comunes/EstadoVacio";
 import { Paginacion } from "@/components/comunes/Paginacion";
 import { TarjetaCifra } from "@/components/comunes/TarjetaCifra";
 import { llamarApi } from "@/lib/cliente";
-import { PRESETS_PERIODO, fechaCorta, primerDiaDelMes, aFechaIso, rangoPreset } from "@/lib/fechas";
+import { fechaCorta, primerDiaDelMes, aFechaIso } from "@/lib/fechas";
 import { ETIQUETA_METODO } from "@/lib/metodos";
 import { formatCOP } from "@/lib/money";
 import { useLista } from "@/lib/use-lista";
@@ -76,11 +77,7 @@ export function GastosVista() {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        {PRESETS_PERIODO.map((pr) => (
-          <Button key={pr.id} variant="outline" size="sm" onClick={() => filtrar(() => { const r = rangoPreset(pr.id); setDesde(r.desde); setHasta(r.hasta); })}>
-            {pr.etiqueta}
-          </Button>
-        ))}
+        <ChipsPeriodo desde={desde} hasta={hasta} onElegir={(d, h) => filtrar(() => { setDesde(d); setHasta(h); })} />
         <label className="ml-2 flex items-center gap-2 text-sm text-muted-foreground">Desde <Input type="date" value={desde} max={hasta || undefined} onChange={(e) => filtrar(() => setDesde(e.target.value))} className="h-9 w-40 bg-card" /></label>
         <label className="flex items-center gap-2 text-sm text-muted-foreground">Hasta <Input type="date" value={hasta} min={desde || undefined} onChange={(e) => filtrar(() => setHasta(e.target.value))} className="h-9 w-40 bg-card" /></label>
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { ChipsPeriodo } from "@/components/comunes/ChipsPeriodo";
 import { useState } from "react";
 import { BarChart3, Boxes, Download, FileSpreadsheet, FileText, Receipt, ShoppingCart, TrendingUp, Truck, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EstadoVacio } from "@/components/comunes/EstadoVacio";
-import { PRESETS_PERIODO, aFechaIso, primerDiaDelMes, rangoPreset } from "@/lib/fechas";
+import { aFechaIso, primerDiaDelMes } from "@/lib/fechas";
 import { formatCOP } from "@/lib/money";
 import { useLista } from "@/lib/use-lista";
 import { cn } from "@/lib/utils";
@@ -118,9 +119,7 @@ export function ReportesVista({ categorias }: { categorias: { id: number; nombre
             <div className="space-y-1.5">
               <p className="text-xs font-medium text-muted-foreground">Período</p>
               <div className="flex flex-wrap items-center gap-2">
-                {PRESETS_PERIODO.map((pr) => (
-                  <Button key={pr.id} variant="outline" size="sm" onClick={() => { const r = rangoPreset(pr.id); setDesde(r.desde); setHasta(r.hasta); setVerTodo(false); }}>{pr.etiqueta}</Button>
-                ))}
+                <ChipsPeriodo desde={desde} hasta={hasta} onElegir={(d, h) => { setDesde(d); setHasta(h); setVerTodo(false); }} />
                 <Input type="date" value={desde} max={hasta} onChange={(e) => { setDesde(e.target.value); setVerTodo(false); }} className="h-9 w-40 bg-background" aria-label="Desde" />
                 <span className="text-muted-foreground">—</span>
                 <Input type="date" value={hasta} min={desde} onChange={(e) => { setHasta(e.target.value); setVerTodo(false); }} className="h-9 w-40 bg-background" aria-label="Hasta" />

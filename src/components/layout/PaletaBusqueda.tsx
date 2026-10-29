@@ -88,7 +88,7 @@ export function PaletaBusqueda({ secciones, abierta, onCambiar }: { secciones: S
         <DialogTitle className="sr-only">Búsqueda global</DialogTitle>
         <DialogDescription className="sr-only">Busca productos, proveedores, ventas, compras o pantallas</DialogDescription>
         <div className="flex items-center gap-3 border-b px-4">
-          <Search className="size-5 text-muted-foreground" />
+          <Search className="size-5 text-primary" />
           <input
             autoFocus
             value={q}
@@ -96,21 +96,21 @@ export function PaletaBusqueda({ secciones, abierta, onCambiar }: { secciones: S
             placeholder="Busca un producto, proveedor, venta #, factura o pantalla…"
             className="h-14 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
           />
-          <kbd className="rounded-md border bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">Esc</kbd>
+          <kbd className="rounded-md border bg-muted px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground shadow-xs">Esc</kbd>
         </div>
         <ul ref={lista} className="max-h-[22rem] overflow-y-auto p-2">
           {entradas.length === 0 && <li className="px-3 py-8 text-center text-sm text-muted-foreground">Sin resultados para “{q}”.</li>}
           {entradas.map((e, i) => (
             <li key={e.key}>
-              {(i === 0 || entradas[i - 1].grupo !== e.grupo) && <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{e.grupo}</p>}
+              {(i === 0 || entradas[i - 1].grupo !== e.grupo) && <p className="eyebrow px-3 pb-1.5 pt-4 !text-[10px]">{e.grupo}</p>}
               <button
                 type="button"
                 data-i={i}
                 onMouseMove={() => setActivo(i)}
                 onClick={() => ir(e)}
-                className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left", i === activo ? "bg-secondary" : "hover:bg-secondary/60")}
+                className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors", i === activo ? "bg-secondary shadow-soft" : "hover:bg-secondary/60")}
               >
-                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-card text-primary ring-1 ring-border"><e.Icon className="size-4" /></span>
+                <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl transition-all duration-200", i === activo ? "scale-105 bg-brand text-primary-foreground shadow-glow" : "bg-card text-primary ring-1 ring-border")}><e.Icon className="size-4" /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{e.titulo}</span>
                   {e.detalle && <span className="block truncate text-xs text-muted-foreground">{e.detalle}</span>}
@@ -121,7 +121,7 @@ export function PaletaBusqueda({ secciones, abierta, onCambiar }: { secciones: S
           ))}
         </ul>
         <div className="flex gap-4 border-t bg-muted/40 px-4 py-2 text-[11px] text-muted-foreground">
-          <span>↑↓ moverte</span><span>↵ abrir</span><span>Ctrl K abrir/cerrar</span>
+          <span><kbd className="rounded border bg-card px-1 font-bold">↑↓</kbd> moverte</span><span><kbd className="rounded border bg-card px-1 font-bold">↵</kbd> abrir</span><span><kbd className="rounded border bg-card px-1 font-bold">Ctrl K</kbd> abrir/cerrar</span>
         </div>
       </DialogContent>
     </Dialog>

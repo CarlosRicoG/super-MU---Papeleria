@@ -64,8 +64,8 @@ export function AgendaVista() {
             <CardContent className="flex items-center gap-4 p-5">
               <div className={cn("grid size-12 shrink-0 place-items-center rounded-xl", GRUPO[g].chip)}><Icon className="size-6" /></div>
               <div className="min-w-0">
-                <p className="text-sm text-muted-foreground">{GRUPO[g].titulo}</p>
-                <p className="truncate font-display text-2xl font-bold">{formatCOP(t?.[g] ?? 0)}</p>
+                <p className="eyebrow">{GRUPO[g].titulo}</p>
+                <p className="num mt-1.5 truncate font-display text-2xl font-bold">{formatCOP(t?.[g] ?? 0)}</p>
                 <p className="text-xs text-muted-foreground">{items.filter((i) => i.grupo === g).length} compras</p>
               </div>
             </CardContent>
@@ -74,7 +74,7 @@ export function AgendaVista() {
         <Card className="rounded-2xl bg-gradient-to-br from-secondary to-card">
           <CardContent className="p-5">
             <p className="text-sm text-muted-foreground">Total por pagar</p>
-            <p className="truncate font-display text-2xl font-bold">{formatCOP(t?.total ?? 0)}</p>
+            <p className="num mt-1.5 truncate font-display text-2xl font-bold">{formatCOP(t?.total ?? 0)}</p>
             <p className="text-xs text-muted-foreground">{items.length} compras con saldo</p>
           </CardContent>
         </Card>
