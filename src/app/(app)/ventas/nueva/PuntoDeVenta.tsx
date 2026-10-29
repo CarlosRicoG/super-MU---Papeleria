@@ -84,8 +84,11 @@ export function PuntoDeVenta() {
   const sumaDiv = pagosDiv.reduce((s, p) => s + (Number(p.valor) || 0), 0);
   const restante = total - sumaDiv;
   const recibidoN = Number(recibido) || 0;
-  const cambio = !dividir && metodo === "EFECTIVO" && recibidoN > total ? recibidoN - total : null;
-  const pagoValido = total > 0 && (dividir ? restante === 0 && pagosDiv.every((p) => (Number(p.valor) || 0) >= 0) && sumaDiv > 0 : metodo !== "EFECTIVO" || recibido === "" || recibidoN >= total);
+  // En pago dividido, lo que se pasa del total se devuelve como cambio, siempre que alcance con el efectivo entregado.
+  const efectivoDiv = pagosDiv.reduce((s, p) => s + (p.metodo === "EFECTIVO" ? Number(p.valor) || 0 : 0), 0);
+  const cambioDiv = dividir && restante < 0 && -restante <= efectivoDiv ? -restante : 0;
+  const cambio = dividir ? (cambioDiv > 0 ? cambioDiv : null) : metodo === "EFECTIVO" && recibidoN > total ? recibidoN - total : null;
+  const pagoValido = total > 0 && (dividir ? (restante === 0 || cambioDiv > 0) && pagosDiv.every((p) => (Number(p.valor) || 0) >= 0) && sumaDiv > 0 : metodo !== "EFECTIVO" || recibido === "" || recibidoN >= total);
   const puedeCobrar = lineas.length > 0 && pagoValido && !cobrando && caja.datos?.session != null;
 
   // ---------- búsqueda ----------
@@ -168,9 +171,19 @@ export function PuntoDeVenta() {
     cobrandoRef.current = true;
     setCobrando(true);
     try {
-      const pagos = dividir
+      let pagos = dividir
         ? pagosDiv.filter((p) => Number(p.valor) > 0).map((p) => ({ metodo: p.metodo, valor: Number(p.valor) }))
         : [{ metodo, valor: total }];
+      if (dividir && cambioDiv > 0) {
+        // Se registra lo que realmente queda en caja: el efectivo entregado menos el cambio.
+        let porDescontar = cambioDiv;
+        pagos = pagos.reverse().map((p) => {
+          if (p.metodo !== "EFECTIVO" || porDescontar === 0) return p;
+          const quita = Math.min(p.valor, porDescontar);
+          porDescontar -= quita;
+          return { ...p, valor: p.valor - quita };
+        }).filter((p) => p.valor > 0).reverse();
+      }
       const res = await llamarApi("/api/sales", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -187,7 +200,7 @@ export function PuntoDeVenta() {
       cobrandoRef.current = false;
       setCobrando(false);
     }
-  }, [puedeCobrar, dividir, pagosDiv, metodo, total, lineas, desc, cambio, limpiar, caja, populares]);
+  }, [puedeCobrar, dividir, pagosDiv, metodo, total, lineas, desc, cambio, cambioDiv, limpiar, caja, populares]);
 
   // ---------- atajos: F2 buscar, F9 cobrar, Esc limpiar búsqueda ----------
   const cobrarRef = useRef(cobrar);
@@ -420,8 +433,8 @@ export function PuntoDeVenta() {
                 <button type="button" onClick={() => setDividir(false)} className="font-medium text-primary hover:underline">Volver a un solo método</button>
                 {pagosDiv.length < 4 && <button type="button" onClick={() => setPagosDiv((ps) => [...ps, { metodo: "TARJETA", valor: "" }])} className="font-medium text-primary hover:underline">+ Agregar método</button>}
               </div>
-              <p className={cn("rounded-lg px-3 py-1.5 text-center text-sm font-medium", restante === 0 ? "bg-mint/20 text-success" : "bg-accent/30 text-warning")}>
-                {restante === 0 ? "El pago cuadra con el total" : restante > 0 ? `Falta por asignar ${formatCOP(restante)}` : `Te pasaste por ${formatCOP(-restante)}`}
+              <p className={cn("rounded-lg px-3 py-1.5 text-center text-sm font-medium", restante === 0 || cambioDiv > 0 ? "bg-mint/20 text-success" : "bg-accent/30 text-warning")}>
+                {restante === 0 ? "El pago cuadra con el total" : restante > 0 ? `Falta por asignar ${formatCOP(restante)}` : cambioDiv > 0 ? `Cambio a entregar ${formatCOP(cambioDiv)}` : `Te pasaste por ${formatCOP(-restante)} (más que el efectivo entregado)`}
               </p>
             </div>
           )}
