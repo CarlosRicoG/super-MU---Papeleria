@@ -64,16 +64,23 @@ export function PuntoDeVenta() {
   useEffect(() => {
     const q = busqueda.trim();
     if (q.length < 2) return void setResultados(null);
+    let vigente = true;
     const t = setTimeout(async () => {
       setBuscando(true);
       try {
         const res = await llamarApi(`/api/products?q=${encodeURIComponent(q)}&tipo=VENTA&pageSize=18`);
-        if (res.ok) setResultados((await res.json()).items);
+        if (res.ok) {
+          const { items } = await res.json();
+          if (vigente) setResultados(items);
+        }
       } finally {
-        setBuscando(false);
+        if (vigente) setBuscando(false);
       }
     }, 200);
-    return () => clearTimeout(t);
+    return () => {
+      vigente = false;
+      clearTimeout(t);
+    };
   }, [busqueda]);
 
   const agregar = useCallback((p: Prod) => {
@@ -299,13 +306,7 @@ export function PuntoDeVenta() {
                   </div>
                   <div className="flex items-center gap-1">
                     <Button type="button" variant="outline" size="icon" className="size-7" onClick={() => (l.cantidad <= 1 ? quitar(l.productId) : cambiarCantidad(l.productId, l.cantidad - 1))} aria-label={`Quitar una unidad de ${l.nombre}`}><Minus className="size-3.5" /></Button>
-                    <input
-                      type="number" min={1} max={l.stock} value={l.cantidad}
-                      onChange={(e) => cambiarCantidad(l.productId, Number(e.target.value))}
-                      onFocus={(e) => e.currentTarget.select()}
-                      aria-label={`Cantidad de ${l.nombre}`}
-                      className="h-7 w-11 rounded-md border bg-background text-center text-sm font-semibold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
-                    />
+                    <CantidadInput linea={l} onCambiar={(n) => cambiarCantidad(l.productId, n)} />
                     <Button type="button" variant="outline" size="icon" className="size-7" disabled={l.cantidad >= l.stock} onClick={() => cambiarCantidad(l.productId, l.cantidad + 1)} aria-label={`Agregar una unidad de ${l.nombre}`}><Plus className="size-3.5" /></Button>
                   </div>
                   <b className="w-20 text-right text-sm">{formatCOP(l.precio * l.cantidad)}</b>
@@ -328,6 +329,7 @@ export function PuntoDeVenta() {
                 <Input type="number" min={0} max={subtotal} step={100} value={descuento} onChange={(e) => setDescuento(e.target.value)} placeholder="0" aria-label="Descuento en pesos" className="h-8 w-24 text-right" />
               </div>
             </div>
+            {Number(descuento) > subtotal && subtotal > 0 && <p className="text-right text-xs text-warning">El descuento se limitó al subtotal ({formatCOP(subtotal)}).</p>}
             <div className="flex items-baseline justify-between pt-1">
               <span className="font-bold">Total</span>
               <span className="font-display text-3xl font-bold text-primary">{formatCOP(total)}</span>
@@ -424,5 +426,23 @@ export function PuntoDeVenta() {
         </Dialog>
       )}
     </div>
+  );
+}
+
+/** Deja borrar el número mientras se escribe; la cantidad se aplica al soltar o con un valor válido. */
+function CantidadInput({ linea, onCambiar }: { linea: Linea; onCambiar: (n: number) => void }) {
+  const [texto, setTexto] = useState<string | null>(null);
+  return (
+    <input
+      type="number" min={1} max={linea.stock} value={texto ?? linea.cantidad}
+      onChange={(e) => {
+        setTexto(e.target.value);
+        if (e.target.value !== "") onCambiar(Number(e.target.value));
+      }}
+      onFocus={(e) => e.currentTarget.select()}
+      onBlur={() => setTexto(null)}
+      aria-label={`Cantidad de ${linea.nombre}`}
+      className="h-7 w-11 rounded-md border bg-background text-center text-sm font-semibold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+    />
   );
 }
