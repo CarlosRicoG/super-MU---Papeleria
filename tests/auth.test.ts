@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { POST as login } from "@/app/api/auth/login/route";
 import { POST as logout } from "@/app/api/auth/logout/route";
 import { GET as me } from "@/app/api/auth/me/route";
+import { POST as cambiarClave } from "@/app/api/auth/password/route";
 import { cookieDe, crearUsuario, peticion, resetDb } from "./helpers";
 
 const credenciales = (email: string, password: string) =>
@@ -128,5 +129,29 @@ describe("/api/auth/me y logout", () => {
     const cookie = (res.headers.get("set-cookie") ?? "").toLowerCase();
     expect(cookie).toContain("mu_session=;");
     expect(cookie).toContain("max-age=0");
+  });
+});
+
+describe("cambiar contraseña propia", () => {
+  beforeEach(resetDb);
+
+  it("exige la actual, guarda la nueva y deja rastro en auditoría", async () => {
+    const u = await crearUsuario("ADMIN", "admin@test.com", "Clave1234");
+    const cookie = await cookieDe(u);
+    const cambiar = (body: object) => cambiarClave(peticion("/api/auth/password", { method: "POST", cookie, body }));
+
+    expect((await cambiar({ actual: "incorrecta1", nueva: "NuevaClave99" })).status).toBe(400);
+    expect((await cambiar({ actual: "Clave1234", nueva: "Clave1234" })).status).toBe(400);
+    expect((await cambiar({ actual: "Clave1234", nueva: "corta" })).status).toBe(400);
+    expect((await cambiar({ actual: "Clave1234", nueva: "NuevaClave99" })).status).toBe(200);
+
+    expect((await login(credenciales("admin@test.com", "Clave1234"))).status).toBe(401);
+    expect((await login(credenciales("admin@test.com", "NuevaClave99"))).status).toBe(200);
+    expect(await db.auditLog.count({ where: { accion: "PASSWORD_CAMBIADA", userId: u.id } })).toBe(1);
+  });
+
+  it("sin sesión responde 401", async () => {
+    const res = await cambiarClave(peticion("/api/auth/password", { method: "POST", body: { actual: "x", nueva: "NuevaClave99" } }));
+    expect(res.status).toBe(401);
   });
 });

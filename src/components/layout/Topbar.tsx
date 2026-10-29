@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { ETIQUETA_ROL } from "@/lib/permisos";
 import type { SeccionMenu } from "@/lib/menu";
+import { CambiarPasswordDialog } from "./CambiarPasswordDialog";
 import { CampanaAvisos } from "./CampanaAvisos";
 import { NavContenido } from "./NavContenido";
 import { PaletaBusqueda } from "./PaletaBusqueda";
@@ -15,6 +16,7 @@ import { ThemeToggle } from "./ThemeToggle";
 export function Topbar({ nombre, rol, secciones }: { nombre: string; rol: string; secciones: SeccionMenu[] }) {
   const [abierto, setAbierto] = useState(false);
   const [buscando, setBuscando] = useState(false);
+  const [cambiandoPassword, setCambiandoPassword] = useState(false);
 
   useEffect(() => {
     const atajo = (e: KeyboardEvent) => {
@@ -63,13 +65,16 @@ export function Topbar({ nombre, rol, secciones }: { nombre: string; rol: string
       <Button variant="ghost" size="icon" className="sm:hidden" aria-label="Buscar" onClick={() => setBuscando(true)}><Search /></Button>
       <CampanaAvisos />
       <ThemeToggle />
-      <div className="hidden text-right leading-tight sm:block">
-        <p className="text-sm font-semibold">{nombre}</p>
-        <p className="text-xs text-muted-foreground">{ETIQUETA_ROL[rol] ?? rol}</p>
-      </div>
-      <div className="grid size-9 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
-        {iniciales}
-      </div>
+      <button type="button" onClick={() => setCambiandoPassword(true)} title="Cambiar mi contraseña" aria-label="Cambiar mi contraseña" className="flex items-center gap-3 rounded-xl text-left transition-opacity hover:opacity-80">
+        <span className="hidden text-right leading-tight sm:block">
+          <span className="block text-sm font-semibold">{nombre}</span>
+          <span className="block text-xs text-muted-foreground">{ETIQUETA_ROL[rol] ?? rol}</span>
+        </span>
+        <span className="grid size-9 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+          {iniciales}
+        </span>
+      </button>
+      <CambiarPasswordDialog abierto={cambiandoPassword} onCambiar={setCambiandoPassword} />
       <Button variant="outline" size="sm" onClick={salir}>
         <LogOut /> Salir
       </Button>

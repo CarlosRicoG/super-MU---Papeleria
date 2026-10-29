@@ -8,6 +8,15 @@ const MAX_INTENTOS = 5;
 const BLOQUEO_MINUTOS = 15;
 const MENSAJE_CREDENCIALES = "Correo o contraseña incorrectos";
 
+/** El usuario cambia su propia contraseña: exige la actual y no admite repetirla. */
+export async function cambiarPassword(userId: number, actual: string, nueva: string) {
+  const user = await db.user.findUniqueOrThrow({ where: { id: userId } });
+  if (!(await verifyPassword(actual, user.passwordHash))) throw new ApiError(400, "La contraseña actual no es correcta");
+  if (actual === nueva) throw new ApiError(400, "La nueva contraseña debe ser distinta de la actual");
+  await db.user.update({ where: { id: userId }, data: { passwordHash: await hashPassword(nueva) } });
+  await registrarAuditoria(db, { userId, accion: "PASSWORD_CAMBIADA", entidad: "User", entidadId: userId });
+}
+
 export const normalizarEmail = (email: string) => email.trim().toLowerCase();
 
 let hashFalso: Promise<string> | null = null;
