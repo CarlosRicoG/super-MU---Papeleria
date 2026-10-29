@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 const PAGE_SIZE = 30;
 
 const ETIQUETA_ACCION: Record<string, string> = {
-  LOGIN: "Inició sesión", PASSWORD_CAMBIADA: "Cambió su contraseña", VENTA_CREADA: "Venta registrada", VENTA_ANULADA: "Venta anulada", DEVOLUCION_REGISTRADA: "Devolución de cliente",
+  LOGIN: "Inició sesión", PASSWORD_CAMBIADA: "Cambió su contraseña", RESPALDO_DESCARGADO: "Descargó un respaldo", VENTA_CREADA: "Venta registrada", VENTA_ANULADA: "Venta anulada", DEVOLUCION_REGISTRADA: "Devolución de cliente",
   COMPRA_CONFIRMADA: "Compra registrada", COMPRA_ABONO: "Abono a compra", COMPRA_ANULADA: "Compra anulada",
   CAJA_ABIERTA: "Caja abierta", CAJA_CERRADA: "Caja cerrada", CAJA_MOVIMIENTO: "Movimiento de caja",
   GASTO_CREADO: "Gasto registrado", GASTO_ELIMINADO: "Gasto eliminado", AJUSTE_INVENTARIO: "Ajuste de inventario",

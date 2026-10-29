@@ -57,3 +57,19 @@ describe("respaldos de la base de datos", () => {
     expect(r.creado).toBe(true);
   });
 });
+
+describe("descarga de respaldo", () => {
+  it("solo un administrador la obtiene y es una base SQLite válida", async () => {
+    const { GET } = await import("@/app/api/backup/route");
+    const { cookieDe, crearUsuario, peticion, resetDb } = await import("./helpers");
+    await resetDb();
+    const admin = await crearUsuario("ADMIN");
+    const limitado = await crearUsuario("LIMITADO");
+    expect((await GET(peticion("/api/backup"))).status).toBe(401);
+    expect((await GET(peticion("/api/backup", { cookie: await cookieDe(limitado) }))).status).toBe(403);
+    const res = await GET(peticion("/api/backup", { cookie: await cookieDe(admin) }));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-disposition")).toContain("super-mu-");
+    expect(Buffer.from(await res.arrayBuffer()).subarray(0, 15).toString()).toBe("SQLite format 3");
+  });
+});

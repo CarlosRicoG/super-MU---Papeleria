@@ -3,7 +3,7 @@
 import { llamarApi } from "@/lib/cliente";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Pencil, Plus } from "lucide-react";
+import { Download, Pencil, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -81,9 +81,14 @@ export function UsuariosTabla({ usuarios, roles }: { usuarios: UsuarioFila[]; ro
           <h1 className="text-3xl font-bold">Usuarios</h1>
           <p className="text-muted-foreground">Quién puede entrar a Super MU y con qué rol.</p>
         </div>
-        <Button onClick={nuevo}>
-          <Plus /> Nuevo usuario
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline">
+            <a href="/api/backup" download title="Descarga una copia de toda la base de datos"><Download /> Descargar respaldo</a>
+          </Button>
+          <Button onClick={nuevo}>
+            <Plus /> Nuevo usuario
+          </Button>
+        </div>
       </div>
 
       <div className="overflow-hidden rounded-2xl border bg-card shadow-sm">

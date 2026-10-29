@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { PrismaClient } from "@prisma/client";
 
@@ -34,4 +35,16 @@ export async function crearRespaldo(
   await db.$executeRawUnsafe(`VACUUM INTO '${temporal.replace(/'/g, "''")}'`);
   renameSync(temporal, destino); // aparece completo o no aparece
   return { creado: true, archivo: destino, borrados: podarRespaldos(carpeta, conservar) };
+}
+
+/** Copia consistente de la base para descargarla: se crea en una carpeta temporal, se lee y se borra. */
+export async function copiaParaDescargar(db: PrismaClient): Promise<Buffer> {
+  const carpeta = mkdtempSync(join(tmpdir(), "super-mu-"));
+  const archivo = join(carpeta, "copia.db");
+  try {
+    await db.$executeRawUnsafe(`VACUUM INTO '${archivo.replace(/'/g, "''")}'`);
+    return readFileSync(archivo);
+  } finally {
+    rmSync(carpeta, { recursive: true, force: true });
+  }
 }
