@@ -237,7 +237,7 @@ export function PuntoDeVenta() {
     return (
       <div className="mx-auto max-w-md pt-6">
         <Card className="overflow-hidden rounded-3xl">
-          <div className="bg-gradient-to-br from-primary to-[#7c3aed] p-6 text-white">
+          <div className="relative isolate overflow-hidden bg-brand p-6 text-white"><div className="absolute -right-8 -top-8 -z-10 size-32 animate-blob bg-accent/30 blur-2xl" />
             <LockKeyhole className="size-9 text-accent" />
             <h1 className="mt-3 text-2xl font-bold">Abre la caja para vender</h1>
             <p className="mt-1 text-sm text-white/80">Cada venta queda ligada al turno de caja. Cuéntale al sistema con cuánto efectivo empiezas.</p>
@@ -248,7 +248,7 @@ export function PuntoDeVenta() {
                 <Label htmlFor="pv-monto">Efectivo inicial en el cajón</Label>
                 <Input id="pv-monto" type="number" min={0} step={1} autoFocus value={montoInicial} onChange={(e) => setMontoInicial(e.target.value)} placeholder="0" className="h-12 text-lg" />
               </div>
-              <Button type="submit" disabled={abriendo} className="h-12 w-full bg-accent text-base font-bold text-accent-foreground hover:bg-accent/90">
+              <Button type="submit" disabled={abriendo} variant="accent" size="lg" className="h-12 w-full font-bold">
                 {abriendo && <Loader2 className="animate-spin" />} Abrir caja y empezar
               </Button>
             </form>
@@ -310,8 +310,8 @@ export function PuntoDeVenta() {
                   disabled={agotado}
                   onClick={() => { agregar(p); buscador.current?.focus(); }}
                   className={cn(
-                    "group flex min-h-28 flex-col justify-between rounded-2xl border bg-card p-3.5 text-left shadow-sm transition-all",
-                    agotado ? "cursor-not-allowed opacity-50" : "hover:-translate-y-0.5 hover:border-primary hover:shadow-md active:scale-[0.98]",
+                    "group relative flex min-h-28 flex-col justify-between overflow-hidden rounded-2xl border bg-card p-3.5 text-left shadow-soft transition-all duration-300",
+                    agotado ? "cursor-not-allowed opacity-50" : "hover:-translate-y-1 hover:border-primary/60 hover:shadow-lift active:scale-[0.97] before:absolute before:inset-x-0 before:top-0 before:h-1 before:origin-left before:scale-x-0 before:bg-brand before:transition-transform before:duration-300 hover:before:scale-x-100",
                   )}
                 >
                   <span className="line-clamp-2 text-sm font-medium leading-snug">{p.nombre}</span>
@@ -376,7 +376,7 @@ export function PuntoDeVenta() {
             {Number(descuento) > subtotal && subtotal > 0 && <p className="text-right text-xs text-warning">El descuento se limitó al subtotal ({formatCOP(subtotal)}).</p>}
             <div className="flex items-baseline justify-between pt-1">
               <span className="font-bold">Total</span>
-              <span className="font-display text-3xl font-bold text-primary">{formatCOP(total)}</span>
+              <span className="font-display text-3xl font-bold text-gradient tabular-nums">{formatCOP(total)}</span>
             </div>
           </div>
 
@@ -439,7 +439,7 @@ export function PuntoDeVenta() {
             </div>
           )}
 
-          <Button onClick={cobrar} disabled={!puedeCobrar} className="h-14 w-full rounded-2xl bg-accent text-lg font-bold text-accent-foreground shadow-md hover:bg-accent/90 disabled:opacity-50">
+          <Button onClick={cobrar} disabled={!puedeCobrar} variant="accent" size="lg" className={cn("h-14 w-full rounded-2xl text-lg font-bold disabled:opacity-50", puedeCobrar && !cobrando && "animate-pulse-ring")}>
             {cobrando ? <Loader2 className="animate-spin" /> : null}
             {cobrando ? "Cobrando…" : `Cobrar ${formatCOP(total)}`}
             {!cobrando && <kbd className="ml-2 hidden rounded bg-black/10 px-1.5 py-0.5 text-xs font-medium sm:inline">F9</kbd>}

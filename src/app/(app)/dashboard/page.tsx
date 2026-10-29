@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Banknote, Boxes, PiggyBank, Receipt, TrendingUp, Truck } from "lucide-react";
+import { Banknote, Boxes, Coins, PiggyBank, Receipt, ShoppingBag, Sparkles, TrendingUp, Truck } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { aFechaIso, fechaCorta, resolverPeriodo } from "@/lib/fechas";
 import { formatCOP } from "@/lib/money";
@@ -10,6 +10,7 @@ import { getUsuarioActual } from "@/lib/session";
 import { resumenDashboard } from "@/modules/dashboard/service";
 import { progresoMeta } from "@/modules/metas/service";
 import { inicioDelDia, finDelDia } from "@/lib/zod-utils";
+import { Contador } from "./Contador";
 import { GraficaVentas, Kpi, MetodosPago, TarjetaAlerta, TopProductos } from "./componentes";
 import { SelectorPeriodo } from "./SelectorPeriodo";
 import { TarjetaMeta } from "./TarjetaMeta";
@@ -43,36 +44,39 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="space-y-8">
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-primary to-[#7c3aed] p-6 text-white shadow-lg sm:p-8">
-        <div className="absolute -right-10 -top-10 size-52 rounded-full bg-accent/30 blur-3xl" />
-        <div className="absolute -bottom-16 left-1/3 size-40 rounded-full bg-white/10 blur-2xl" />
+      <section className="relative overflow-hidden rounded-3xl bg-brand bg-[length:200%_200%] animate-pan p-6 text-white shadow-lift sm:p-8">
+        <div className="absolute inset-0 bg-grid [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]" />
+        <div className="absolute -right-10 -top-16 size-64 animate-blob bg-accent/35 blur-3xl" />
+        <div className="absolute -bottom-20 left-1/3 size-56 animate-blob bg-pink/30 blur-3xl [animation-delay:-7s]" />
+        <div className="absolute right-8 top-6 hidden animate-float text-white/20 [--giro:-8deg] sm:block"><Sparkles className="size-24" /></div>
         <p className="relative text-sm text-white/75 first-letter:uppercase">{fecha}</p>
-        <h1 className="relative mt-1 text-3xl font-bold">¡Hola, {user.nombre.split(" ")[0]}! 👋</h1>
-        <div className="relative mt-5 flex flex-wrap gap-x-10 gap-y-3">
-          <div>
-            <p className="text-xs uppercase tracking-wide text-white/60">Vendido hoy</p>
-            <p className="font-display text-3xl font-bold text-accent">{formatCOP(d.hoy.total)}</p>
-          </div>
-          <div>
-            <p className="text-xs uppercase tracking-wide text-white/60">Ventas hoy</p>
-            <p className="font-display text-3xl font-bold">{d.hoy.ventas}</p>
-          </div>
-          <div>
-            <p className="text-xs uppercase tracking-wide text-white/60">Ganancia hoy</p>
-            <p className="font-display text-3xl font-bold">{formatCOP(d.hoy.ganancia)}</p>
-          </div>
+        <h1 className="relative mt-1 text-3xl font-bold sm:text-4xl">¡Hola, <span className="text-gradient-accent">{user.nombre.split(" ")[0]}</span>! <span className="inline-block origin-[70%_70%] animate-wiggle">👋</span></h1>
+        <div className="relative mt-6 grid gap-3 sm:grid-cols-3">
+          {[
+            { Icon: ShoppingBag, etiqueta: "Vendido hoy", valor: <Contador valor={d.hoy.total} moneda />, resalta: true },
+            { Icon: Receipt, etiqueta: "Ventas hoy", valor: <Contador valor={d.hoy.ventas} />, resalta: false },
+            { Icon: Coins, etiqueta: "Ganancia hoy", valor: <Contador valor={d.hoy.ganancia} moneda />, resalta: false },
+          ].map(({ Icon, etiqueta, valor, resalta }, i) => (
+            <div key={etiqueta} style={{ "--i": i + 1 } as React.CSSProperties} className="glass-dark stagger flex animate-fade-up items-center gap-4 rounded-2xl px-5 py-4 transition-transform duration-300 hover:-translate-y-1">
+              <span className={`grid size-12 shrink-0 place-items-center rounded-2xl ${resalta ? "bg-brand-accent text-accent-foreground shadow-glow-accent" : "bg-white/15 text-white"}`}><Icon className="size-6" /></span>
+              <div className="min-w-0">
+                <p className="text-xs uppercase tracking-wide text-white/65">{etiqueta}</p>
+                <p className={`truncate font-display text-3xl font-bold ${resalta ? "text-accent" : ""}`}>{valor}</p>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
       <SelectorPeriodo informeHref={`/informe?${new URLSearchParams(rango ?? resolverPeriodo({ p: "mes" }, ahora).rango!)}`} activo={activo} desde={rango?.desde ?? ""} hasta={rango?.hasta ?? ""} hoy={aFechaIso(ahora)} />
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
-        <Kpi titulo={`Ventas · ${etiquetaPeriodo}`} valor={formatCOP(d.mes.total)} detalle={`${d.mes.ventas.toLocaleString("es-CO")} ventas · ticket ${formatCOP(d.mes.ticketPromedio)}`} Icon={TrendingUp} tono="bg-secondary text-primary" variacion={d.mes.variacionPct} />
-        <Kpi titulo={`Ganancia · ${etiquetaPeriodo}`} valor={formatCOP(d.mes.ganancia)} detalle={`Margen del ${margen}% sobre lo vendido`} Icon={PiggyBank} tono="bg-mint/25 text-success" />
-        <Kpi titulo={`Gastos · ${etiquetaPeriodo}`} valor={formatCOP(d.gastosMes)} detalle="Arriendo, servicios, nómina y otros" Icon={Receipt} tono="bg-coral/20 text-destructive" />
-        <Kpi titulo={`Utilidad · ${etiquetaPeriodo}`} valor={formatCOP(utilidad)} detalle="Ganancia menos gastos del período" Icon={Banknote} tono={utilidad >= 0 ? "bg-accent/35 text-warning" : "bg-coral/20 text-destructive"} />
-        <Kpi titulo="Valor del inventario" valor={formatCOP(d.inventario.valorInventario)} detalle={`${d.inventario.total.toLocaleString("es-CO")} productos activos`} Icon={Boxes} tono="bg-secondary text-primary" />
-        <Kpi titulo="Deuda a proveedores" valor={formatCOP(d.deudaProveedores.total)} detalle={`${d.deudaProveedores.compras} ${d.deudaProveedores.compras === 1 ? "compra pendiente" : "compras pendientes"} de pago`} Icon={Truck} tono="bg-accent/35 text-warning" />
+        <Kpi titulo={`Ventas · ${etiquetaPeriodo}`} valor={formatCOP(d.mes.total)} detalle={`${d.mes.ventas.toLocaleString("es-CO")} ventas · ticket ${formatCOP(d.mes.ticketPromedio)}`} Icon={TrendingUp} tono="bg-secondary text-primary" variacion={d.mes.variacionPct} indice={0} />
+        <Kpi titulo={`Ganancia · ${etiquetaPeriodo}`} valor={formatCOP(d.mes.ganancia)} detalle={`Margen del ${margen}% sobre lo vendido`} Icon={PiggyBank} tono="bg-mint/25 text-success" indice={1} />
+        <Kpi titulo={`Gastos · ${etiquetaPeriodo}`} valor={formatCOP(d.gastosMes)} detalle="Arriendo, servicios, nómina y otros" Icon={Receipt} tono="bg-coral/20 text-destructive" indice={2} />
+        <Kpi titulo={`Utilidad · ${etiquetaPeriodo}`} valor={formatCOP(utilidad)} detalle="Ganancia menos gastos del período" Icon={Banknote} tono={utilidad >= 0 ? "bg-accent/35 text-warning" : "bg-coral/20 text-destructive"} indice={3} />
+        <Kpi titulo="Valor del inventario" valor={formatCOP(d.inventario.valorInventario)} detalle={`${d.inventario.total.toLocaleString("es-CO")} productos activos`} Icon={Boxes} tono="bg-secondary text-primary" indice={4} />
+        <Kpi titulo="Deuda a proveedores" valor={formatCOP(d.deudaProveedores.total)} detalle={`${d.deudaProveedores.compras} ${d.deudaProveedores.compras === 1 ? "compra pendiente" : "compras pendientes"} de pago`} Icon={Truck} tono="bg-accent/35 text-warning" indice={5} />
       </section>
 
       <TarjetaMeta p={meta} mesNombre={sufijo} />

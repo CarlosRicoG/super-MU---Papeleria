@@ -198,7 +198,7 @@ export function NuevaCompra({ proveedorInicial, lineasIniciales }: { proveedorIn
 
         <Card className="h-fit rounded-2xl xl:sticky xl:top-24">
           <CardContent className="space-y-5 p-5">
-            <div className="rounded-xl bg-gradient-to-br from-primary to-[#7c3aed] p-4 text-white">
+            <div className="rounded-xl bg-brand p-4 text-white shadow-glow">
               <p className="text-sm text-white/75">Total de la compra</p>
               <p className="font-display text-3xl font-bold text-accent">{formatCOP(total)}</p>
               <p className="text-xs text-white/70">{lineas.length} {lineas.length === 1 ? "producto" : "productos"} · {lineas.reduce((s, l) => s + l.cantidad, 0)} unidades</p>
@@ -229,7 +229,7 @@ export function NuevaCompra({ proveedorInicial, lineasIniciales }: { proveedorIn
               {total > 0 && modo !== "pagada" && <p className="text-xs text-muted-foreground">Quedará debiendo: <b className="text-foreground">{formatCOP(Math.max(total - valorAbono, 0))}</b></p>}
             </div>
 
-            <Button onClick={guardar} disabled={!valida || guardando} className="h-12 w-full bg-accent text-base font-bold text-accent-foreground hover:bg-accent/90">
+            <Button onClick={guardar} disabled={!valida || guardando} variant="accent" size="lg" className="h-12 w-full font-bold">
               {guardando && <Loader2 className="animate-spin" />} Registrar compra
             </Button>
           </CardContent>

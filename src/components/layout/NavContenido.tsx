@@ -62,10 +62,10 @@ export function NavContenido({
 
   const claseLink = (href: string) =>
     cn(
-      "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
+      "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-200",
       activo === href
-        ? "bg-sidebar-primary text-accent-foreground shadow-sm"
-        : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-white",
+        ? "bg-brand-accent font-bold text-accent-foreground shadow-[0_8px_20px_-8px_rgb(250_204_21/0.7)]"
+        : "text-sidebar-foreground/80 hover:translate-x-1 hover:bg-white/10 hover:text-white",
     );
 
   if (compacto) {
@@ -83,10 +83,10 @@ export function NavContenido({
               title={s.label}
               aria-label={s.label}
               className={cn(
-                "grid size-11 place-items-center rounded-xl transition-colors",
+                "grid size-11 place-items-center rounded-xl transition-all duration-200",
                 enSeccion
-                  ? "bg-sidebar-primary text-accent-foreground shadow-sm"
-                  : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-white",
+                  ? "bg-brand-accent text-accent-foreground shadow-[0_8px_20px_-8px_rgb(250_204_21/0.7)]"
+                  : "text-sidebar-foreground/80 hover:-translate-y-0.5 hover:bg-white/10 hover:text-white",
               )}
             >
               <Icono className="size-5" />
@@ -120,7 +120,7 @@ export function NavContenido({
               aria-expanded={abierta}
               className={cn(
                 "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition-colors",
-                conActivo ? "text-white" : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-white",
+                conActivo ? "bg-white/10 text-white" : "text-sidebar-foreground/80 hover:bg-white/10 hover:text-white",
               )}
             >
               <Icono className={cn("size-[1.125rem]", conActivo && "text-sidebar-primary")} />
@@ -129,7 +129,7 @@ export function NavContenido({
             </button>
             <div className={cn("grid transition-[grid-template-rows] duration-200", abierta ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
               <div className="overflow-hidden">
-                <div className="ml-5 mt-1 space-y-0.5 border-l border-white/10 pl-3">
+                <div className="ml-5 mt-1 space-y-0.5 border-l-2 border-white/10 pl-3">
                   {s.items.map((i) => (
                     <Link
                       key={i.href}

@@ -66,7 +66,7 @@ function GrupoCard({ g, abiertoInicial }: { g: Grupo; abiertoInicial: boolean })
             </Button>
           )}
           {wa && (
-            <Button asChild size="sm" className="bg-success text-white hover:bg-success/90">
+            <Button asChild size="sm" variant="success">
               <a href={wa} target="_blank" rel="noreferrer"><MessageCircle /> WhatsApp</a>
             </Button>
           )}

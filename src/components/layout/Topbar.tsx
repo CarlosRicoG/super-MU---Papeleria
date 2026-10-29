@@ -36,14 +36,14 @@ export function Topbar({ nombre, rol, secciones }: { nombre: string; rol: string
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur lg:px-8">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border/60 bg-background/70 px-4 shadow-[0_8px_24px_-18px_rgb(91_33_182/0.35)] backdrop-blur-xl backdrop-saturate-150 lg:px-8">
       <Sheet open={abierto} onOpenChange={setAbierto}>
         <SheetTrigger asChild>
           <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Abrir menú">
             <Menu />
           </Button>
         </SheetTrigger>
-        <SheetContent side="left" className="w-72 border-none bg-sidebar p-0 text-sidebar-foreground">
+        <SheetContent side="left" className="w-72 border-none bg-brand-sidebar p-0 text-sidebar-foreground">
           <SheetHeader className="p-6 pb-0">
             <SheetTitle className="sr-only">Menú</SheetTitle>
             <Logo claro />
@@ -55,7 +55,7 @@ export function Topbar({ nombre, rol, secciones }: { nombre: string; rol: string
       <button
         type="button"
         onClick={() => setBuscando(true)}
-        className="hidden h-10 min-w-0 max-w-md flex-1 items-center gap-2 rounded-xl border bg-card px-3 text-sm text-muted-foreground transition-colors hover:border-primary/40 sm:flex"
+        className="hidden h-10 min-w-0 max-w-md flex-1 items-center gap-2 rounded-xl border bg-card/80 px-3 text-sm text-muted-foreground shadow-xs transition-all hover:border-primary/50 hover:bg-card hover:shadow-soft sm:flex"
       >
         <Search className="size-4" />
         <span className="flex-1 truncate text-left">Buscar productos, ventas, proveedores…</span>
@@ -70,7 +70,7 @@ export function Topbar({ nombre, rol, secciones }: { nombre: string; rol: string
           <span className="block text-sm font-semibold">{nombre}</span>
           <span className="block text-xs text-muted-foreground">{ETIQUETA_ROL[rol] ?? rol}</span>
         </span>
-        <span className="grid size-9 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+        <span className="grid size-10 place-items-center rounded-full bg-brand text-sm font-bold text-primary-foreground ring-2 ring-accent ring-offset-2 ring-offset-background shadow-glow">
           {iniciales}
         </span>
       </button>

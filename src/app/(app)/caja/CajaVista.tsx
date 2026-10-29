@@ -95,7 +95,7 @@ export function CajaVista({ puedeGastos }: { puedeGastos: boolean }) {
           </Card>
         )}
         <Card className="overflow-hidden rounded-3xl">
-          <div className="bg-gradient-to-br from-primary to-[#7c3aed] p-6 text-white">
+          <div className="relative isolate overflow-hidden bg-brand p-6 text-white"><div className="absolute -right-8 -top-8 -z-10 size-32 animate-blob bg-accent/30 blur-2xl" />
             <LockKeyhole className="size-9 text-accent" />
             <h2 className="mt-3 text-2xl font-bold">La caja está cerrada</h2>
             <p className="mt-1 text-sm text-white/80">Ábrela con el efectivo con el que empiezas el turno para poder vender.</p>
@@ -106,7 +106,7 @@ export function CajaVista({ puedeGastos }: { puedeGastos: boolean }) {
                 <Label htmlFor="monto-inicial">Efectivo inicial en el cajón</Label>
                 <Input id="monto-inicial" type="number" min={0} step={1} autoFocus value={monto} onChange={(e) => setMonto(e.target.value)} placeholder="0" className="h-12 text-lg" />
               </div>
-              <Button type="submit" disabled={abriendo} className="h-12 w-full bg-accent text-base font-bold text-accent-foreground hover:bg-accent/90">
+              <Button type="submit" disabled={abriendo} variant="accent" size="lg" className="h-12 w-full font-bold">
                 {abriendo && <Loader2 className="animate-spin" />} Abrir caja
               </Button>
             </form>
@@ -134,7 +134,7 @@ export function CajaVista({ puedeGastos }: { puedeGastos: boolean }) {
         <div className="flex flex-wrap gap-2">
           {puedeGastos && <Button variant="outline" onClick={() => setDialogo("gasto")}><Receipt /> Registrar gasto</Button>}
           <Button variant="outline" onClick={() => setDialogo("movimiento")}><Plus /> Ingreso / retiro</Button>
-          <Button onClick={() => setDialogo("cierre")} className="bg-accent font-bold text-accent-foreground hover:bg-accent/90"><LockKeyhole /> Cerrar caja</Button>
+          <Button onClick={() => setDialogo("cierre")} variant="accent"><LockKeyhole /> Cerrar caja</Button>
         </div>
       </div>
 
