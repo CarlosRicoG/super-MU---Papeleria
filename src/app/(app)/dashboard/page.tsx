@@ -68,9 +68,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
         <Kpi titulo={`Ventas · ${etiquetaPeriodo}`} valor={formatCOP(d.mes.total)} detalle={`${d.mes.ventas.toLocaleString("es-CO")} ventas · ticket ${formatCOP(d.mes.ticketPromedio)}`} Icon={TrendingUp} tono="bg-secondary text-primary" variacion={d.mes.variacionPct} />
-        <Kpi titulo="Ganancia" valor={formatCOP(d.mes.ganancia)} detalle={`Margen del ${margen}% sobre lo vendido`} Icon={PiggyBank} tono="bg-mint/25 text-success" />
-        <Kpi titulo="Gastos" valor={formatCOP(d.gastosMes)} detalle="Arriendo, servicios, nómina y otros" Icon={Receipt} tono="bg-coral/20 text-destructive" />
-        <Kpi titulo="Utilidad aproximada" valor={formatCOP(utilidad)} detalle="Ganancia menos gastos del período" Icon={Banknote} tono={utilidad >= 0 ? "bg-accent/35 text-warning" : "bg-coral/20 text-destructive"} />
+        <Kpi titulo={`Ganancia · ${etiquetaPeriodo}`} valor={formatCOP(d.mes.ganancia)} detalle={`Margen del ${margen}% sobre lo vendido`} Icon={PiggyBank} tono="bg-mint/25 text-success" />
+        <Kpi titulo={`Gastos · ${etiquetaPeriodo}`} valor={formatCOP(d.gastosMes)} detalle="Arriendo, servicios, nómina y otros" Icon={Receipt} tono="bg-coral/20 text-destructive" />
+        <Kpi titulo={`Utilidad · ${etiquetaPeriodo}`} valor={formatCOP(utilidad)} detalle="Ganancia menos gastos del período" Icon={Banknote} tono={utilidad >= 0 ? "bg-accent/35 text-warning" : "bg-coral/20 text-destructive"} />
         <Kpi titulo="Valor del inventario" valor={formatCOP(d.inventario.valorInventario)} detalle={`${d.inventario.total.toLocaleString("es-CO")} productos activos`} Icon={Boxes} tono="bg-secondary text-primary" />
         <Kpi titulo="Deuda a proveedores" valor={formatCOP(d.deudaProveedores.total)} detalle={`${d.deudaProveedores.compras} ${d.deudaProveedores.compras === 1 ? "compra pendiente" : "compras pendientes"} de pago`} Icon={Truck} tono="bg-accent/35 text-warning" />
       </section>

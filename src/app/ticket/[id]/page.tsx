@@ -24,6 +24,7 @@ export default async function TicketPage({ params, searchParams }: { params: Pro
 
   return (
     <div className="min-h-screen bg-neutral-200 py-6 print:bg-white print:py-0">
+      <style>{`@page { size: 80mm auto; margin: 0 }`}</style>
       <AccionesTicket auto={(await searchParams).auto === "1"} />
       <div className="relative mx-auto w-[80mm] bg-white p-4 font-mono text-[12px] leading-relaxed text-black shadow-lg print:shadow-none">
         {venta.estado === "ANULADA" && (
