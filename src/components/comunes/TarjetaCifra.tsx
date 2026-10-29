@@ -10,8 +10,8 @@ export function TarjetaCifra({ titulo, valor, detalle, Icon, tono }: { titulo: s
           <Icon className="size-6" />
         </div>
         <div className="min-w-0">
-          <p className="text-sm text-muted-foreground">{titulo}</p>
-          <p className="truncate font-display text-2xl font-bold">{valor}</p>
+          <p className="eyebrow">{titulo}</p>
+          <p className="num mt-1.5 truncate font-display text-2xl font-bold">{valor}</p>
           {detalle && <p className="truncate text-xs text-muted-foreground">{detalle}</p>}
         </div>
       </CardContent>

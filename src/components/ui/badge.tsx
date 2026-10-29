@@ -17,6 +17,11 @@ const badgeVariants = cva(
           "border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         ghost: "[a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         link: "text-primary underline-offset-4 [a&]:hover:underline",
+        success: "tone-success",
+        warning: "tone-warning",
+        danger: "tone-danger",
+        info: "tone-info",
+        brand: "tone-brand",
       },
     },
     defaultVariants: {
@@ -33,6 +38,8 @@ function Badge({
 }: React.ComponentProps<"span"> &
   VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
   const Comp = asChild ? Slot.Root : "span"
+  // Con una clase `tone-*` el color lo pone el tono: se descarta el de la variante para que no lo tape el degradado.
+  if (typeof className === "string" && /(^|\s)tone-/.test(className)) variant = "ghost"
 
   return (
     <Comp

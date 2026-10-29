@@ -10,8 +10,8 @@ import { cn } from "@/lib/utils";
 import type { Avisos } from "@/modules/avisos/service";
 
 const ESTILO = {
-  alta: { Icon: AlertTriangle, caja: "bg-coral/25 text-destructive" },
-  media: { Icon: AlertTriangle, caja: "bg-accent/40 text-warning" },
+  alta: { Icon: AlertTriangle, caja: "tone-danger" },
+  media: { Icon: AlertTriangle, caja: "tone-warning" },
   info: { Icon: Info, caja: "bg-secondary text-primary" },
 } as const;
 

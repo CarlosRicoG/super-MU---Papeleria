@@ -1,17 +1,33 @@
 import * as React from "react"
+import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
-function Card({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card"
-      className={cn(
-        "flex flex-col rounded-2xl border border-border/80 bg-card text-card-foreground shadow-soft",
-        className
-      )}
-      {...props}
-    />
-  )
+const cardVariants = cva("flex flex-col rounded-2xl border text-card-foreground transition-[transform,box-shadow,border-color] duration-300", {
+  variants: {
+    variant: {
+      /** superficie normal */
+      default: "border-border/80 bg-card shadow-soft",
+      /** protagonista: sombra marcada y aro de marca */
+      raised: "ring-brand border-transparent bg-card shadow-lift",
+      /** cristal sobre fondos de color */
+      glass: "glass border-transparent shadow-soft",
+      /** teñida de la marca, para datos secundarios */
+      tinted: "border-primary/10 bg-secondary/70 shadow-none",
+      /** bloque de marca con texto claro */
+      brand: "bg-brand border-transparent text-white shadow-glow",
+      /** solo línea: para listas y formularios */
+      outline: "border-border bg-transparent shadow-none",
+    },
+    interactive: {
+      true: "lift cursor-pointer",
+      false: "",
+    },
+  },
+  defaultVariants: { variant: "default", interactive: false },
+})
+
+function Card({ className, variant, interactive, ...props }: React.ComponentProps<"div"> & VariantProps<typeof cardVariants>) {
+  return <div data-slot="card" data-variant={variant ?? "default"} className={cn(cardVariants({ variant, interactive }), className)} {...props} />
 }
 
 function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
@@ -31,7 +47,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-title"
-      className={cn("leading-none font-semibold", className)}
+      className={cn("font-display text-title font-bold", className)}
       {...props}
     />
   )
@@ -81,6 +97,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 export {
+  cardVariants,
   Card,
   CardHeader,
   CardFooter,
