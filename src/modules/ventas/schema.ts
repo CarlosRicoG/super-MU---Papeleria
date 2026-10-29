@@ -16,6 +16,7 @@ export const crearVentaSchema = z.object({
     .min(1, "Agrega al menos un producto")
     .max(200, "Máximo 200 líneas por venta"),
   descuento: entero("El descuento").default(0),
+  clave: z.string().trim().min(8).max(64).optional(),
   pagos: z
     .array(z.object({ metodo, valor: cantidad("El pago") }))
     .min(1, "Indica cómo paga el cliente")

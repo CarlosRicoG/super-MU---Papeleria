@@ -33,6 +33,17 @@ async function contexto(conCaja = true) {
 describe("crear venta", () => {
   beforeEach(resetDb);
 
+  it("un reintento con la misma clave devuelve la misma venta sin duplicarla", async () => {
+    const { producto, venta, stockDe } = await contexto();
+    const a = await producto("Cuaderno", 10);
+    const body = { items: [{ productId: a.id, cantidad: 2 }], descuento: 0, pagos: [{ metodo: "EFECTIVO", valor: 5000 }], clave: "clave-unica-123" };
+    const primera = await (await venta(body)).json();
+    const segunda = await (await venta(body)).json();
+    expect(segunda.sale.id).toBe(primera.sale.id);
+    expect(await db.sale.count()).toBe(1);
+    expect(await stockDe(a.id)).toBe(8);
+  });
+
   it("calcula en el servidor, baja el stock y congela costo y ganancia", async () => {
     const { admin, producto, venta, stockDe } = await contexto();
     const a = await producto("Cuaderno", 10, { precioCompra: 3000, precioVenta: 4500 });

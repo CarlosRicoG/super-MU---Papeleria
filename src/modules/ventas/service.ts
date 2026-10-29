@@ -48,6 +48,13 @@ export async function crearVenta(actorId: number, input: CrearVentaInput) {
   if (new Set(ids).size !== ids.length) throw new ApiError(400, "Hay un producto repetido: junta las cantidades en una sola línea");
 
   return db.$transaction(async (tx) => {
+    if (input.clave) {
+      const previa = await tx.sale.findUnique({ where: { claveCobro: input.clave }, select: { id: true, userId: true } });
+      if (previa) {
+        if (previa.userId !== actorId) throw new ApiError(409, "Esa venta ya fue registrada");
+        return tx.sale.findUniqueOrThrow({ where: { id: previa.id }, include: detalleInclude }); // reintento: devuelve la misma venta
+      }
+    }
     const sesion = await tx.cashSession.findFirst({ where: { userId: actorId, estado: "ABIERTA" } });
     if (!sesion) throw new ApiError(409, "Abre la caja para poder vender");
 
@@ -79,7 +86,7 @@ export async function crearVenta(actorId: number, input: CrearVentaInput) {
     const venta = await tx.sale.create({
       data: {
         nro: (ultimo?.nro ?? 0) + 1, userId: actorId, subtotal, descuento: input.descuento, total, ganancia: total - costo,
-        estado: "COMPLETADA", cashSessionId: sesion.id,
+        estado: "COMPLETADA", cashSessionId: sesion.id, claveCobro: input.clave ?? null,
         items: { create: lineas },
         pagos: { create: input.pagos },
       },
