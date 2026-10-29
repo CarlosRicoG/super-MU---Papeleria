@@ -15,9 +15,9 @@ import { cn } from "@/lib/utils";
 import type { ProgresoMeta } from "@/modules/metas/service";
 
 const ESTADO = {
-  CUMPLIDA: { texto: "¡Meta cumplida!", chip: "bg-mint/25 text-success", barra: "bg-mint" },
-  ADELANTE: { texto: "Vas adelantado", chip: "bg-mint/25 text-success", barra: "bg-primary" },
-  ATRASADA: { texto: "Vas por debajo del ritmo", chip: "bg-coral/25 text-destructive", barra: "bg-primary" },
+  CUMPLIDA: { texto: "¡Meta cumplida!", chip: "tone-success", barra: "bg-mint" },
+  ADELANTE: { texto: "Vas adelantado", chip: "tone-success", barra: "bg-primary" },
+  ATRASADA: { texto: "Vas por debajo del ritmo", chip: "tone-danger", barra: "bg-primary" },
 } as const;
 
 export function TarjetaMeta({ p, mesNombre }: { p: ProgresoMeta; mesNombre: string }) {
@@ -56,11 +56,11 @@ export function TarjetaMeta({ p, mesNombre }: { p: ProgresoMeta; mesNombre: stri
 
   return (
     <>
-      <Card className="rounded-2xl">
+      <Card variant="raised">
         <CardContent className="p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="grid size-10 place-items-center rounded-xl bg-accent/35 text-warning">{p.estado === "CUMPLIDA" ? <Trophy className="size-5" /> : <Target className="size-5" />}</div>
+              <div className="grid size-10 place-items-center rounded-xl tone-warning">{p.estado === "CUMPLIDA" ? <Trophy className="size-5" /> : <Target className="size-5" />}</div>
               <div>
                 <h3 className="font-bold">Meta de {mesNombre}</h3>
                 {conMeta && <p className="text-xs text-muted-foreground">Día {p.dia} de {p.diasMes}</p>}

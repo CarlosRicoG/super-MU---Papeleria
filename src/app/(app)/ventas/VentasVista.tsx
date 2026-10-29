@@ -48,7 +48,7 @@ export function VentasVista({ puedeAnular }: { puedeAnular: boolean }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Historial de ventas</h1>
+          <h1 className="page-title">Historial de ventas</h1>
           <p className="text-muted-foreground">Cada venta, con su ticket, y la posibilidad de anularla o registrar una devolución.</p>
         </div>
         <Button asChild><Link href="/ventas/nueva"><Plus /> Nueva venta</Link></Button>
@@ -56,8 +56,8 @@ export function VentasVista({ puedeAnular }: { puedeAnular: boolean }) {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <TarjetaCifra titulo="Vendido en el período" valor={formatCOP(datos?.totalVendido ?? 0)} detalle="Sin contar anuladas" Icon={ShoppingBag} tono="bg-secondary text-primary" />
-        <TarjetaCifra titulo="Ganancia" valor={formatCOP(datos?.gananciaTotal ?? 0)} Icon={PiggyBank} tono="bg-mint/25 text-success" />
-        <TarjetaCifra titulo="Ventas encontradas" valor={(datos?.total ?? 0).toLocaleString("es-CO")} Icon={Receipt} tono="bg-accent/35 text-warning" />
+        <TarjetaCifra titulo="Ganancia" valor={formatCOP(datos?.gananciaTotal ?? 0)} Icon={PiggyBank} tono="tone-success" />
+        <TarjetaCifra titulo="Ventas encontradas" valor={(datos?.total ?? 0).toLocaleString("es-CO")} Icon={Receipt} tono="tone-warning" />
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -114,7 +114,7 @@ export function VentasVista({ puedeAnular }: { puedeAnular: boolean }) {
                 </TableCell>
                 <TableCell className="hidden text-right text-muted-foreground sm:table-cell">{v._count.items}</TableCell>
                 <TableCell className="text-right font-semibold">{formatCOP(v.total)}</TableCell>
-                <TableCell>{v.estado === "ANULADA" ? <Badge className="bg-coral/25 text-destructive hover:bg-coral/25">Anulada</Badge> : <Badge className="bg-mint/25 text-success hover:bg-mint/25">Completada</Badge>}</TableCell>
+                <TableCell>{v.estado === "ANULADA" ? <Badge className="tone-danger">Anulada</Badge> : <Badge className="tone-success">Completada</Badge>}</TableCell>
               </TableRow>
             ))}
           </TableBody>

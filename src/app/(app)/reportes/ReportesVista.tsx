@@ -57,7 +57,7 @@ export function ReportesVista({ categorias }: { categorias: { id: number; nombre
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Reportes</h1>
+          <h1 className="page-title">Reportes</h1>
           <p className="text-muted-foreground">Cinco reportes para entender el negocio. Todos se pueden bajar a Excel.</p>
         </div>
         <Button asChild variant="outline">

@@ -177,7 +177,7 @@ export function AjusteDialog({
           )}
 
           {producto && nuevoStock !== null && (
-            <p className={cn("rounded-xl px-3 py-2 text-sm", insuficiente ? "bg-coral/20 text-destructive" : diferencia === 0 ? "bg-muted text-muted-foreground" : "bg-mint/20 text-success")}>
+            <p className={cn("rounded-xl px-3 py-2 text-sm", insuficiente ? "tone-danger" : diferencia === 0 ? "bg-muted text-muted-foreground" : "tone-success")}>
               {insuficiente
                 ? `No hay suficiente stock: solo hay ${producto.stockActual}.`
                 : diferencia === 0

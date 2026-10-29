@@ -317,7 +317,7 @@ export function PuntoDeVenta() {
                   <span className="line-clamp-2 text-sm font-medium leading-snug">{p.nombre}</span>
                   <span className="mt-2 flex items-end justify-between gap-2">
                     <span className="font-display text-lg font-bold text-primary">{formatCOP(p.precioVenta)}</span>
-                    <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", agotado ? "bg-coral/25 text-destructive" : bajo ? "bg-accent/40 text-warning" : "bg-muted text-muted-foreground")}>
+                    <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", agotado ? "tone-danger" : bajo ? "tone-warning" : "bg-muted text-muted-foreground")}>
                       {agotado ? "Agotado" : `${p.stockActual} ${p.unidad}`}
                     </span>
                   </span>
@@ -329,7 +329,7 @@ export function PuntoDeVenta() {
       </div>
 
       {/* ---------- derecha: carrito y cobro ---------- */}
-      <Card className="flex flex-col rounded-3xl lg:sticky lg:top-20 lg:max-h-[calc(100vh-6.5rem)]">
+      <Card variant="raised" className="flex flex-col rounded-3xl lg:sticky lg:top-20 lg:max-h-[calc(100vh-6.5rem)]">
         <div className="flex items-center justify-between border-b px-5 py-4">
           <h2 className="flex items-center gap-2 font-display text-lg font-bold"><ShoppingCart className="size-5 text-primary" /> Venta actual</h2>
           {lineas.length > 0 && <button type="button" className="text-sm text-muted-foreground hover:text-destructive" onClick={limpiar}>Vaciar</button>}
@@ -433,7 +433,7 @@ export function PuntoDeVenta() {
                 <button type="button" onClick={() => setDividir(false)} className="font-medium text-primary hover:underline">Volver a un solo método</button>
                 {pagosDiv.length < 4 && <button type="button" onClick={() => setPagosDiv((ps) => [...ps, { metodo: "TARJETA", valor: "" }])} className="font-medium text-primary hover:underline">+ Agregar método</button>}
               </div>
-              <p className={cn("rounded-lg px-3 py-1.5 text-center text-sm font-medium", restante === 0 || cambioDiv > 0 ? "bg-mint/20 text-success" : "bg-accent/30 text-warning")}>
+              <p className={cn("rounded-lg px-3 py-1.5 text-center text-sm font-medium", restante === 0 || cambioDiv > 0 ? "tone-success" : "tone-warning")}>
                 {restante === 0 ? "El pago cuadra con el total" : restante > 0 ? `Falta por asignar ${formatCOP(restante)}` : cambioDiv > 0 ? `Cambio a entregar ${formatCOP(cambioDiv)}` : `Te pasaste por ${formatCOP(-restante)} (más que el efectivo entregado)`}
               </p>
             </div>
@@ -452,7 +452,7 @@ export function PuntoDeVenta() {
         <Dialog open onOpenChange={(a) => { if (!a) { setOk(null); setTimeout(() => buscador.current?.focus(), 50); } }}>
           <DialogContent className="rounded-3xl text-center sm:max-w-sm">
             <DialogHeader className="items-center">
-              <div className="grid size-16 place-items-center rounded-full bg-mint/25 text-success"><CheckCircle2 className="size-9" /></div>
+              <div className="grid size-16 place-items-center rounded-full tone-success"><CheckCircle2 className="size-9" /></div>
               <DialogTitle className="text-2xl">¡Venta #{ok.nro} registrada!</DialogTitle>
               <DialogDescription>Total cobrado <b className="text-foreground">{formatCOP(ok.total)}</b></DialogDescription>
             </DialogHeader>

@@ -53,15 +53,15 @@ export function ComprasVista({ deuda }: { deuda: { activos: number; saldoPendien
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Compras</h1>
+          <h1 className="page-title">Compras</h1>
           <p className="text-muted-foreground">Lo que le compras a tus proveedores y lo que todavía les debes.</p>
         </div>
         <Button asChild><Link href="/compras/nueva"><Plus /> Nueva compra</Link></Button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <TarjetaCifra titulo="Deuda con proveedores" valor={formatCOP(deuda.saldoPendiente)} Icon={Wallet} tono="bg-accent/35 text-warning" />
-        <TarjetaCifra titulo="Proveedores con saldo" valor={String(deuda.proveedoresConSaldo)} Icon={Truck} tono="bg-coral/20 text-destructive" />
+        <TarjetaCifra titulo="Deuda con proveedores" valor={formatCOP(deuda.saldoPendiente)} Icon={Wallet} tono="tone-warning" />
+        <TarjetaCifra titulo="Proveedores con saldo" valor={String(deuda.proveedoresConSaldo)} Icon={Truck} tono="tone-danger" />
         <TarjetaCifra titulo="Compras encontradas" valor={(datos?.total ?? 0).toLocaleString("es-CO")} Icon={ShoppingCart} tono="bg-secondary text-primary" />
       </div>
 

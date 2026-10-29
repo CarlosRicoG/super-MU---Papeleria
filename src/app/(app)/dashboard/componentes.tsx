@@ -6,7 +6,7 @@ import { formatCOP, formatCorto } from "@/lib/money";
 import { ETIQUETA_METODO } from "@/lib/metodos";
 import { cn } from "@/lib/utils";
 
-const COLOR_METODO = ["bg-primary", "bg-accent", "bg-mint", "bg-coral", "bg-brand-3", "bg-sky"];
+const COLOR_METODO = ["bg-chart-1", "bg-chart-2", "bg-chart-3", "bg-chart-4", "bg-chart-5", "bg-chart-6"];
 
 const diaMes = (fecha: string) =>
   new Date(`${fecha}T12:00:00`).toLocaleDateString("es-CO", { day: "numeric", month: "short" }).replace(".", "");
@@ -35,7 +35,7 @@ export function Kpi({
             <span
               className={cn(
                 "inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-bold",
-                variacion >= 0 ? "bg-mint/25 text-success" : "bg-coral/25 text-destructive",
+                variacion >= 0 ? "tone-success" : "tone-danger",
               )}
               title="Frente al tramo anterior de igual duración"
             >
@@ -45,8 +45,8 @@ export function Kpi({
           )}
         </div>
         <div>
-          <p className="text-sm text-muted-foreground">{titulo}</p>
-          <p className="truncate font-display text-2xl font-bold tracking-tight">{valor}</p>
+          <p className="eyebrow">{titulo}</p>
+          <p className="num mt-2 truncate font-display text-[1.65rem] font-bold leading-none tracking-tight">{valor}</p>
           {detalle && <p className="mt-0.5 text-xs text-muted-foreground">{detalle}</p>}
         </div>
       </CardContent>

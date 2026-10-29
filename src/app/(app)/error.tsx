@@ -9,7 +9,7 @@ export default function ErrorPantalla({ reset }: { error: Error & { digest?: str
   return (
     <div className="grid min-h-[60vh] place-items-center">
       <div className="max-w-md text-center">
-        <div className="mx-auto mb-5 grid size-20 place-items-center rounded-3xl bg-coral/25 text-destructive">
+        <div className="mx-auto mb-5 grid size-20 place-items-center rounded-3xl tone-danger">
           <TriangleAlert className="size-9" />
         </div>
         <h1 className="text-2xl font-bold">Algo salió mal al cargar esta pantalla</h1>

@@ -74,7 +74,7 @@ export function MovimientosVista({ productoInicial }: { productoInicial: { id: n
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Movimientos de inventario</h1>
+          <h1 className="page-title">Movimientos de inventario</h1>
           <p className="text-muted-foreground">Cada entrada y salida de mercancía, con quién la hizo y por qué.</p>
         </div>
         <Button onClick={() => setAjuste(true)}>
@@ -149,7 +149,7 @@ export function MovimientosVista({ productoInicial }: { productoInicial: { id: n
                     {m.product.sku && <p className="text-xs text-muted-foreground">{m.product.sku}</p>}
                   </TableCell>
                   <TableCell>
-                    <Badge className={entrada ? "bg-mint/25 text-success hover:bg-mint/25" : "bg-coral/20 text-destructive hover:bg-coral/20"}>
+                    <Badge className={entrada ? "tone-success" : "tone-danger"}>
                       {entrada ? <ArrowUpRight className="mr-1 size-3" /> : <ArrowDownRight className="mr-1 size-3" />}
                       {ETIQUETA_MOTIVO[m.motivo] ?? m.motivo}
                     </Badge>

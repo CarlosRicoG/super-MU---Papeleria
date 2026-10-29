@@ -63,16 +63,16 @@ export function GastosVista() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Gastos</h1>
+          <h1 className="page-title">Gastos</h1>
           <p className="text-muted-foreground">Todo lo que se paga para que el negocio funcione.</p>
         </div>
         <Button onClick={() => setNuevo(true)}><Plus /> Registrar gasto</Button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <TarjetaCifra titulo="Gastos del período" valor={formatCOP(datos?.totalValor ?? 0)} Icon={TrendingDown} tono="bg-coral/20 text-destructive" />
+        <TarjetaCifra titulo="Gastos del período" valor={formatCOP(datos?.totalValor ?? 0)} Icon={TrendingDown} tono="tone-danger" />
         <TarjetaCifra titulo="Cantidad de gastos" valor={(datos?.total ?? 0).toLocaleString("es-CO")} Icon={Receipt} tono="bg-secondary text-primary" />
-        <TarjetaCifra titulo="Categoría más pesada" valor={mayor?.categoria ?? "—"} detalle={mayor ? formatCOP(mayor.total) : undefined} Icon={Tag} tono="bg-accent/35 text-warning" />
+        <TarjetaCifra titulo="Categoría más pesada" valor={mayor?.categoria ?? "—"} detalle={mayor ? formatCOP(mayor.total) : undefined} Icon={Tag} tono="tone-warning" />
       </div>
 
       <div className="flex flex-wrap items-center gap-2">

@@ -60,7 +60,7 @@ export function VentaDetalleDialog({ id, puedeAnular, onCerrar, onCambio }: { id
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             {v ? `Venta #${v.nro}` : "Venta"}
-            {v?.estado === "ANULADA" && <Badge className="bg-coral/25 text-destructive hover:bg-coral/25">Anulada</Badge>}
+            {v?.estado === "ANULADA" && <Badge className="tone-danger">Anulada</Badge>}
           </DialogTitle>
           <DialogDescription>{v ? `${fechaHora(v.fecha)} · atendió ${v.user.nombre}` : "Cargando…"}</DialogDescription>
         </DialogHeader>

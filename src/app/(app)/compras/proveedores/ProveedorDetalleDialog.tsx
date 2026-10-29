@@ -13,9 +13,9 @@ import { cn } from "@/lib/utils";
 import type { ProveedorDetalle, ProveedorFila } from "./tipos";
 
 const ESTADO_PAGO: Record<string, string> = {
-  PAGADA: "bg-mint/25 text-success hover:bg-mint/25",
-  PARCIAL: "bg-accent/35 text-warning hover:bg-accent/35",
-  PENDIENTE: "bg-coral/25 text-destructive hover:bg-coral/25",
+  PAGADA: "tone-success",
+  PARCIAL: "tone-warning",
+  PENDIENTE: "tone-danger",
 };
 
 export function ProveedorDetalleDialog({

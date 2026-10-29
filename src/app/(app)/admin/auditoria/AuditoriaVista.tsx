@@ -32,9 +32,9 @@ const humanizar = (a: string) => ETIQUETA_ACCION[a] ?? a.toLowerCase().replace(/
 const esDinero = /(total|valor|monto|reembolso|esperado|contado|pagado|diferencia|saldo)/i;
 
 function colorAccion(a: string) {
-  if (/(ANULAD|ELIMINAD)/.test(a)) return "bg-coral/25 text-destructive hover:bg-coral/25";
-  if (/(CREAD|CONFIRMAD|ABIERTA|IMPORTAD)/.test(a)) return "bg-mint/25 text-success hover:bg-mint/25";
-  if (/(CERRADA|ABONO|DEVOLUCION|AJUSTE)/.test(a)) return "bg-accent/35 text-warning hover:bg-accent/35";
+  if (/(ANULAD|ELIMINAD)/.test(a)) return "tone-danger";
+  if (/(CREAD|CONFIRMAD|ABIERTA|IMPORTAD)/.test(a)) return "tone-success";
+  if (/(CERRADA|ABONO|DEVOLUCION|AJUSTE)/.test(a)) return "tone-warning";
   return "";
 }
 
@@ -75,7 +75,7 @@ export function AuditoriaVista() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Auditoría</h1>
+        <h1 className="page-title">Auditoría</h1>
         <p className="text-muted-foreground">Quién hizo qué y cuándo: ventas, compras, ajustes, devoluciones, caja, gastos y cambios.</p>
       </div>
 

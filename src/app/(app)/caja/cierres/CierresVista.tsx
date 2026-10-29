@@ -39,7 +39,7 @@ export function CierresVista() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Cierres de caja</h1>
+        <h1 className="page-title">Cierres de caja</h1>
         <p className="text-muted-foreground">El historial de cada turno: cuánto había que tener, cuánto se contó y la diferencia.</p>
       </div>
 
@@ -78,7 +78,7 @@ export function CierresVista() {
                 <TableCell className="hidden text-right md:table-cell">{s.efectivoEsperado === null ? "—" : formatCOP(s.efectivoEsperado)}</TableCell>
                 <TableCell className="hidden text-right md:table-cell">{s.efectivoContado === null ? "—" : formatCOP(s.efectivoContado)}</TableCell>
                 <TableCell>
-                  {s.estado === "ABIERTA" ? <Badge className="bg-mint/25 text-success hover:bg-mint/25">Abierta</Badge> : <DiferenciaBadge diferencia={s.diferencia ?? 0} />}
+                  {s.estado === "ABIERTA" ? <Badge className="tone-success">Abierta</Badge> : <DiferenciaBadge diferencia={s.diferencia ?? 0} />}
                 </TableCell>
               </TableRow>
             ))}
@@ -131,7 +131,7 @@ function DetalleSesion({ id, onCerrar }: { id: number; onCerrar: () => void }) {
                   <div><p className="text-xs text-muted-foreground">Contado</p><p className="font-display text-xl font-bold">{formatCOP(datos.session.efectivoContado ?? 0)}</p></div>
                   <DiferenciaBadge diferencia={datos.session.diferencia ?? 0} />
                 </>
-              ) : <Badge className="bg-mint/25 text-success hover:bg-mint/25">Turno abierto</Badge>}
+              ) : <Badge className="tone-success">Turno abierto</Badge>}
             </div>
             {datos.resumen.ventasPorMetodo.length > 0 && (
               <div>

@@ -31,10 +31,10 @@ type Actual = { session: { id: number; montoInicial: number; abiertaEn: string; 
 const ETIQUETA_TIPO: Record<string, string> = { INGRESO: "Ingreso", EGRESO: "Egreso", RETIRO: "Retiro" };
 
 function DiferenciaBadge({ diferencia }: { diferencia: number }) {
-  if (diferencia === 0) return <Badge className="bg-mint/25 text-success hover:bg-mint/25">Cuadra exacto</Badge>;
+  if (diferencia === 0) return <Badge className="tone-success">Cuadra exacto</Badge>;
   return diferencia > 0
-    ? <Badge className="bg-accent/35 text-warning hover:bg-accent/35">Sobran {formatCOP(diferencia)}</Badge>
-    : <Badge className="bg-coral/25 text-destructive hover:bg-coral/25">Faltan {formatCOP(-diferencia)}</Badge>;
+    ? <Badge className="tone-warning">Sobran {formatCOP(diferencia)}</Badge>
+    : <Badge className="tone-danger">Faltan {formatCOP(-diferencia)}</Badge>;
 }
 export { DiferenciaBadge };
 
@@ -69,7 +69,7 @@ export function CajaVista({ puedeGastos }: { puedeGastos: boolean }) {
     return (
       <div className="mx-auto max-w-xl space-y-6">
         <div>
-          <h1 className="text-3xl font-bold">Caja</h1>
+          <h1 className="page-title">Caja</h1>
           <p className="text-muted-foreground">Controla el efectivo del turno: lo que entra, lo que sale y que al final cuadre.</p>
         </div>
         {cierre && (
@@ -118,17 +118,17 @@ export function CajaVista({ puedeGastos }: { puedeGastos: boolean }) {
 
   // ---------- caja abierta ----------
   const tarjetas = [
-    { titulo: "Efectivo esperado", valor: formatCOP(resumen.efectivoEsperado), detalle: `Empezaste con ${formatCOP(session.montoInicial)}`, Icon: Wallet, tono: "bg-accent/35 text-warning" },
-    { titulo: "Ventas en efectivo", valor: formatCOP(resumen.efectivoVentas), detalle: `${resumen.ventas} ventas en el turno`, Icon: ShoppingBag, tono: "bg-mint/25 text-success" },
+    { titulo: "Efectivo esperado", valor: formatCOP(resumen.efectivoEsperado), detalle: `Empezaste con ${formatCOP(session.montoInicial)}`, Icon: Wallet, tono: "tone-warning" },
+    { titulo: "Ventas en efectivo", valor: formatCOP(resumen.efectivoVentas), detalle: `${resumen.ventas} ventas en el turno`, Icon: ShoppingBag, tono: "tone-success" },
     { titulo: "Ingresos", valor: formatCOP(resumen.ingresos), Icon: ArrowDownCircle, tono: "bg-secondary text-primary" },
-    { titulo: "Egresos y retiros", valor: formatCOP(resumen.egresos + resumen.retiros), detalle: `${formatCOP(resumen.egresos)} egresos · ${formatCOP(resumen.retiros)} retiros`, Icon: ArrowUpCircle, tono: "bg-coral/20 text-destructive" },
+    { titulo: "Egresos y retiros", valor: formatCOP(resumen.egresos + resumen.retiros), detalle: `${formatCOP(resumen.egresos)} egresos · ${formatCOP(resumen.retiros)} retiros`, Icon: ArrowUpCircle, tono: "tone-danger" },
   ];
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-3 text-3xl font-bold">Caja <Badge className="bg-mint/25 text-success hover:bg-mint/25">Abierta</Badge></h1>
+          <h1 className="flex items-center gap-3 text-3xl font-bold">Caja <Badge className="tone-success">Abierta</Badge></h1>
           <p className="text-muted-foreground">Turno abierto desde {fechaHora(session.abiertaEn)}</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -155,7 +155,7 @@ export function CajaVista({ puedeGastos }: { puedeGastos: boolean }) {
                   const efectivo = m.metodoPago === "EFECTIVO";
                   return (
                     <li key={m.id} className="flex items-center gap-3 px-5 py-3 text-sm">
-                      <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", entra ? "bg-mint/25 text-success" : "bg-coral/20 text-destructive")}>
+                      <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", entra ? "tone-success" : "tone-danger")}>
                         {entra ? <ArrowDownCircle className="size-5" /> : m.tipo === "RETIRO" ? <Landmark className="size-5" /> : <ArrowUpCircle className="size-5" />}
                       </span>
                       <div className="min-w-0 flex-1">

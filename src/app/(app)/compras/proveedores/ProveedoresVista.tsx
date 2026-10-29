@@ -63,15 +63,15 @@ export function ProveedoresVista({ resumen }: { resumen: ResumenProveedores }) {
 
   const tarjetas = [
     { titulo: "Proveedores activos", valor: String(resumen.activos), Icon: Users, tono: "bg-secondary text-primary" },
-    { titulo: "Deuda total", valor: formatCOP(resumen.saldoPendiente), Icon: Wallet, tono: "bg-accent/35 text-warning" },
-    { titulo: "Con saldo por pagar", valor: String(resumen.proveedoresConSaldo), Icon: Truck, tono: "bg-coral/20 text-destructive" },
+    { titulo: "Deuda total", valor: formatCOP(resumen.saldoPendiente), Icon: Wallet, tono: "tone-warning" },
+    { titulo: "Con saldo por pagar", valor: String(resumen.proveedoresConSaldo), Icon: Truck, tono: "tone-danger" },
   ];
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Proveedores</h1>
+          <h1 className="page-title">Proveedores</h1>
           <p className="text-muted-foreground">A quién le compras, cuánto le has comprado y cuánto le debes.</p>
         </div>
         <Button onClick={() => setFormulario({ proveedor: null })}>
@@ -146,9 +146,9 @@ export function ProveedoresVista({ resumen }: { resumen: ResumenProveedores }) {
                     {!p.activo ? (
                       <Badge variant="secondary">Inactivo</Badge>
                     ) : p.saldoPendiente > 0 ? (
-                      <Badge className="bg-accent/35 text-warning hover:bg-accent/35">{formatCOP(p.saldoPendiente)}</Badge>
+                      <Badge className="tone-warning">{formatCOP(p.saldoPendiente)}</Badge>
                     ) : (
-                      <Badge className="bg-mint/25 text-success hover:bg-mint/25">Al día</Badge>
+                      <Badge className="tone-success">Al día</Badge>
                     )}
                   </TableCell>
                   <TableCell onClick={(e) => e.stopPropagation()}>

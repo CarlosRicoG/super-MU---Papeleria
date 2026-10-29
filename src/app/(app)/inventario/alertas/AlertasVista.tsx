@@ -40,8 +40,8 @@ function GrupoCard({ g, abiertoInicial }: { g: Grupo; abiertoInicial: boolean })
           <div className="min-w-0">
             <h3 className="truncate font-bold">{g.proveedor?.nombre ?? "Sin proveedor asignado"}</h3>
             <div className="mt-1 flex flex-wrap gap-1.5">
-              {g.agotados > 0 && <Badge className="bg-coral/25 text-destructive hover:bg-coral/25">{g.agotados} agotados</Badge>}
-              {g.bajos > 0 && <Badge className="bg-accent/35 text-warning hover:bg-accent/35">{g.bajos} con stock bajo</Badge>}
+              {g.agotados > 0 && <Badge className="tone-danger">{g.agotados} agotados</Badge>}
+              {g.bajos > 0 && <Badge className="tone-warning">{g.bajos} con stock bajo</Badge>}
               {g.proveedor?.contacto && <span className="text-xs text-muted-foreground">Contacto: {g.proveedor.contacto}</span>}
             </div>
           </div>
@@ -107,16 +107,16 @@ export function AlertasVista({ datos }: { datos: Datos }) {
   const { resumen, grupos } = datos;
   const inversion = grupos.reduce((s, g) => s + g.totalEstimado, 0);
   const tarjetas = [
-    { titulo: "Agotados", valor: String(resumen.agotados), Icon: PackageX, tono: "bg-coral/20 text-destructive" },
-    { titulo: "Stock bajo", valor: String(resumen.bajos), Icon: AlertTriangle, tono: "bg-accent/35 text-warning" },
+    { titulo: "Agotados", valor: String(resumen.agotados), Icon: PackageX, tono: "tone-danger" },
+    { titulo: "Stock bajo", valor: String(resumen.bajos), Icon: AlertTriangle, tono: "tone-warning" },
     { titulo: "Proveedores a contactar", valor: String(resumen.proveedores), Icon: Truck, tono: "bg-secondary text-primary" },
-    { titulo: "Inversión estimada", valor: formatCOP(inversion), Icon: Wallet, tono: "bg-mint/25 text-success" },
+    { titulo: "Inversión estimada", valor: formatCOP(inversion), Icon: Wallet, tono: "tone-success" },
   ];
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Alertas de reposición</h1>
+        <h1 className="page-title">Alertas de reposición</h1>
         <p className="text-muted-foreground">Qué comprar, a quién y cuánto. La cantidad sugerida llena hasta 3 veces el stock mínimo.</p>
       </div>
 
@@ -137,7 +137,7 @@ export function AlertasVista({ datos }: { datos: Datos }) {
       {grupos.length === 0 ? (
         <Card className="rounded-2xl">
           <CardContent className="grid place-items-center gap-2 px-6 py-16 text-center">
-            <div className="grid size-16 place-items-center rounded-2xl bg-mint/25 text-success"><CheckCircle2 className="size-8" /></div>
+            <div className="grid size-16 place-items-center rounded-2xl tone-success"><CheckCircle2 className="size-8" /></div>
             <p className="font-display text-xl font-bold">¡Todo bien surtido!</p>
             <p className="max-w-sm text-sm text-muted-foreground">Ningún producto está por debajo de su stock mínimo.</p>
           </CardContent>

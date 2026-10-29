@@ -72,11 +72,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
         <Kpi titulo={`Ventas · ${etiquetaPeriodo}`} valor={formatCOP(d.mes.total)} detalle={`${d.mes.ventas.toLocaleString("es-CO")} ventas · ticket ${formatCOP(d.mes.ticketPromedio)}`} Icon={TrendingUp} tono="bg-secondary text-primary" variacion={d.mes.variacionPct} indice={0} />
-        <Kpi titulo={`Ganancia · ${etiquetaPeriodo}`} valor={formatCOP(d.mes.ganancia)} detalle={`Margen del ${margen}% sobre lo vendido`} Icon={PiggyBank} tono="bg-mint/25 text-success" indice={1} />
-        <Kpi titulo={`Gastos · ${etiquetaPeriodo}`} valor={formatCOP(d.gastosMes)} detalle="Arriendo, servicios, nómina y otros" Icon={Receipt} tono="bg-coral/20 text-destructive" indice={2} />
-        <Kpi titulo={`Utilidad · ${etiquetaPeriodo}`} valor={formatCOP(utilidad)} detalle="Ganancia menos gastos del período" Icon={Banknote} tono={utilidad >= 0 ? "bg-accent/35 text-warning" : "bg-coral/20 text-destructive"} indice={3} />
+        <Kpi titulo={`Ganancia · ${etiquetaPeriodo}`} valor={formatCOP(d.mes.ganancia)} detalle={`Margen del ${margen}% sobre lo vendido`} Icon={PiggyBank} tono="tone-success" indice={1} />
+        <Kpi titulo={`Gastos · ${etiquetaPeriodo}`} valor={formatCOP(d.gastosMes)} detalle="Arriendo, servicios, nómina y otros" Icon={Receipt} tono="tone-danger" indice={2} />
+        <Kpi titulo={`Utilidad · ${etiquetaPeriodo}`} valor={formatCOP(utilidad)} detalle="Ganancia menos gastos del período" Icon={Banknote} tono={utilidad >= 0 ? "tone-warning" : "tone-danger"} indice={3} />
         <Kpi titulo="Valor del inventario" valor={formatCOP(d.inventario.valorInventario)} detalle={`${d.inventario.total.toLocaleString("es-CO")} productos activos`} Icon={Boxes} tono="bg-secondary text-primary" indice={4} />
-        <Kpi titulo="Deuda a proveedores" valor={formatCOP(d.deudaProveedores.total)} detalle={`${d.deudaProveedores.compras} ${d.deudaProveedores.compras === 1 ? "compra pendiente" : "compras pendientes"} de pago`} Icon={Truck} tono="bg-accent/35 text-warning" indice={5} />
+        <Kpi titulo="Deuda a proveedores" valor={formatCOP(d.deudaProveedores.total)} detalle={`${d.deudaProveedores.compras} ${d.deudaProveedores.compras === 1 ? "compra pendiente" : "compras pendientes"} de pago`} Icon={Truck} tono="tone-warning" indice={5} />
       </section>
 
       <TarjetaMeta p={meta} mesNombre={sufijo} />
@@ -85,7 +85,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <TarjetaAlerta
           titulo="Agotados"
           cantidad={d.inventario.agotados}
-          tono="bg-coral/25 text-destructive"
+          tono="tone-danger"
           href="/inventario/productos?stock=AGOTADO"
           vacio="¡Nada agotado! Todo en existencia."
           filas={d.alertas.agotados.map((p) => ({ id: p.id, nombre: p.nombre, detalle: `mín. ${p.stockMinimo}` }))}
@@ -93,7 +93,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <TarjetaAlerta
           titulo="Stock bajo"
           cantidad={d.inventario.bajos}
-          tono="bg-accent/40 text-warning"
+          tono="tone-warning"
           href="/inventario/productos?stock=BAJO"
           vacio="Ningún producto por debajo de su mínimo."
           filas={d.alertas.bajos.map((p) => ({ id: p.id, nombre: p.nombre, detalle: `${p.stockActual} de ${p.stockMinimo} ${p.unidad}` }))}
@@ -115,7 +115,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </section>
 
       <section className="grid gap-4 xl:grid-cols-3">
-        <Card className="rounded-2xl xl:col-span-2">
+        <Card variant="raised" className="xl:col-span-2">
           <CardContent className="p-5">
             <div className="mb-5 flex items-baseline justify-between">
               <h3 className="text-lg font-bold">{p || rango ? `Ventas por día · ${etiquetaPeriodo}` : "Ventas de los últimos 30 días"}</h3>

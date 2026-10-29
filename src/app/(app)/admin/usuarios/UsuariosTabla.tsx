@@ -78,7 +78,7 @@ export function UsuariosTabla({ usuarios, roles }: { usuarios: UsuarioFila[]; ro
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Usuarios</h1>
+          <h1 className="page-title">Usuarios</h1>
           <p className="text-muted-foreground">Quién puede entrar a Super MU y con qué rol.</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -111,7 +111,7 @@ export function UsuariosTabla({ usuarios, roles }: { usuarios: UsuarioFila[]; ro
                   <Badge variant="secondary">{ETIQUETA_ROL[u.role.nombre] ?? u.role.nombre}</Badge>
                 </TableCell>
                 <TableCell>
-                  <Badge className={u.activo ? "bg-mint/25 text-success hover:bg-mint/25" : "bg-coral/20 text-destructive hover:bg-coral/20"}>
+                  <Badge className={u.activo ? "tone-success" : "tone-danger"}>
                     {u.activo ? "Activo" : "Inactivo"}
                   </Badge>
                 </TableCell>

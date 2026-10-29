@@ -24,9 +24,9 @@ import type { CategoriaFila, ProductoFila, Resumen } from "./tipos";
 const PAGE_SIZE = 15;
 
 const ESTILO_ESTADO: Record<EstadoStock, { texto: string; clase: string }> = {
-  DISPONIBLE: { texto: "Disponible", clase: "bg-mint/25 text-success hover:bg-mint/25" },
-  BAJO: { texto: "Stock bajo", clase: "bg-accent/35 text-warning hover:bg-accent/35" },
-  AGOTADO: { texto: "Agotado", clase: "bg-coral/25 text-destructive hover:bg-coral/25" },
+  DISPONIBLE: { texto: "Disponible", clase: "tone-success" },
+  BAJO: { texto: "Stock bajo", clase: "tone-warning" },
+  AGOTADO: { texto: "Agotado", clase: "tone-danger" },
 };
 
 type Dialogo = "producto" | "importar" | "categorias" | null;
@@ -117,16 +117,16 @@ export function ProductosVista({
   const paginas = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const tarjetas = [
     { titulo: "Productos activos", valor: String(resumen.total), Icon: Package, tono: "bg-secondary text-primary", accion: () => filtrar(() => { setStock("todos"); setEstado("activo"); }) },
-    { titulo: "Agotados", valor: String(resumen.agotados), Icon: PackageX, tono: "bg-coral/20 text-destructive", accion: () => filtrar(() => { setStock("AGOTADO"); setEstado("activo"); }) },
-    { titulo: "Stock bajo", valor: String(resumen.bajos), Icon: AlertTriangle, tono: "bg-accent/35 text-warning", accion: () => filtrar(() => { setStock("BAJO"); setEstado("activo"); }) },
-    { titulo: "Valor del inventario", valor: formatCOP(resumen.valorInventario), Icon: Wallet, tono: "bg-mint/25 text-success", accion: undefined as undefined | (() => void) },
+    { titulo: "Agotados", valor: String(resumen.agotados), Icon: PackageX, tono: "tone-danger", accion: () => filtrar(() => { setStock("AGOTADO"); setEstado("activo"); }) },
+    { titulo: "Stock bajo", valor: String(resumen.bajos), Icon: AlertTriangle, tono: "tone-warning", accion: () => filtrar(() => { setStock("BAJO"); setEstado("activo"); }) },
+    { titulo: "Valor del inventario", valor: formatCOP(resumen.valorInventario), Icon: Wallet, tono: "tone-success", accion: undefined as undefined | (() => void) },
   ];
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Productos</h1>
+          <h1 className="page-title">Productos</h1>
           <p className="text-muted-foreground">Tu catálogo, con precios, márgenes y existencias.</p>
         </div>
         {puedeEditar && (

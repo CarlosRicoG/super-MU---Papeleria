@@ -14,8 +14,8 @@ import type { AgendaPagos, GrupoAgenda } from "@/modules/compras/agenda";
 import { CompraDetalleDialog } from "../CompraDetalleDialog";
 
 const GRUPO: Record<GrupoAgenda, { titulo: string; punto: string; chip: string }> = {
-  VENCIDA: { titulo: "Vencidas", punto: "bg-destructive", chip: "bg-coral/25 text-destructive" },
-  HOY: { titulo: "Vencen hoy", punto: "bg-accent", chip: "bg-accent/40 text-warning" },
+  VENCIDA: { titulo: "Vencidas", punto: "bg-destructive", chip: "tone-danger" },
+  HOY: { titulo: "Vencen hoy", punto: "bg-accent", chip: "tone-warning" },
   SEMANA: { titulo: "Próximos 7 días", punto: "bg-primary", chip: "bg-secondary text-primary" },
   MES: { titulo: "Este mes", punto: "bg-primary/60", chip: "bg-secondary text-primary" },
   LUEGO: { titulo: "Más adelante", punto: "bg-muted-foreground/50", chip: "bg-muted text-muted-foreground" },
@@ -54,7 +54,7 @@ export function AgendaVista() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Agenda de pagos</h1>
+        <h1 className="page-title">Agenda de pagos</h1>
         <p className="text-muted-foreground">Cuándo y cuánto debes pagar a cada proveedor, para que nada se venza sin que lo notes.</p>
       </div>
 

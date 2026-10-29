@@ -115,7 +115,7 @@ export function NuevaCompra({ proveedorInicial, lineasIniciales }: { proveedorIn
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Nueva compra</h1>
+        <h1 className="page-title">Nueva compra</h1>
         <p className="text-muted-foreground">Al guardarla, la mercancía entra al inventario y el costo de cada producto se actualiza.</p>
       </div>
 
