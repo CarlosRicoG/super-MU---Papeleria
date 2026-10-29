@@ -3,11 +3,9 @@ import { ArrowDownRight, ArrowUpRight, type LucideIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { aFechaIso } from "@/lib/fechas";
 import { formatCOP, formatCorto } from "@/lib/money";
+import { ETIQUETA_METODO } from "@/lib/metodos";
 import { cn } from "@/lib/utils";
 
-export const ETIQUETA_METODO: Record<string, string> = {
-  EFECTIVO: "Efectivo", TRANSFERENCIA: "Transferencia", TARJETA: "Tarjeta", NEQUI: "Nequi", DAVIPLATA: "Daviplata", OTRO: "Otro",
-};
 const COLOR_METODO = ["bg-primary", "bg-accent", "bg-mint", "bg-coral", "bg-[#a78bfa]", "bg-muted-foreground/50"];
 
 const diaMes = (fecha: string) =>
