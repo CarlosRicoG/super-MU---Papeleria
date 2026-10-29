@@ -225,6 +225,9 @@
   --animate-grow-x: grow-x 1s var(--ease-out-expo) both;
   --animate-spin-slow: spin 28s linear infinite;
   --animate-wiggle: wiggle 0.5s ease-in-out;
+  --animate-draw: draw 1.6s var(--ease-out-expo) 0.15s both;
+  --animate-ring: ring-fill 1.3s var(--ease-out-expo) 0.2s both;
+  --animate-confeti: confeti 1.7s cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
 
 /* ---------- movimiento ---------- */
@@ -278,6 +281,19 @@
   0%, 100% { transform: rotate(0); }
   25% { transform: rotate(-8deg); }
   75% { transform: rotate(8deg); }
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes ring-fill {
+  from { stroke-dasharray: 0 var(--c); }
+}
+@keyframes confeti {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0) scale(0.4); }
+  35% { opacity: 1; transform: translate(calc(var(--dx) * 0.7), var(--uy)) rotate(calc(var(--rot) * 0.5)) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.8); }
 }
 
 /* ---------- utilidades de marca ---------- */
@@ -385,6 +401,24 @@
   background-color: color-mix(in srgb, var(--brand-2) 15%, transparent);
   color: var(--brand-ink);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand-2) 28%, transparent);
+}
+
+/* luz que sigue al cursor sobre una tarjeta (el componente fija --mx y --my) */
+@utility spot {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s;
+    background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--brand-3) 20%, transparent), transparent 70%);
+  }
+  &:hover::after {
+    opacity: 1;
+  }
 }
 
 /* tipografía */
