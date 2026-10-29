@@ -63,6 +63,7 @@ export function ProductosVista({
   const [editando, setEditando] = useState<ProductoFila | null>(null);
 
   useEffect(() => {
+    let vigente = true;
     const t = setTimeout(
       async () => {
         setCargando(true);
@@ -73,17 +74,22 @@ export function ProductosVista({
         if (tipo !== "todos") p.set("tipo", tipo);
         try {
           const res = await llamarApi(`/api/products?${p}`);
-          if (res.ok) setDatos(await res.json());
+          const json = res.ok ? await res.json() : null;
+          if (!vigente) return;
+          if (json) setDatos(json);
           else toast.error("No se pudo cargar el catálogo");
         } catch {
-          toast.error("No hay conexión con el servidor");
+          if (vigente) toast.error("No hay conexión con el servidor");
         } finally {
-          setCargando(false);
+          if (vigente) setCargando(false);
         }
       },
       q ? 250 : 0,
     );
-    return () => clearTimeout(t);
+    return () => {
+      vigente = false;
+      clearTimeout(t);
+    };
   }, [q, categoria, tipo, estado, stock, orden, dir, page, version]);
 
   const filtrar = (fn: () => void) => {
@@ -143,7 +149,7 @@ export function ProductosVista({
           <Card
             key={titulo}
             onClick={accion}
-            className={cn("rounded-2xl transition-shadow", accion && "cursor-pointer hover:shadow-md hover:ring-2 hover:ring-primary/20")}
+            className={cn("rounded-2xl transition-shadow", accion && "cursor-pointer hover:shadow-md hover:ring-2 hover:ring-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary")}
             role={accion ? "button" : undefined}
             tabIndex={accion ? 0 : undefined}
             onKeyDown={accion ? (e) => (e.key === "Enter" || e.key === " ") && accion() : undefined}
