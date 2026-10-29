@@ -26,6 +26,7 @@ type VentaOk = { id: number; nro: number; total: number; cambio: number | null }
 const ICONO_METODO: Record<string, LucideIcon> = {
   EFECTIVO: Banknote, NEQUI: Smartphone, DAVIPLATA: Smartphone, TARJETA: CreditCard, TRANSFERENCIA: ArrowLeftRight, OTRO: Wallet,
 };
+const CLAVE_CARRITO = "mu_carrito_pos";
 const BILLETES = [2_000, 5_000, 10_000, 20_000, 50_000, 100_000];
 
 export function PuntoDeVenta() {
@@ -47,11 +48,38 @@ export function PuntoDeVenta() {
   const [montoInicial, setMontoInicial] = useState("");
   const [abriendo, setAbriendo] = useState(false);
   const buscador = useRef<HTMLInputElement>(null);
+  const claveCobro = useRef<string>(crypto.randomUUID()); // misma clave en reintentos; se renueva al cobrar con éxito
+  const cobrandoRef = useRef(false);
+  const carritoRestaurado = useRef(false);
 
   const subtotal = lineas.reduce((s, l) => s + l.precio * l.cantidad, 0);
   const desc = Math.min(Math.max(Number(descuento) || 0, 0), subtotal);
   const total = subtotal - desc;
   const unidades = lineas.reduce((s, l) => s + l.cantidad, 0);
+
+  // Si el carrito cambia después de un intento fallido, es otra venta: clave nueva.
+  useEffect(() => {
+    claveCobro.current = crypto.randomUUID();
+  }, [lineas, descuento, dividir, metodo, pagosDiv]);
+
+  // El carrito sobrevive a recargas y a una sesión vencida (se guarda en este navegador).
+  useEffect(() => {
+    try {
+      const guardado = JSON.parse(localStorage.getItem(CLAVE_CARRITO) ?? "null");
+      if (Array.isArray(guardado) && guardado.length) {
+        setLineas(guardado);
+        toast.info("Recuperé la venta que tenías en curso");
+      }
+    } catch {}
+    carritoRestaurado.current = true;
+  }, []);
+  useEffect(() => {
+    if (!carritoRestaurado.current) return;
+    try {
+      if (lineas.length) localStorage.setItem(CLAVE_CARRITO, JSON.stringify(lineas));
+      else localStorage.removeItem(CLAVE_CARRITO);
+    } catch {}
+  }, [lineas]);
 
   const sumaDiv = pagosDiv.reduce((s, p) => s + (Number(p.valor) || 0), 0);
   const restante = total - sumaDiv;
@@ -136,7 +164,8 @@ export function PuntoDeVenta() {
 
   // ---------- cobrar ----------
   const cobrar = useCallback(async () => {
-    if (!puedeCobrar) return;
+    if (!puedeCobrar || cobrandoRef.current) return;
+    cobrandoRef.current = true;
     setCobrando(true);
     try {
       const pagos = dividir
@@ -145,15 +174,17 @@ export function PuntoDeVenta() {
       const res = await llamarApi("/api/sales", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: lineas.map((l) => ({ productId: l.productId, cantidad: l.cantidad })), descuento: desc, pagos }),
+        body: JSON.stringify({ items: lineas.map((l) => ({ productId: l.productId, cantidad: l.cantidad })), descuento: desc, pagos, clave: claveCobro.current }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) return void toast.error(data.error ?? "No se pudo registrar la venta");
       setOk({ id: data.sale.id, nro: data.sale.nro, total: data.sale.total, cambio });
+      claveCobro.current = crypto.randomUUID();
       limpiar();
       caja.recargar();
       populares.recargar();
     } finally {
+      cobrandoRef.current = false;
       setCobrando(false);
     }
   }, [puedeCobrar, dividir, pagosDiv, metodo, total, lineas, desc, cambio, limpiar, caja, populares]);
