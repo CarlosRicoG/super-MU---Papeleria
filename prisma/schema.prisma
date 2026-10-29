@@ -83,6 +83,10 @@ model Product {
   movimientos   InventoryMovement[]
   purchaseItems PurchaseItem[]
   saleItems     SaleItem[]
+
+  @@index([categoryId])
+  @@index([supplierId])
+  @@index([activo, nombre])
 }
 
 // ---------- Inventario ----------
@@ -106,22 +110,26 @@ model InventoryMovement {
 
 // ---------- Compras ----------
 model Purchase {
-  id         Int      @id @default(autoincrement())
-  supplierId Int
-  supplier   Supplier @relation(fields: [supplierId], references: [id])
-  fecha      DateTime @default(now())
-  nroFactura String?
+  id          Int       @id @default(autoincrement())
+  supplierId  Int
+  supplier    Supplier  @relation(fields: [supplierId], references: [id])
+  fecha       DateTime  @default(now())
+  nroFactura  String?
   vencimiento DateTime? // fecha límite de pago; sin dato se asume fecha + 30 días
-  total      Int
-  estadoPago String   @default("PENDIENTE") // PAGADA | PENDIENTE | PARCIAL
-  pagado     Int      @default(0)
-  estado     String   @default("CONFIRMADA") // CONFIRMADA | ANULADA
-  userId     Int
-  user       User     @relation(fields: [userId], references: [id])
-  notas      String?
+  total       Int
+  estadoPago  String    @default("PENDIENTE") // PAGADA | PENDIENTE | PARCIAL
+  pagado      Int       @default(0)
+  estado      String    @default("CONFIRMADA") // CONFIRMADA | ANULADA
+  userId      Int
+  user        User      @relation(fields: [userId], references: [id])
+  notas       String?
 
   items    PurchaseItem[]
   payments PurchasePayment[]
+
+  @@index([fecha])
+  @@index([supplierId])
+  @@index([estadoPago])
 }
 
 model PurchaseItem {
@@ -133,6 +141,9 @@ model PurchaseItem {
   cantidad       Int
   precioUnitario Int
   subtotal       Int
+
+  @@index([purchaseId])
+  @@index([productId])
 }
 
 model PurchasePayment {
@@ -144,6 +155,8 @@ model PurchasePayment {
   fecha      DateTime @default(now())
   userId     Int
   user       User     @relation(fields: [userId], references: [id])
+
+  @@index([purchaseId])
 }
 
 // ---------- Ventas ----------
@@ -160,11 +173,14 @@ model Sale {
   estado        String       @default("COMPLETADA") // COMPLETADA | ANULADA
   cashSessionId Int?
   cashSession   CashSession? @relation(fields: [cashSessionId], references: [id])
+  claveCobro    String?      @unique // evita registrar dos veces la misma venta si el cobro se reintenta
 
   items SaleItem[]
   pagos SalePayment[]
 
   @@index([fecha])
+  @@index([userId])
+  @@index([cashSessionId])
 }
 
 model SaleItem {
@@ -178,6 +194,9 @@ model SaleItem {
   costoUnitario    Int
   subtotal         Int
   cantidadDevuelta Int     @default(0)
+
+  @@index([saleId])
+  @@index([productId])
 }
 
 model SalePayment {
@@ -186,6 +205,8 @@ model SalePayment {
   sale   Sale   @relation(fields: [saleId], references: [id])
   metodo String // EFECTIVO | TRANSFERENCIA | TARJETA | NEQUI | DAVIPLATA | OTRO
   valor  Int
+
+  @@index([saleId])
 }
 
 // ---------- Caja ----------
@@ -203,6 +224,9 @@ model CashSession {
 
   entries CashEntry[]
   sales   Sale[]
+
+  @@index([estado])
+  @@index([userId])
 }
 
 model CashEntry {
@@ -219,6 +243,9 @@ model CashEntry {
   userId         Int
   user           User         @relation(fields: [userId], references: [id])
   fecha          DateTime     @default(now())
+
+  @@index([sessionId])
+  @@index([fecha])
 }
 
 // ---------- Control ----------
