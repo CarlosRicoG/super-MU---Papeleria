@@ -35,6 +35,9 @@ export default async function TicketPage({ params, searchParams }: { params: Pro
         <div className="text-center">
           <p className="text-xl font-black tracking-tight">SUPER MU</p>
           <p>Papelería</p>
+          {process.env.NEGOCIO_NIT && <p>NIT {process.env.NEGOCIO_NIT}</p>}
+          {process.env.NEGOCIO_DIRECCION && <p>{process.env.NEGOCIO_DIRECCION}</p>}
+          {process.env.NEGOCIO_TELEFONO && <p>Tel. {process.env.NEGOCIO_TELEFONO}</p>}
         </div>
         {linea}
         <p>Ticket N° {String(venta.nro).padStart(6, "0")}</p>
