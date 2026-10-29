@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const CLAVE = "mu_tema";
 
@@ -24,7 +25,10 @@ export function ThemeToggle() {
 
   return (
     <Button variant="ghost" size="icon" onClick={alternar} aria-label={oscuro ? "Cambiar a modo claro" : "Cambiar a modo oscuro"} title={oscuro ? "Modo claro" : "Modo oscuro"}>
-      {oscuro ? <Sun /> : <Moon />}
+      <span className="relative grid size-5 place-items-center">
+        <Sun className={cn("absolute transition-all duration-500", oscuro ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0")} />
+        <Moon className={cn("absolute transition-all duration-500", oscuro ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100")} />
+      </span>
     </Button>
   );
 }

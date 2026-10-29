@@ -6,6 +6,8 @@ import {
   ScanBarcode, ShoppingCart, Smartphone, Trash2, Wallet, type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
+import { AvatarProducto } from "@/components/comunes/AvatarProducto";
+import { Confeti } from "@/components/comunes/Confeti";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -314,7 +316,7 @@ export function PuntoDeVenta() {
                     agotado ? "cursor-not-allowed opacity-50" : "hover:-translate-y-1 hover:border-primary/60 hover:shadow-lift active:scale-[0.97] before:absolute before:inset-x-0 before:top-0 before:h-1 before:origin-left before:scale-x-0 before:bg-brand before:transition-transform before:duration-300 hover:before:scale-x-100",
                   )}
                 >
-                  <span className="line-clamp-2 text-sm font-medium leading-snug">{p.nombre}</span>
+                  <span className="flex items-start gap-2.5"><AvatarProducto nombre={p.nombre} /><span className="line-clamp-2 pt-0.5 text-sm font-medium leading-snug">{p.nombre}</span></span>
                   <span className="mt-2 flex items-end justify-between gap-2">
                     <span className="font-display text-lg font-bold text-primary">{formatCOP(p.precioVenta)}</span>
                     <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", agotado ? "tone-danger" : bajo ? "tone-warning" : "bg-muted text-muted-foreground")}>
@@ -451,6 +453,7 @@ export function PuntoDeVenta() {
       {ok && (
         <Dialog open onOpenChange={(a) => { if (!a) { setOk(null); setTimeout(() => buscador.current?.focus(), 50); } }}>
           <DialogContent className="rounded-3xl text-center sm:max-w-sm">
+            <Confeti />
             <DialogHeader className="items-center">
               <div className="grid size-16 place-items-center rounded-full tone-success"><CheckCircle2 className="size-9" /></div>
               <DialogTitle className="text-2xl">¡Venta #{ok.nro} registrada!</DialogTitle>

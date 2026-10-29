@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, FileUp, History, Package, PackageX, Pencil, Plus, Search, Tags, Wallet } from "lucide-react";
 import { toast } from "sonner";
+import { AvatarProducto } from "@/components/comunes/AvatarProducto";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -233,10 +234,15 @@ export function ProductosVista({
               return (
                 <TableRow key={p.id} className={cn(!p.activo && "opacity-60")}>
                   <TableCell>
-                    <p className="font-medium">{p.nombre}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {[p.sku, p.marca, p.tipo === "INSUMO" ? "Insumo" : null].filter(Boolean).join(" · ") || "—"}
-                    </p>
+                    <div className="flex items-center gap-3">
+                      <AvatarProducto nombre={p.nombre} className="size-10" />
+                      <div className="min-w-0">
+                        <p className="font-medium">{p.nombre}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {[p.sku, p.marca, p.tipo === "INSUMO" ? "Insumo" : null].filter(Boolean).join(" · ") || "—"}
+                        </p>
+                      </div>
+                    </div>
                   </TableCell>
                   <TableCell className="hidden text-muted-foreground lg:table-cell">{p.category.nombre}</TableCell>
                   <TableCell className="hidden text-right text-muted-foreground md:table-cell">{formatCOP(p.precioCompra)}</TableCell>

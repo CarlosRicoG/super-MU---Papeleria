@@ -1,18 +1,12 @@
 import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, type LucideIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { aFechaIso } from "@/lib/fechas";
-import { formatCOP, formatCorto } from "@/lib/money";
-import { ETIQUETA_METODO } from "@/lib/metodos";
+import { TarjetaLuz } from "@/components/comunes/TarjetaLuz";
+import { formatCorto } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
-const COLOR_METODO = ["bg-chart-1", "bg-chart-2", "bg-chart-3", "bg-chart-4", "bg-chart-5", "bg-chart-6"];
-
-const diaMes = (fecha: string) =>
-  new Date(`${fecha}T12:00:00`).toLocaleDateString("es-CO", { day: "numeric", month: "short" }).replace(".", "");
-
 export function Kpi({
-  titulo, valor, detalle, Icon, tono, variacion, indice = 0,
+  titulo, valor, detalle, Icon, tono, variacion, indice = 0, serie,
 }: {
   titulo: string;
   valor: string;
@@ -21,9 +15,10 @@ export function Kpi({
   tono: string;
   variacion?: number | null;
   indice?: number;
+  serie?: number[];
 }) {
   return (
-    <Card className="lift group relative animate-fade-up overflow-hidden stagger" style={{ "--i": indice } as React.CSSProperties}>
+    <TarjetaLuz className="lift group relative animate-fade-up overflow-hidden stagger" style={{ "--i": indice } as React.CSSProperties}>
       <div className="pointer-events-none absolute -right-8 -top-8 size-28 rounded-full bg-primary/[0.06] transition-transform duration-500 group-hover:scale-[2]" />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-brand transition-transform duration-500 group-hover:scale-x-100" />
       <CardContent className="relative space-y-3 p-5">
@@ -49,74 +44,21 @@ export function Kpi({
           <p className="num mt-2 truncate font-display text-[1.65rem] font-bold leading-none tracking-tight">{valor}</p>
           {detalle && <p className="mt-0.5 text-xs text-muted-foreground">{detalle}</p>}
         </div>
+        {serie && serie.length > 1 && <Sparkline valores={serie} />}
       </CardContent>
-    </Card>
+    </TarjetaLuz>
   );
 }
 
-export function GraficaVentas({ serie }: { serie: { fecha: string; total: number; ventas: number }[] }) {
-  const max = Math.max(...serie.map((d) => d.total), 1);
-  const hoyClave = aFechaIso(new Date());
-  const marcas = [...new Set([0, Math.floor(serie.length / 2), serie.length - 1])]; // sin repetir en series de 1 o 2 días
+/** Mini línea de tendencia (SVG puro, sin JavaScript en el navegador). */
+function Sparkline({ valores }: { valores: number[] }) {
+  const max = Math.max(...valores, 1);
+  const pts = valores.map((v, i) => `${(i / (valores.length - 1)) * 100},${28 - (v / max) * 24}`);
   return (
-    <div>
-      <div className="flex gap-3">
-        <div className="flex h-56 flex-col justify-between py-0.5 text-right text-[11px] text-muted-foreground">
-          <span>{formatCorto(max)}</span>
-          <span>{formatCorto(max / 2)}</span>
-          <span>$0</span>
-        </div>
-        <div className="relative flex h-56 flex-1 items-end gap-[3px] border-b border-l border-dashed border-border/80 pl-1">
-          {[25, 50, 75].map((p) => (
-            <div key={p} className="pointer-events-none absolute inset-x-0 border-t border-dashed border-border/50" style={{ bottom: `${p}%` }} />
-          ))}
-          {serie.map((d, i) => {
-            const esHoy = d.fecha === hoyClave;
-            return (
-              <div key={d.fecha} className="group/barra relative flex h-full flex-1 items-end" title={`${diaMes(d.fecha)}: ${formatCOP(d.total)} · ${d.ventas} ${d.ventas === 1 ? "venta" : "ventas"}`}>
-                <div
-                  className={cn(
-                    "w-full origin-bottom animate-grow-y rounded-t-lg transition-all duration-200 group-hover/barra:brightness-110",
-                    esHoy ? "bg-gradient-to-t from-accent-2 to-accent shadow-[0_0_18px_-2px_rgb(250_204_21/0.8)]" : "bg-gradient-to-t from-primary to-brand-3 group-hover/barra:-translate-y-0.5",
-                    d.total === 0 && "bg-none bg-muted",
-                  )}
-                  style={{ height: `${d.total === 0 ? 1.5 : Math.max(3, (d.total / max) * 100)}%`, animationDelay: `${Math.min(i * 18, 700)}ms` }}
-                />
-              </div>
-            );
-          })}
-        </div>
-      </div>
-      <div className="ml-12 mt-2 flex justify-between text-[11px] text-muted-foreground">
-        {marcas.map((i) => (
-          <span key={i}>{serie[i].fecha === hoyClave ? "Hoy" : diaMes(serie[i].fecha)}</span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export function MetodosPago({ metodos }: { metodos: { metodo: string; total: number }[] }) {
-  const total = metodos.reduce((s, m) => s + m.total, 0) || 1;
-  if (metodos.length === 0) return <p className="text-sm text-muted-foreground">Aún no hay ventas en este período.</p>;
-  return (
-    <div className="space-y-4">
-      <div className="flex h-4 gap-0.5 overflow-hidden rounded-full bg-muted p-0.5 [&>div]:rounded-full">
-        {metodos.map((m, i) => (
-          <div key={m.metodo} className={cn("origin-left animate-grow-x", COLOR_METODO[i % COLOR_METODO.length])} style={{ width: `${(m.total / total) * 100}%`, animationDelay: `${i * 120}ms` }} title={ETIQUETA_METODO[m.metodo] ?? m.metodo} />
-        ))}
-      </div>
-      <ul className="space-y-2.5">
-        {metodos.map((m, i) => (
-          <li key={m.metodo} className="flex items-center gap-3 text-sm">
-            <span className={cn("size-3 shrink-0 rounded-full", COLOR_METODO[i % COLOR_METODO.length])} />
-            <span className="flex-1">{ETIQUETA_METODO[m.metodo] ?? m.metodo}</span>
-            <span className="font-semibold">{formatCorto(m.total)}</span>
-            <span className="w-11 text-right text-xs text-muted-foreground">{Math.round((m.total / total) * 100)}%</span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <svg viewBox="0 0 100 30" preserveAspectRatio="none" className="absolute bottom-5 right-5 h-10 w-28 overflow-visible" aria-hidden="true">
+      <polygon points={`0,30 ${pts.join(" ")} 100,30`} className="fill-primary/10" />
+      <polyline points={pts.join(" ")} fill="none" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" pathLength={1} strokeDasharray={1} className="animate-draw stroke-primary" />
+    </svg>
   );
 }
 

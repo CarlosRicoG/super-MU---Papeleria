@@ -20,6 +20,36 @@ const ESTADO = {
   ATRASADA: { texto: "Vas por debajo del ritmo", chip: "tone-danger", barra: "bg-primary" },
 } as const;
 
+/** Anillo de progreso: el trazo se dibuja al entrar y una marca indica dónde debería ir hoy. */
+function AnilloMeta({ porcentaje, avance, ritmo, cumplida }: { porcentaje: number; avance: number; ritmo: number; cumplida: boolean }) {
+  const R = 52;
+  const C = 2 * Math.PI * R;
+  const ang = (ritmo / 100) * 2 * Math.PI;
+  return (
+    <div className="relative grid size-40 shrink-0 place-items-center" role="progressbar" aria-valuenow={Math.round(avance)} aria-valuemin={0} aria-valuemax={100} aria-label="Avance de la meta">
+      <svg viewBox="0 0 130 130" className="size-full -rotate-90">
+        <defs>
+          <linearGradient id="anillo-meta" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor={cumplida ? "#34d399" : "#7c3aed"} />
+            <stop offset="1" stopColor={cumplida ? "#facc15" : "#f472b6"} />
+          </linearGradient>
+        </defs>
+        <circle cx="65" cy="65" r={R} fill="none" stroke="var(--muted)" strokeWidth="13" />
+        <circle
+          cx="65" cy="65" r={R} fill="none" stroke="url(#anillo-meta)" strokeWidth="13" strokeLinecap="round"
+          strokeDasharray={`${(avance / 100) * C} ${C}`} className="animate-ring drop-shadow-[0_0_8px_rgb(168_85_247/0.55)]"
+          style={{ "--c": C } as React.CSSProperties}
+        />
+        {!cumplida && <circle cx={65 + R * Math.cos(ang)} cy={65 + R * Math.sin(ang)} r="4.5" className="fill-foreground stroke-card" strokeWidth="2" />}
+      </svg>
+      <div className="absolute text-center">
+        <p className="num font-display text-4xl font-bold leading-none">{porcentaje}<span className="text-xl">%</span></p>
+        <p className="eyebrow mt-1.5 !text-[10px]">{cumplida ? "¡Meta!" : "de la meta"}</p>
+      </div>
+    </div>
+  );
+}
+
 export function TarjetaMeta({ p, mesNombre }: { p: ProgresoMeta; mesNombre: string }) {
   const router = useRouter();
   const [abierto, setAbierto] = useState(false);
@@ -74,15 +104,16 @@ export function TarjetaMeta({ p, mesNombre }: { p: ProgresoMeta; mesNombre: stri
 
           {conMeta && est ? (
             <>
-              <div className="mt-5 flex items-end justify-between gap-3">
-                <p className="font-display text-3xl font-bold">{p.porcentaje}%</p>
-                <p className="text-sm text-muted-foreground"><b className="text-foreground">{formatCOP(p.vendido)}</b> de {formatCOP(p.meta!)}</p>
+              <div className="mt-5 flex flex-wrap items-center gap-x-8 gap-y-4">
+                <AnilloMeta porcentaje={p.porcentaje ?? 0} avance={avance} ritmo={ritmo} cumplida={p.estado === "CUMPLIDA"} />
+                <div className="min-w-0 flex-1">
+                  <p className="eyebrow">Vendido este mes</p>
+                  <p className="num mt-2 font-display text-4xl font-bold leading-none">{formatCOP(p.vendido)}</p>
+                  <p className="mt-2 text-sm text-muted-foreground">de una meta de <b className="text-foreground">{formatCOP(p.meta!)}</b></p>
+                  {p.estado !== "CUMPLIDA" && <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-muted-foreground"><span className="size-2 rounded-full bg-foreground/60" /> La marca del anillo es el ritmo esperado para hoy</p>}
+                </div>
               </div>
-              <div className="relative mt-2 h-3 rounded-full bg-muted" role="progressbar" aria-valuenow={Math.round(avance)} aria-valuemin={0} aria-valuemax={100} aria-label="Avance de la meta">
-                <div className={cn("h-full rounded-full transition-all", est.barra)} style={{ width: `${avance}%` }} />
-                {p.estado !== "CUMPLIDA" && <span className="absolute -top-1 h-5 w-0.5 rounded bg-foreground/60" style={{ left: `${ritmo}%` }} title={`Ritmo esperado hoy: ${formatCOP(p.esperadoAlDia ?? 0)}`} />}
-              </div>
-              <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
+              <dl className="mt-5 grid gap-3 border-t pt-4 text-sm sm:grid-cols-3">
                 <div><dt className="text-xs text-muted-foreground">Ritmo esperado hoy</dt><dd className="font-semibold">{formatCOP(p.esperadoAlDia ?? 0)}</dd></div>
                 <div>
                   <dt className="text-xs text-muted-foreground">{p.estado === "CUMPLIDA" ? "Superaste la meta por" : "Faltan"}</dt>

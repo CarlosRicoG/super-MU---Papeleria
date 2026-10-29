@@ -11,7 +11,9 @@ import { resumenDashboard } from "@/modules/dashboard/service";
 import { progresoMeta } from "@/modules/metas/service";
 import { inicioDelDia, finDelDia } from "@/lib/zod-utils";
 import { Contador } from "./Contador";
-import { GraficaVentas, Kpi, MetodosPago, TarjetaAlerta, TopProductos } from "./componentes";
+import { GraficaArea } from "./GraficaArea";
+import { Kpi, TarjetaAlerta, TopProductos } from "./componentes";
+import { MetodosPago } from "./Rosca";
 import { SelectorPeriodo } from "./SelectorPeriodo";
 import { TarjetaMeta } from "./TarjetaMeta";
 
@@ -71,7 +73,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <SelectorPeriodo informeHref={`/informe?${new URLSearchParams(rango ?? resolverPeriodo({ p: "mes" }, ahora).rango!)}`} activo={activo} desde={rango?.desde ?? ""} hasta={rango?.hasta ?? ""} hoy={aFechaIso(ahora)} />
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
-        <Kpi titulo={`Ventas · ${etiquetaPeriodo}`} valor={formatCOP(d.mes.total)} detalle={`${d.mes.ventas.toLocaleString("es-CO")} ventas · ticket ${formatCOP(d.mes.ticketPromedio)}`} Icon={TrendingUp} tono="bg-secondary text-primary" variacion={d.mes.variacionPct} indice={0} />
+        <Kpi titulo={`Ventas · ${etiquetaPeriodo}`} valor={formatCOP(d.mes.total)} detalle={`${d.mes.ventas.toLocaleString("es-CO")} ventas · ticket ${formatCOP(d.mes.ticketPromedio)}`} Icon={TrendingUp} tono="bg-secondary text-primary" variacion={d.mes.variacionPct} serie={d.ventasPorDia.map((x) => x.total)} indice={0} />
         <Kpi titulo={`Ganancia · ${etiquetaPeriodo}`} valor={formatCOP(d.mes.ganancia)} detalle={`Margen del ${margen}% sobre lo vendido`} Icon={PiggyBank} tono="tone-success" indice={1} />
         <Kpi titulo={`Gastos · ${etiquetaPeriodo}`} valor={formatCOP(d.gastosMes)} detalle="Arriendo, servicios, nómina y otros" Icon={Receipt} tono="tone-danger" indice={2} />
         <Kpi titulo={`Utilidad · ${etiquetaPeriodo}`} valor={formatCOP(utilidad)} detalle="Ganancia menos gastos del período" Icon={Banknote} tono={utilidad >= 0 ? "tone-warning" : "tone-danger"} indice={3} />
@@ -123,7 +125,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 Total {formatCOP(d.ventasPorDia.reduce((s, x) => s + x.total, 0))}
               </span>
             </div>
-            <GraficaVentas serie={d.ventasPorDia} />
+            <GraficaArea serie={d.ventasPorDia} />
           </CardContent>
         </Card>
         <Card className="rounded-2xl">
