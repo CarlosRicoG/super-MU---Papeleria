@@ -67,7 +67,7 @@ export function GraficaVentas({ serie }: { serie: { fecha: string; total: number
           {[25, 50, 75].map((p) => (
             <div key={p} className="pointer-events-none absolute inset-x-0 border-t border-dashed border-border/50" style={{ bottom: `${p}%` }} />
           ))}
-          {serie.map((d, i) => {
+          {serie.map((d) => {
             const esHoy = d.fecha === hoyClave;
             return (
               <div key={d.fecha} className="relative flex h-full flex-1 items-end" title={`${diaMes(d.fecha)}: ${formatCOP(d.total)} · ${d.ventas} ${d.ventas === 1 ? "venta" : "ventas"}`}>

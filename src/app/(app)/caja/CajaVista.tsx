@@ -240,7 +240,7 @@ function MovimientoDialog({ onCerrar, onHecho }: { onCerrar: () => void; onHecho
         <form onSubmit={guardar} className="space-y-4">
           <DialogHeader>
             <DialogTitle>Ingreso, egreso o retiro</DialogTitle>
-            <DialogDescription>Solo movimientos en efectivo. Los gastos se registran con "Registrar gasto".</DialogDescription>
+            <DialogDescription>Solo movimientos en efectivo. Los gastos se registran con &quot;Registrar gasto&quot;.</DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
             <Label>Tipo</Label>

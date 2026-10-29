@@ -12,7 +12,9 @@ npm run db:seed             # roles, categorías y administrador inicial
 npm run dev                 # http://localhost:3000
 ```
 
-Administrador inicial: `admin@supermu.com` / `Admin12345` (cámbiala al entrar).
+Administrador inicial: `admin@supermu.com` / `Admin12345` (cámbiala al entrar: clic en tu nombre, arriba a la derecha).
+
+El encabezado del ticket puede llevar NIT, dirección y teléfono: llena `NEGOCIO_NIT`, `NEGOCIO_DIRECCION` y `NEGOCIO_TELEFONO` en `.env`.
 
 Si vas a servir el sitio por https, pon `COOKIE_SECURE="true"` en `.env`. Por http (red local) déjalo en `false`, o el navegador descarta la sesión.
 
@@ -38,6 +40,7 @@ En toda la app: `Ctrl K` abre la búsqueda global (productos, proveedores, venta
 | `npm run dev` | Servidor de desarrollo |
 | `npm test` | Pruebas (Vitest, usa `prisma/test.db`) |
 | `npm run typecheck` | Revisa tipos |
+| `npm run lint` | ESLint (reglas de Next y React) |
 | `npm run db:demo` | Llena la BD de desarrollo con datos de demostración a gran escala (2.000 productos, ~6.500 ventas, compras, caja y gastos). Reemplaza los datos de negocio, no toca usuarios |
 | `npm run db:demo -- --productos 5000 --dias 365` | Lo mismo con otro volumen |
 | `npm run db:backup` | Copia de seguridad de la base en `backups/` (una por día, conserva 14). También se hace sola la primera vez que alguien entra cada día |

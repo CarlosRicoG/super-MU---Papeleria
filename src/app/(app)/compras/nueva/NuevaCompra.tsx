@@ -168,7 +168,7 @@ export function NuevaCompra({ proveedorInicial, lineasIniciales }: { proveedorIn
               {lineas.length === 0 ? (
                 <div className="grid place-items-center gap-2 rounded-xl border-2 border-dashed py-10 text-center text-muted-foreground">
                   <PackagePlus className="size-8" />
-                  <p className="text-sm">Busca productos arriba o usa "Agregar lo que toca reponer".</p>
+                  <p className="text-sm">Busca productos arriba o usa &quot;Agregar lo que toca reponer&quot;.</p>
                 </div>
               ) : (
                 <div className="space-y-2">
