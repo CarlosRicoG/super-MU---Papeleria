@@ -91,7 +91,7 @@ export function UsuariosTabla({ usuarios, roles }: { usuarios: UsuarioFila[]; ro
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+      <div className="tabla-card">
         <Table>
           <TableHeader>
             <TableRow>

@@ -65,7 +65,7 @@ export function ComprasVista({ deuda }: { deuda: { activos: number; saldoPendien
         <TarjetaCifra titulo="Compras encontradas" valor={(datos?.total ?? 0).toLocaleString("es-CO")} Icon={ShoppingCart} tono="bg-secondary text-primary" />
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="barra-filtros">
         <div className="relative min-w-56 flex-1">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => filtrar(() => setQ(e.target.value))} placeholder="Buscar por factura o proveedor…" className="h-10 bg-card pl-9" />
@@ -98,7 +98,7 @@ export function ComprasVista({ deuda }: { deuda: { activos: number; saldoPendien
         <label className="flex items-center gap-2 text-sm text-muted-foreground">Hasta <Input type="date" value={hasta} min={desde || undefined} onChange={(e) => filtrar(() => setHasta(e.target.value))} className="h-10 w-40 bg-card" /></label>
       </div>
 
-      <div className={cn("overflow-hidden rounded-2xl border bg-card shadow-sm transition-opacity", cargando && "opacity-60")}>
+      <div className={cn("tabla-card", cargando && "opacity-60")}>
         <Table>
           <TableHeader>
             <TableRow>

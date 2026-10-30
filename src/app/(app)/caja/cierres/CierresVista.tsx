@@ -43,7 +43,7 @@ export function CierresVista() {
         <p className="text-muted-foreground">El historial de cada turno: cuánto había que tener, cuánto se contó y la diferencia.</p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="barra-filtros">
         <Select value={estado} onValueChange={(v) => filtrar(() => setEstado(v))}>
           <SelectTrigger className="w-40 bg-card"><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -56,7 +56,7 @@ export function CierresVista() {
         <label className="flex items-center gap-2 text-sm text-muted-foreground">Hasta <Input type="date" value={hasta} min={desde || undefined} onChange={(e) => filtrar(() => setHasta(e.target.value))} className="h-10 w-40 bg-card" /></label>
       </div>
 
-      <div className={cn("overflow-hidden rounded-2xl border bg-card shadow-sm transition-opacity", cargando && "opacity-60")}>
+      <div className={cn("tabla-card", cargando && "opacity-60")}>
         <Table>
           <TableHeader>
             <TableRow>

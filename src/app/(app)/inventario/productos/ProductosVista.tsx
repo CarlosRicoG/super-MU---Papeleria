@@ -168,7 +168,7 @@ export function ProductosVista({
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="barra-filtros">
         <div className="relative min-w-60 flex-1">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -214,7 +214,7 @@ export function ProductosVista({
         </Select>
       </div>
 
-      <div className={cn("overflow-hidden rounded-2xl border bg-card shadow-sm transition-opacity", cargando && "opacity-60")}>
+      <div className={cn("tabla-card", cargando && "opacity-60")}>
         <Table>
           <TableHeader>
             <TableRow>

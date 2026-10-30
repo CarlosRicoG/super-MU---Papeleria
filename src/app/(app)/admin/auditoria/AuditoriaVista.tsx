@@ -1,8 +1,9 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import { ChevronDown, Search, ShieldCheck } from "lucide-react";
+import { ChevronDown, Search, ShieldCheck, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -72,6 +73,11 @@ export function AuditoriaVista() {
     setPage(1);
   };
 
+  const hayFiltros = Boolean(q || desde || hasta || accion !== "todas" || entidad !== "todas" || usuario !== "todos");
+  const limpiar = () => {
+    setQ(""); setAccion("todas"); setEntidad("todas"); setUsuario("todos"); setDesde(""); setHasta(""); setPage(1);
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -79,7 +85,7 @@ export function AuditoriaVista() {
         <p className="text-muted-foreground">Quién hizo qué y cuándo: ventas, compras, ajustes, devoluciones, caja, gastos y cambios.</p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="barra-filtros">
         <div className="relative min-w-56 flex-1">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => filtrar(() => setQ(e.target.value))} placeholder="Buscar en las acciones y sus detalles…" className="h-10 bg-card pl-9" />
@@ -107,9 +113,14 @@ export function AuditoriaVista() {
         </Select>
         <label className="flex items-center gap-2 text-sm text-muted-foreground">Desde <Input type="date" value={desde} max={hasta || undefined} onChange={(e) => filtrar(() => setDesde(e.target.value))} className="h-10 w-40 bg-card" /></label>
         <label className="flex items-center gap-2 text-sm text-muted-foreground">Hasta <Input type="date" value={hasta} min={desde || undefined} onChange={(e) => filtrar(() => setHasta(e.target.value))} className="h-10 w-40 bg-card" /></label>
+        {hayFiltros && (
+          <Button variant="ghost" size="sm" onClick={limpiar} className="gap-1.5 text-muted-foreground">
+            <X className="size-4" /> Limpiar filtros
+          </Button>
+        )}
       </div>
 
-      <div className={cn("overflow-hidden rounded-2xl border bg-card shadow-sm transition-opacity", cargando && "opacity-60")}>
+      <div className={cn("tabla-card", cargando && "opacity-60")}>
         <Table>
           <TableHeader>
             <TableRow>

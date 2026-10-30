@@ -376,6 +376,40 @@
   }
 }
 
+/* contenedor estándar de tablas: borde, sombra suave, hilo de marca arriba y filas que se tiñen al pasar el cursor */
+@utility tabla-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(var(--radius) + 4px);
+  border: 1px solid var(--border);
+  background: var(--card);
+  box-shadow: var(--shadow-soft);
+  transition: opacity 0.2s, box-shadow 0.3s var(--ease-out-expo);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: var(--gradient-brand);
+    opacity: 0.7;
+    pointer-events: none;
+  }
+  & tbody tr {
+    transition: background-color 0.15s;
+  }
+  & tbody tr:hover {
+    background-color: color-mix(in srgb, var(--primary) 5%, transparent);
+  }
+}
+
+/* barra de filtros: se reparte en línea y se parte sola en pantallas angostas */
+@utility barra-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
 /* tonos semánticos: fondo teñido + tinta legible + aro fino. Sustituyen a bg-mint/25 text-success y similares */
 @utility tone-success {
   background-color: color-mix(in srgb, var(--mint) 22%, transparent);

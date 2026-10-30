@@ -82,7 +82,7 @@ export function MovimientosVista({ productoInicial }: { productoInicial: { id: n
         </Button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="barra-filtros">
         {producto && (
           <span className="inline-flex items-center gap-2 rounded-full bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground">
             {producto.nombre}
@@ -123,7 +123,7 @@ export function MovimientosVista({ productoInicial }: { productoInicial: { id: n
         )}
       </div>
 
-      <div className={cn("overflow-hidden rounded-2xl border bg-card shadow-sm transition-opacity", cargando && "opacity-60")}>
+      <div className={cn("tabla-card", cargando && "opacity-60")}>
         <Table>
           <TableHeader>
             <TableRow>

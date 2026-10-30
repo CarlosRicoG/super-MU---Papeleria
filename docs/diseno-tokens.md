@@ -51,3 +51,8 @@ Todo vive en `src/app/globals.css`. Los valores cambian solos entre modo claro y
 ## Piezas reutilizables
 
 `AvatarProducto`, `Confeti`, `TarjetaLuz`, `ChipsPeriodo`, `EstadoVacio`, `Paginacion` en `src/components/comunes/`.
+
+## Tablas y filtros
+
+- `tabla-card`: contenedor estándar de una tabla (borde, sombra suave, hilo de marca arriba y filas que se tiñen al pasar el cursor). Combínalo con `opacity-60` mientras carga.
+- `barra-filtros`: fila de filtros que se parte sola en pantallas angostas.
