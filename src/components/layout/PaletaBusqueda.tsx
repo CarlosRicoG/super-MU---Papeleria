@@ -96,7 +96,7 @@ export function PaletaBusqueda({ secciones, abierta, onCambiar }: { secciones: S
             placeholder="Busca un producto, proveedor, venta #, factura o pantalla…"
             className="h-14 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
           />
-          <kbd className="rounded-md border bg-muted px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground shadow-xs">Esc</kbd>
+          <kbd className="tecla">Esc</kbd>
         </div>
         <ul ref={lista} className="max-h-[22rem] overflow-y-auto p-2">
           {entradas.length === 0 && <li className="px-3 py-8 text-center text-sm text-muted-foreground">Sin resultados para “{q}”.</li>}
@@ -121,7 +121,7 @@ export function PaletaBusqueda({ secciones, abierta, onCambiar }: { secciones: S
           ))}
         </ul>
         <div className="flex gap-4 border-t bg-muted/40 px-4 py-2 text-[11px] text-muted-foreground">
-          <span><kbd className="rounded border bg-card px-1 font-bold">↑↓</kbd> moverte</span><span><kbd className="rounded border bg-card px-1 font-bold">↵</kbd> abrir</span><span><kbd className="rounded border bg-card px-1 font-bold">Ctrl K</kbd> abrir/cerrar</span>
+          <span><kbd className="tecla">↑↓</kbd> moverte</span><span><kbd className="tecla">↵</kbd> abrir</span><span><kbd className="tecla">Ctrl K</kbd> abrir/cerrar</span>
         </div>
       </DialogContent>
     </Dialog>

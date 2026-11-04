@@ -272,7 +272,7 @@ export function PuntoDeVenta() {
             <h1 className="text-2xl font-bold">Nueva venta</h1>
             <p className="text-xs text-muted-foreground">Caja abierta · efectivo esperado {formatCOP(caja.datos.resumen?.efectivoEsperado ?? 0)}</p>
           </div>
-          <p className="hidden text-xs text-muted-foreground sm:block"><kbd className="rounded border bg-muted px-1.5 py-0.5">F2</kbd> buscar · <kbd className="rounded border bg-muted px-1.5 py-0.5">F9</kbd> cobrar</p>
+          <p className="hidden text-xs text-muted-foreground sm:block"><kbd className="tecla">F2</kbd> buscar · <kbd className="tecla">F9</kbd> cobrar</p>
         </div>
 
         <div className="relative">
@@ -444,7 +444,7 @@ export function PuntoDeVenta() {
           <Button onClick={cobrar} disabled={!puedeCobrar} variant="accent" size="lg" className={cn("h-14 w-full rounded-2xl text-lg font-bold disabled:opacity-50", puedeCobrar && !cobrando && "animate-pulse-ring")}>
             {cobrando ? <Loader2 className="animate-spin" /> : null}
             {cobrando ? "Cobrando…" : `Cobrar ${formatCOP(total)}`}
-            {!cobrando && <kbd className="ml-2 hidden rounded bg-black/10 px-1.5 py-0.5 text-xs font-medium sm:inline">F9</kbd>}
+            {!cobrando && <kbd className="tecla ml-2 hidden border-white/30 bg-white/15 text-inherit sm:inline-flex">F9</kbd>}
           </Button>
         </div>
       </Card>

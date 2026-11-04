@@ -56,3 +56,4 @@ Todo vive en `src/app/globals.css`. Los valores cambian solos entre modo claro y
 
 - `tabla-card`: contenedor estándar de una tabla (borde, sombra suave, hilo de marca arriba y filas que se tiñen al pasar el cursor). Combínalo con `opacity-60` mientras carga.
 - `barra-filtros`: fila de filtros que se parte sola en pantallas angostas.
+- `tecla`: etiqueta de atajo de teclado (`<kbd className="tecla">F9</kbd>`).

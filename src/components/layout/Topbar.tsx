@@ -59,7 +59,7 @@ export function Topbar({ nombre, rol, secciones }: { nombre: string; rol: string
       >
         <Search className="size-4" />
         <span className="flex-1 truncate text-left">Buscar productos, ventas, proveedores…</span>
-        <kbd className="rounded-md border bg-muted px-1.5 py-0.5 text-[10px]">Ctrl K</kbd>
+        <kbd className="tecla">Ctrl K</kbd>
       </button>
       <div className="flex-1" />
       <Button variant="ghost" size="icon" className="sm:hidden" aria-label="Buscar" onClick={() => setBuscando(true)}><Search /></Button>
