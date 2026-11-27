@@ -26,7 +26,7 @@ describe("vencimiento de compras", () => {
 
   it("guarda el vencimiento indicado", async () => {
     const { compra } = await base();
-    const res = await compra({ vencimiento: enDias(10) });
+    const res = await compra({ fecha: enDias(0), vencimiento: enDias(10) });
     expect(res.status).toBe(201);
     const { purchase } = await res.json();
     expect(iso(new Date(purchase.vencimiento))).toBe(enDias(10));
