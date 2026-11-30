@@ -205,12 +205,15 @@ export function PuntoDeVenta() {
   }, [puedeCobrar, dividir, pagosDiv, metodo, total, lineas, desc, cambio, cambioDiv, limpiar, caja, populares]);
 
   // ---------- atajos: F2 buscar, F9 cobrar, Esc limpiar búsqueda ----------
+  const imprimirRef = useRef<(() => void) | null>(null);
+  imprimirRef.current = ok ? () => window.open(`/ticket/${ok.id}?auto=1`, "_blank", "width=420,height=640") : null;
   const cobrarRef = useRef(cobrar);
   cobrarRef.current = cobrar;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "F2") { e.preventDefault(); buscador.current?.focus(); buscador.current?.select(); }
       else if (e.key === "F9") { e.preventDefault(); void cobrarRef.current(); }
+      else if ((e.key === "p" || e.key === "P") && !e.ctrlKey && !e.metaKey && imprimirRef.current) { e.preventDefault(); imprimirRef.current(); }
       else if (e.key === "Escape" && document.activeElement === buscador.current) { setBusqueda(""); setResultados(null); }
     };
     window.addEventListener("keydown", onKey);
@@ -466,8 +469,8 @@ export function PuntoDeVenta() {
               </div>
             )}
             <div className="grid gap-2">
-              <Button autoFocus className="h-12 text-base font-bold" onClick={() => { setOk(null); setTimeout(() => buscador.current?.focus(), 50); }}>Nueva venta</Button>
-              <Button variant="outline" onClick={() => window.open(`/ticket/${ok.id}?auto=1`, "_blank", "width=420,height=640")}><Printer /> Imprimir ticket</Button>
+              <Button autoFocus className="h-12 text-base font-bold" onClick={() => { setOk(null); setTimeout(() => buscador.current?.focus(), 50); }}>Nueva venta <kbd className="tecla border-white/30 bg-white/15 text-inherit">Enter</kbd></Button>
+              <Button variant="outline" onClick={() => window.open(`/ticket/${ok.id}?auto=1`, "_blank", "width=420,height=640")}><Printer /> Imprimir ticket <kbd className="tecla">P</kbd></Button>
             </div>
           </DialogContent>
         </Dialog>
