@@ -57,3 +57,12 @@ Todo vive en `src/app/globals.css`. Los valores cambian solos entre modo claro y
 - `tabla-card`: contenedor estándar de una tabla (borde, sombra suave, hilo de marca arriba y filas que se tiñen al pasar el cursor). Combínalo con `opacity-60` mientras carga.
 - `barra-filtros`: fila de filtros que se parte sola en pantallas angostas.
 - `tecla`: etiqueta de atajo de teclado (`<kbd className="tecla">F9</kbd>`).
+
+## Posicionamiento (SEO local y buscadores de IA)
+
+Solo el login es público e indexable; lo demás lleva `noindex` y `Disallow`. Los datos salen de variables de entorno (ver `.env.example`: `SITE_URL`, `NEGOCIO_*`) y lo que se deje vacío no se publica.
+
+- `src/lib/negocio.ts`: datos del negocio y ficha schema.org (`OfficeEquipmentStore` con dirección y coordenadas).
+- `robots.txt`: permite `/login` y `/llms.txt`, también a los rastreadores de IA (GPTBot, ClaudeBot, PerplexityBot, Google-Extended…).
+- `sitemap.xml`, `manifest.webmanifest` y `llms.txt` (ficha en texto plano para asistentes de IA).
+- Etiquetas `geo.placename`, `geo.position` e `ICBM` cuando hay ciudad y coordenadas.

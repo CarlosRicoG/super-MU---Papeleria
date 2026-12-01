@@ -1,14 +1,28 @@
 import type { Metadata } from "next";
 import { Fredoka, Nunito } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import { datosNegocio } from "@/lib/negocio";
 import "./globals.css";
 
 const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito" });
 const fredoka = Fredoka({ subsets: ["latin"], variable: "--font-fredoka" });
 
+const negocio = datosNegocio();
+const { coordenadas } = negocio;
+
 export const metadata: Metadata = {
-  title: { default: "Super MU", template: "%s · Super MU" },
-  description: "Sistema administrativo de la papelería Super MU",
+  metadataBase: new URL(negocio.url ?? "http://localhost:3000"),
+  title: { default: `${negocio.nombre} · Papelería`, template: `%s · ${negocio.nombre}` },
+  description: `Sistema administrativo de la papelería ${negocio.nombre}`,
+  applicationName: negocio.nombre,
+  // todo es privado salvo el login, que se abre a los buscadores en su propia página
+  robots: { index: false, follow: false },
+  openGraph: { type: "website", locale: "es_CO", siteName: negocio.nombre, title: `${negocio.nombre} · Papelería`, images: [{ url: "/brand/logo.svg" }] },
+  twitter: { card: "summary", title: `${negocio.nombre} · Papelería` },
+  other: {
+    ...(negocio.ciudad && { "geo.placename": negocio.ciudad }),
+    ...(coordenadas && { "geo.position": `${coordenadas.lat};${coordenadas.lon}`, ICBM: `${coordenadas.lat}, ${coordenadas.lon}` }),
+  },
 };
 
 // Aplica el tema guardado (o el del sistema) antes de pintar, para evitar el parpadeo.

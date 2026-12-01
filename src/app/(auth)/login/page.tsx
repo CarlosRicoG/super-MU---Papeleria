@@ -1,17 +1,24 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import { Logo, LogoMark } from "@/components/marca/Logo";
+import { fichaLocal } from "@/lib/negocio";
 import { getUsuarioActual } from "@/lib/session";
 import { LoginForm } from "./LoginForm";
 import { PanelMarca } from "./PanelMarca";
 
-export const metadata = { title: "Iniciar sesión" };
+export const metadata: Metadata = {
+  title: "Iniciar sesión",
+  robots: { index: true, follow: false },
+  alternates: { canonical: "/login" },
+};
 
 export default async function LoginPage() {
   if (await getUsuarioActual()) redirect("/");
 
   return (
     <main className="grid min-h-screen lg:grid-cols-[1.15fr_1fr]">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(fichaLocal()).replace(/</g, "\\u003c") }} />
       <PanelMarca />
 
       <section className="relative flex items-center justify-center overflow-hidden p-6">
