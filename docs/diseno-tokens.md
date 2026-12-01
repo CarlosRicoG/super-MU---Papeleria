@@ -66,3 +66,7 @@ Solo el login es público e indexable; lo demás lleva `noindex` y `Disallow`. L
 - `robots.txt`: permite `/login` y `/llms.txt`, también a los rastreadores de IA (GPTBot, ClaudeBot, PerplexityBot, Google-Extended…).
 - `sitemap.xml`, `manifest.webmanifest` y `llms.txt` (ficha en texto plano para asistentes de IA).
 - Etiquetas `geo.placename`, `geo.position` e `ICBM` cuando hay ciudad y coordenadas.
+
+### Guías públicas (`/guias`)
+
+Seis guías de papelería (útiles escolares, cuadernos, papel y gramaje, escritura, oficina en casa, manualidades y cómo ahorrar) que viven en `src/lib/guias.ts`. Para agregar una, añade un objeto a `GUIAS`: la página, el sitemap, `llms.txt` y los datos estructurados (Article, FAQPage y BreadcrumbList) se generan solos. Cada una lleva el nombre, la ciudad y el contacto del negocio según el `.env`.

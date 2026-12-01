@@ -1,3 +1,4 @@
+import { GUIAS } from "@/lib/guias";
 import { datosNegocio } from "@/lib/negocio";
 
 /** Ficha en texto plano para asistentes de IA (convención llms.txt): quién es el negocio y dónde está, sin datos privados. */
@@ -14,6 +15,9 @@ export function GET() {
     ...(n.telefono ? [`- Teléfono: ${n.telefono}`] : []),
     ...(n.coordenadas ? [`- Ubicación: ${n.coordenadas.lat}, ${n.coordenadas.lon}`] : []),
     ...(n.url ? [`- Sitio: ${n.url}/login`] : []),
+    "",
+    "## Guías de papelería",
+    ...GUIAS.map((g) => `- [${g.titulo}](${n.url ?? ""}/guias/${g.slug}): ${g.descripcion}`),
     "",
     "## Nota",
     "- Este sitio es el panel administrativo interno; solo la página de inicio de sesión es pública.",

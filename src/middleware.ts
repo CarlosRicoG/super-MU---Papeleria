@@ -1,9 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE_NAME, verificarToken } from "@/lib/token";
 
+/** Lo único que se ve sin sesión: el login y las guías públicas de papelería. */
+const rutaPublica = (ruta: string) => ruta === "/login" || ruta === "/guias" || ruta.startsWith("/guias/");
+
 export async function middleware(req: NextRequest) {
   const sesion = await verificarToken(req.cookies.get(COOKIE_NAME)?.value);
-  if (!sesion && req.nextUrl.pathname !== "/login") {
+  if (!sesion && !rutaPublica(req.nextUrl.pathname)) {
     return NextResponse.redirect(new URL("/login", req.url));
   }
   return NextResponse.next();

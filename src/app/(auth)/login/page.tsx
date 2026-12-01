@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import { Logo, LogoMark } from "@/components/marca/Logo";
@@ -44,7 +45,11 @@ export default async function LoginPage() {
             <LoginForm />
           </div>
 
-          <p className="mt-6 flex animate-fade-in items-center justify-center gap-1.5 text-xs text-muted-foreground [animation-delay:600ms]">
+          <p className="mt-5 text-center text-sm animate-fade-in [animation-delay:500ms]">
+            <Link href="/guias" className="font-semibold text-primary hover:underline">Guías de papelería: útiles, cuadernos, papel y más →</Link>
+          </p>
+
+          <p className="mt-4 flex animate-fade-in items-center justify-center gap-1.5 text-xs text-muted-foreground [animation-delay:600ms]">
             <ShieldCheck className="size-3.5 text-success" /> Conexión protegida · tus datos se quedan en tu negocio
           </p>
         </div>
