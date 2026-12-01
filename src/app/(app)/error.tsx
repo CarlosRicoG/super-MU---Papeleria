@@ -1,11 +1,16 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { RefreshCw, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 /** Si una pantalla falla al cargar, se muestra esto dentro del menú en vez de una página en blanco. */
-export default function ErrorPantalla({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function ErrorPantalla({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useEffect(() => {
+    console.error(error);
+  }, [error]);
+
   return (
     <div className="grid min-h-[60vh] place-items-center">
       <div className="max-w-md text-center">
