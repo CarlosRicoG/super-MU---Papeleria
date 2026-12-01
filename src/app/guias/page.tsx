@@ -14,13 +14,29 @@ export const metadata: Metadata = {
   title: titulo,
   description: descripcion,
   robots: { index: true, follow: true },
-  alternates: { canonical: "/guias" },
+  alternates: { canonical: "/guias", types: { "application/rss+xml": "/guias/feed.xml" } },
   openGraph: { title: titulo, description: descripcion, type: "website", url: "/guias" },
 };
 
 export default function GuiasPage() {
   return (
     <div className="space-y-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: titulo,
+            description: descripcion,
+            inLanguage: "es",
+            mainEntity: {
+              "@type": "ItemList",
+              itemListElement: GUIAS.map((g, i) => ({ "@type": "ListItem", position: i + 1, name: g.titulo, ...(n.url && { url: `${n.url}/guias/${g.slug}` }) })),
+            },
+          }).replace(/</g, "\\u003c"),
+        }}
+      />
       <div className="space-y-3">
         <p className="eyebrow">Blog de papelería</p>
         <h1 className="page-title">{titulo}</h1>
