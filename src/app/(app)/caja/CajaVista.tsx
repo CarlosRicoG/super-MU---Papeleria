@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowDownCircle, ArrowUpCircle, Banknote, CheckCircle2, Landmark, Loader2, LockKeyhole, Plus, Receipt, ShoppingBag, Wallet } from "lucide-react";
+import { ArrowDownCircle, ArrowUpCircle, Banknote, Calculator, CheckCircle2, Landmark, Loader2, LockKeyhole, Plus, Receipt, ShoppingBag, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { EstadoVacio } from "@/components/comunes/EstadoVacio";
 import { TarjetaCifra } from "@/components/comunes/TarjetaCifra";
 import { llamarApi } from "@/lib/cliente";
+import { DENOMINACIONES, totalConteo, type Conteo } from "@/lib/denominaciones";
 import { fechaHora } from "@/lib/fechas";
 import { ETIQUETA_METODO } from "@/lib/metodos";
 import { formatCOP } from "@/lib/money";
@@ -274,8 +275,17 @@ function MovimientoDialog({ onCerrar, onHecho }: { onCerrar: () => void; onHecho
 function CierreDialog({ esperado, onCerrar, onCerrada }: { esperado: number; onCerrar: () => void; onCerrada: (c: { esperado: number; contado: number; diferencia: number }) => void }) {
   const [contado, setContado] = useState("");
   const [guardando, setGuardando] = useState(false);
+  const [porDenominacion, setPorDenominacion] = useState(false);
+  const [conteo, setConteo] = useState<Conteo>({});
   const n = Number(contado);
   const diferencia = contado === "" ? null : n - esperado;
+
+  /** Cada cambio en el conteo actualiza el total que se enviará, así no hay que sumar a mano. */
+  function cambiarConteo(valor: number, texto: string) {
+    const siguiente = { ...conteo, [valor]: texto === "" ? 0 : Number(texto) };
+    setConteo(siguiente);
+    setContado(String(totalConteo(siguiente)));
+  }
 
   async function cerrar(e: React.FormEvent) {
     e.preventDefault();
@@ -305,8 +315,32 @@ function CierreDialog({ esperado, onCerrar, onCerrada }: { esperado: number; onC
             <p className="font-display text-3xl font-bold">{formatCOP(esperado)}</p>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="ci-contado">Efectivo contado</Label>
-            <Input id="ci-contado" type="number" min={0} step={1} required autoFocus value={contado} onChange={(e) => setContado(e.target.value)} className="h-12 text-lg" />
+            <div className="flex items-center justify-between">
+              <Label htmlFor="ci-contado">Efectivo contado</Label>
+              <Button type="button" variant="ghost" size="sm" className="gap-1.5 text-primary" onClick={() => setPorDenominacion((v) => !v)}>
+                <Calculator className="size-4" /> {porDenominacion ? "Escribir el total" : "Contar billetes y monedas"}
+              </Button>
+            </div>
+            {porDenominacion ? (
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+                  {DENOMINACIONES.map((d, i) => (
+                    <label key={d.valor} className="flex items-center gap-2 text-sm">
+                      <span className="num w-20 shrink-0 font-semibold">{formatCOP(d.valor)}</span>
+                      <span className="text-muted-foreground">×</span>
+                      <Input
+                        type="number" min={0} step={1} inputMode="numeric" placeholder="0" aria-label={`Cantidad de ${d.tipo}s de ${formatCOP(d.valor)}`}
+                        autoFocus={i === 0} value={conteo[d.valor] ?? ""} onChange={(e) => cambiarConteo(d.valor, e.target.value)}
+                        className="h-9 w-full min-w-0 text-right"
+                      />
+                    </label>
+                  ))}
+                </div>
+                <p className="rounded-xl bg-accent/30 px-4 py-2 text-center text-sm">Total contado <b className="num font-display text-lg">{formatCOP(totalConteo(conteo))}</b></p>
+              </div>
+            ) : (
+              <Input id="ci-contado" type="number" min={0} step={1} required autoFocus value={contado} onChange={(e) => setContado(e.target.value)} className="h-12 text-lg" />
+            )}
           </div>
           {diferencia !== null && <div className="flex justify-center"><DiferenciaBadge diferencia={diferencia} /></div>}
           <DialogFooter>
