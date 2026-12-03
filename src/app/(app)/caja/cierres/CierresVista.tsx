@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, LockKeyhole } from "lucide-react";
+import { Loader2, LockKeyhole, Printer } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -104,7 +105,12 @@ function DetalleSesion({ id, onCerrar }: { id: number; onCerrar: () => void }) {
     <Dialog open onOpenChange={(a) => !a && onCerrar()}>
       <DialogContent className="max-h-[92vh] overflow-y-auto rounded-2xl sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Turno de caja</DialogTitle>
+          <div className="flex items-center justify-between gap-3 pr-8">
+            <DialogTitle>Turno de caja</DialogTitle>
+            <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={() => window.open(`/cierre-caja/${id}?auto=1`, "_blank", "width=420,height=700")}>
+              <Printer className="size-4" /> Imprimir
+            </Button>
+          </div>
           <DialogDescription>{datos ? `${fechaHora(datos.session.abiertaEn)} · ${datos.session.user.nombre}` : "Cargando…"}</DialogDescription>
         </DialogHeader>
         {!datos ? (
