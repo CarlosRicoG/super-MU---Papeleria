@@ -26,12 +26,16 @@ Si vas a servir el sitio por https, pon `COOKIE_SECURE="true"` en `.env`. Por ht
 | **Ventas** | Punto de venta con escáner, descuento, pago dividido y cambio; historial, ticket imprimible, anulación y devoluciones |
 | **Inventario** | Productos y categorías (importación CSV), movimientos, ajustes y conteo físico, alertas de reposición con pedido por WhatsApp y **orden de compra imprimible** por proveedor |
 | **Compras** | Compras a proveedores con vencimiento, abonos y anulación; proveedores con su saldo; **agenda de pagos** con calendario y aviso por WhatsApp |
-| **Caja** | Apertura y cierre de turno que cuadra, ingresos/egresos/retiros, gastos |
+| **Caja** | Apertura y cierre de turno que cuadra (con conteo de billetes y monedas y comprobante imprimible de 80 mm), ingresos/egresos/retiros, gastos |
 | **Reportes** | Ventas, inventario, compras, rentabilidad y gastos, con exportación a Excel (CSV) |
 | **Administración** | Usuarios y auditoría de todo lo que pasa |
 
 Atajos del punto de venta: `F2` buscar/escanear · `F9` cobrar.
 En toda la app: `Ctrl K` abre la búsqueda global (productos, proveedores, ventas por número, facturas y pantallas) y la campana de la barra superior avisa de pagos vencidos, agotados, stock bajo y caja.
+
+## Posicionamiento (SEO local y buscadores de IA)
+
+Solo el login y las guías de papelería (`/guias`) son públicos e indexables; el resto del sistema es privado. Para que Google y los asistentes de IA ubiquen el negocio, llena en `.env` `SITE_URL`, `NEGOCIO_CIUDAD`, `NEGOCIO_DEPARTAMENTO`, `NEGOCIO_DIRECCION`, `NEGOCIO_TELEFONO`, `NEGOCIO_LAT` y `NEGOCIO_LON` (lo que quede vacío no se publica). Genera `robots.txt`, `sitemap.xml`, `llms.txt`, un canal RSS en `/guias/feed.xml` y la ficha schema.org del negocio. Las guías están en `src/lib/guias.ts`. Más detalle en `docs/diseno-tokens.md`.
 
 ## Scripts
 
