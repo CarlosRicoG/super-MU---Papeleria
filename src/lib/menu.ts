@@ -11,6 +11,7 @@ export const MENU: SeccionMenu[] = [
     items: [
       { label: "Nueva venta", href: "/ventas/nueva", permiso: "ventas.crear" },
       { label: "Historial", href: "/ventas", permiso: "ventas.ver_propias" },
+      { label: "Clientes y fiados", href: "/ventas/clientes", permiso: "clientes.gestionar" },
     ],
   },
   {

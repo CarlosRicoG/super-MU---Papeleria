@@ -43,6 +43,7 @@ export default async function TicketPage({ params, searchParams }: { params: Pro
         <p>Ticket N° {String(venta.nro).padStart(6, "0")}</p>
         <p>{fecha}</p>
         <p>Atendió: {venta.user.nombre}</p>
+        {venta.customer && <p>Cliente: {venta.customer.nombre}</p>}
         {linea}
         {venta.items.map((i) => (
           <div key={i.id} className="mb-1.5">
@@ -62,6 +63,7 @@ export default async function TicketPage({ params, searchParams }: { params: Pro
         {venta.pagos.map((p) => (
           <div key={p.id} className="flex justify-between"><span>{ETIQUETA_METODO[p.metodo] ?? p.metodo}</span><span>{formatCOP(p.valor)}</span></div>
         ))}
+        {venta.pagos.some((p) => p.metodo === "FIADO") && <p className="mt-1 text-center font-bold">** VENTA A CRÉDITO: SALDO PENDIENTE **</p>}
         {linea}
         <p className="text-center">¡Gracias por su compra!</p>
         <p className="text-center text-[11px]">Conserve este ticket para cambios y devoluciones.</p>

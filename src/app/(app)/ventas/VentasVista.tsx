@@ -13,7 +13,7 @@ import { EstadoVacio } from "@/components/comunes/EstadoVacio";
 import { Paginacion } from "@/components/comunes/Paginacion";
 import { TarjetaCifra } from "@/components/comunes/TarjetaCifra";
 import { aFechaIso, fechaHora } from "@/lib/fechas";
-import { ETIQUETA_METODO, METODOS_PAGO } from "@/lib/metodos";
+import { ETIQUETA_METODO, METODOS_VENTA } from "@/lib/metodos";
 import { formatCOP } from "@/lib/money";
 import { useLista } from "@/lib/use-lista";
 import { cn } from "@/lib/utils";
@@ -76,7 +76,7 @@ export function VentasVista({ puedeAnular }: { puedeAnular: boolean }) {
           <SelectTrigger className="w-44 bg-card"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="todos">Todos los métodos</SelectItem>
-            {METODOS_PAGO.map((m) => <SelectItem key={m} value={m}>{ETIQUETA_METODO[m]}</SelectItem>)}
+            {METODOS_VENTA.map((m) => <SelectItem key={m} value={m}>{ETIQUETA_METODO[m]}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={estado} onValueChange={(v) => filtrar(() => setEstado(v))}>

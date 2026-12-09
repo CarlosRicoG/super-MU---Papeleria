@@ -17,7 +17,7 @@ import { useLista } from "@/lib/use-lista";
 
 type Detalle = {
   id: number; nro: number; fecha: string; subtotal: number; descuento: number; total: number; ganancia: number; estado: string;
-  user: { nombre: string }; cashSession: { estado: string } | null;
+  user: { nombre: string }; customer: { id: number; nombre: string } | null; cashSession: { estado: string } | null;
   items: { id: number; cantidad: number; cantidadDevuelta: number; precioUnitario: number; subtotal: number; product: { nombre: string; unidad: string } }[];
   pagos: { id: number; metodo: string; valor: number }[];
 };
@@ -62,7 +62,7 @@ export function VentaDetalleDialog({ id, puedeAnular, onCerrar, onCambio }: { id
             {v ? `Venta #${v.nro}` : "Venta"}
             {v?.estado === "ANULADA" && <Badge className="tone-danger">Anulada</Badge>}
           </DialogTitle>
-          <DialogDescription>{v ? `${fechaHora(v.fecha)} · atendió ${v.user.nombre}` : "Cargando…"}</DialogDescription>
+          <DialogDescription>{v ? `${fechaHora(v.fecha)} · atendió ${v.user.nombre}${v.customer ? ` · cliente ${v.customer.nombre}` : ""}` : "Cargando…"}</DialogDescription>
         </DialogHeader>
 
         {!v ? (

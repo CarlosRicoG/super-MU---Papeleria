@@ -4,12 +4,14 @@ import { registrarAuditoria } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { finDelDia, inicioDelDia } from "@/lib/zod-utils";
 import { validarEfectivo } from "@/modules/caja/service";
+import { validarCredito } from "@/modules/clientes/service";
 import { registrarMovimiento } from "@/modules/inventario/service";
 import type { CrearVentaInput, DevolucionInput, ListarVentasInput } from "./schema";
 
 const detalleInclude = {
   user: { select: { id: true, nombre: true } },
   cashSession: { select: { id: true, estado: true } },
+  customer: { select: { id: true, nombre: true, telefono: true } },
   items: { include: { product: { select: { id: true, nombre: true, sku: true, unidad: true } } }, orderBy: { id: "asc" } },
   pagos: { orderBy: { id: "asc" } },
 } satisfies Prisma.SaleInclude;
@@ -26,6 +28,7 @@ export async function listarVentas(f: ListarVentasInput, soloUsuarioId?: number)
   if (f.estado) where.estado = f.estado;
   if (f.metodo) where.pagos = { some: { metodo: f.metodo } };
   if (f.q) where.nro = Number(f.q);
+  if (f.customerId) where.customerId = f.customerId;
   if (f.desde || f.hasta) {
     where.fecha = { ...(f.desde ? { gte: inicioDelDia(f.desde) } : {}), ...(f.hasta ? { lte: finDelDia(f.hasta) } : {}) };
   }
@@ -80,13 +83,17 @@ export async function crearVenta(actorId: number, input: CrearVentaInput) {
     if (total <= 0) throw new ApiError(400, "El total de la venta debe ser mayor que cero");
     const pagado = input.pagos.reduce((s, p) => s + p.valor, 0);
     if (pagado !== total) throw new ApiError(400, `Los pagos (${pagado}) no suman el total (${total})`);
+    const fiado = input.pagos.filter((p) => p.metodo === "FIADO").reduce((s, p) => s + p.valor, 0);
+    if (input.pagos.filter((p) => p.metodo === "FIADO").length > 1) throw new ApiError(400, "Solo puede haber una línea de fiado");
+    if (fiado > 0 && !input.customerId) throw new ApiError(400, "Elige el cliente al que se le fía");
+    if (input.customerId) await validarCredito(tx, input.customerId, fiado);
     const costo = lineas.reduce((s, l) => s + l.costoUnitario * l.cantidad, 0);
 
     const ultimo = await tx.sale.findFirst({ orderBy: { nro: "desc" }, select: { nro: true } });
     const venta = await tx.sale.create({
       data: {
         nro: (ultimo?.nro ?? 0) + 1, userId: actorId, subtotal, descuento: input.descuento, total, ganancia: total - costo,
-        estado: "COMPLETADA", cashSessionId: sesion.id, claveCobro: input.clave ?? null,
+        estado: "COMPLETADA", cashSessionId: sesion.id, claveCobro: input.clave ?? null, customerId: input.customerId ?? null,
         items: { create: lineas },
         pagos: { create: input.pagos },
       },
@@ -145,7 +152,11 @@ export async function devolverVenta(actorId: number, id: number, d: DevolucionIn
 
     const principal = [...v.pagos].sort((a, b) => b.valor - a.valor)[0]?.metodo ?? "EFECTIVO";
     let sessionId: number | null = null;
-    if (principal === "EFECTIVO") {
+    if (principal === "FIADO") {
+      // No hay dinero que devolver: se rebaja la deuda del cliente.
+      if (!v.customerId) throw new ApiError(409, "La venta fiada no tiene cliente");
+      await tx.customerPayment.create({ data: { customerId: v.customerId, valor: reembolso, metodo: "DEVOLUCION", nota: `Devolución venta #${v.nro}`, userId: actorId } });
+    } else if (principal === "EFECTIVO") {
       const sesion = await tx.cashSession.findFirst({ where: { userId: actorId, estado: "ABIERTA" } });
       if (!sesion) throw new ApiError(409, "Abre la caja para devolver dinero en efectivo");
       await validarEfectivo(tx, sesion, reembolso);
@@ -161,12 +172,14 @@ export async function devolverVenta(actorId: number, id: number, d: DevolucionIn
         });
       }
     }
-    await tx.cashEntry.create({
-      data: {
-        sessionId, tipo: "EGRESO", valor: reembolso, concepto: `Devolución venta #${v.nro}`, categoria: "Devoluciones",
-        esGasto: false, metodoPago: principal, userId: actorId,
-      },
-    });
+    if (principal !== "FIADO") {
+      await tx.cashEntry.create({
+        data: {
+          sessionId, tipo: "EGRESO", valor: reembolso, concepto: `Devolución venta #${v.nro}`, categoria: "Devoluciones",
+          esGasto: false, metodoPago: principal, userId: actorId,
+        },
+      });
+    }
     await registrarAuditoria(tx, {
       userId: actorId, accion: "DEVOLUCION_REGISTRADA", entidad: "Sale", entidadId: id,
       detalle: { nro: v.nro, reembolso, motivo: d.motivo, reintegraStock: d.reintegraStock, lineas: lineas.map((l) => ({ id: l.linea.id, cantidad: l.cantidad })) },

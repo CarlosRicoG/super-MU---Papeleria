@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { METODOS_PAGO } from "@/lib/metodos";
+import { METODOS_VENTA } from "@/lib/metodos";
 import { MAX_INT, entero, idPositivo } from "@/lib/zod-utils";
 
 const cantidad = (nombre: string) =>
@@ -8,7 +8,7 @@ const cantidad = (nombre: string) =>
     .positive(`${nombre} debe ser mayor que cero`)
     .max(MAX_INT, `${nombre} es demasiado grande`);
 
-const metodo = z.enum(METODOS_PAGO, { errorMap: () => ({ message: "Método de pago inválido" }) });
+const metodo = z.enum(METODOS_VENTA, { errorMap: () => ({ message: "Método de pago inválido" }) });
 
 export const crearVentaSchema = z.object({
   items: z
@@ -17,6 +17,7 @@ export const crearVentaSchema = z.object({
     .max(200, "Máximo 200 líneas por venta"),
   descuento: entero("El descuento").default(0),
   clave: z.string().trim().min(8).max(64).optional(),
+  customerId: idPositivo("Cliente inválido").optional(),
   pagos: z
     .array(z.object({ metodo, valor: cantidad("El pago") }))
     .min(1, "Indica cómo paga el cliente")
@@ -41,7 +42,8 @@ const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida (AAAA-MM-
 
 export const listarVentasSchema = z.object({
   estado: z.enum(["COMPLETADA", "ANULADA"]).optional(),
-  metodo: z.enum(METODOS_PAGO).optional(),
+  metodo: z.enum(METODOS_VENTA).optional(),
+  customerId: z.coerce.number().int().positive().max(MAX_INT).optional(),
   q: z.string().trim().regex(/^\d{1,9}$/, "Busca por número de venta").optional(),
   desde: fecha.optional(),
   hasta: fecha.optional(),

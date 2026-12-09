@@ -9,6 +9,7 @@ export const PERMISOS = [
   "ventas.ver_propias",
   "ventas.ver_todas",
   "ventas.anular",
+  "clientes.gestionar",
   "productos.ver",
   "productos.editar",
   "inventario.gestionar",

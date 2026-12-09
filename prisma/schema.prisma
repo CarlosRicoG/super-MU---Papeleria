@@ -26,13 +26,14 @@ model User {
   bloqueadoHasta   DateTime?
   createdAt        DateTime  @default(now())
 
-  movimientos  InventoryMovement[]
-  compras      Purchase[]
-  pagosCompra  PurchasePayment[]
-  ventas       Sale[]
-  sesionesCaja CashSession[]
-  entradasCaja CashEntry[]
-  auditorias   AuditLog[]
+  movimientos   InventoryMovement[]
+  compras       Purchase[]
+  pagosCompra   PurchasePayment[]
+  ventas        Sale[]
+  sesionesCaja  CashSession[]
+  entradasCaja  CashEntry[]
+  abonosCliente CustomerPayment[]
+  auditorias    AuditLog[]
 }
 
 // ---------- Catálogo ----------
@@ -174,6 +175,8 @@ model Sale {
   cashSessionId Int?
   cashSession   CashSession? @relation(fields: [cashSessionId], references: [id])
   claveCobro    String?      @unique // evita registrar dos veces la misma venta si el cobro se reintenta
+  customerId    Int?
+  customer      Customer?    @relation(fields: [customerId], references: [id])
 
   items SaleItem[]
   pagos SalePayment[]
@@ -181,6 +184,7 @@ model Sale {
   @@index([fecha])
   @@index([userId])
   @@index([cashSessionId])
+  @@index([customerId])
 }
 
 model SaleItem {
@@ -207,6 +211,35 @@ model SalePayment {
   valor  Int
 
   @@index([saleId])
+}
+
+// ---------- Clientes y fiados ----------
+// El saldo de un cliente = pagos FIADO de sus ventas COMPLETADAS - abonos registrados (no se guarda: se calcula).
+model Customer {
+  id            Int               @id @default(autoincrement())
+  nombre        String
+  documento     String?
+  telefono      String?
+  notas         String?
+  limiteCredito Int? // tope de deuda permitida; null = sin tope
+  activo        Boolean           @default(true)
+  creadoEn      DateTime          @default(now())
+  sales         Sale[]
+  abonos        CustomerPayment[]
+}
+
+model CustomerPayment {
+  id         Int      @id @default(autoincrement())
+  customerId Int
+  customer   Customer @relation(fields: [customerId], references: [id])
+  valor      Int
+  metodo     String // EFECTIVO | TRANSFERENCIA | ... | DEVOLUCION (descuenta la deuda sin mover dinero)
+  nota       String?
+  fecha      DateTime @default(now())
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id])
+
+  @@index([customerId])
 }
 
 // ---------- Caja ----------

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ArrowLeftRight, Banknote, CheckCircle2, CreditCard, Loader2, LockKeyhole, Minus, PackageSearch, Percent, Plus, Printer,
+  ArrowLeftRight, Banknote, CheckCircle2, CreditCard, HandCoins, Loader2, LockKeyhole, Minus, PackageSearch, Percent, Plus, Printer,
   ScanBarcode, ShoppingCart, Smartphone, Trash2, Wallet, type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -14,10 +14,11 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { llamarApi } from "@/lib/cliente";
-import { ETIQUETA_METODO, METODOS_PAGO } from "@/lib/metodos";
+import { ETIQUETA_METODO, METODOS_VENTA } from "@/lib/metodos";
 import { formatCOP } from "@/lib/money";
 import { useLista } from "@/lib/use-lista";
 import { cn } from "@/lib/utils";
+import { SelectorCliente, type ClienteElegido } from "./SelectorCliente";
 
 type Prod = { id: number; nombre: string; sku: string | null; precioVenta: number; stockActual: number; stockMinimo: number; unidad: string };
 type Linea = { productId: number; nombre: string; precio: number; stock: number; unidad: string; cantidad: number };
@@ -26,7 +27,7 @@ type PagoDiv = { metodo: string; valor: string };
 type VentaOk = { id: number; nro: number; total: number; cambio: number | null };
 
 const ICONO_METODO: Record<string, LucideIcon> = {
-  EFECTIVO: Banknote, NEQUI: Smartphone, DAVIPLATA: Smartphone, TARJETA: CreditCard, TRANSFERENCIA: ArrowLeftRight, OTRO: Wallet,
+  EFECTIVO: Banknote, NEQUI: Smartphone, DAVIPLATA: Smartphone, TARJETA: CreditCard, TRANSFERENCIA: ArrowLeftRight, OTRO: Wallet, FIADO: HandCoins,
 };
 const CLAVE_CARRITO = "mu_carrito_pos";
 const BILLETES = [2_000, 5_000, 10_000, 20_000, 50_000, 100_000];
@@ -45,6 +46,7 @@ export function PuntoDeVenta() {
   const [metodo, setMetodo] = useState<string>("EFECTIVO");
   const [recibido, setRecibido] = useState("");
   const [pagosDiv, setPagosDiv] = useState<PagoDiv[]>([{ metodo: "EFECTIVO", valor: "" }, { metodo: "NEQUI", valor: "" }]);
+  const [cliente, setCliente] = useState<ClienteElegido | null>(null);
   const [cobrando, setCobrando] = useState(false);
   const [ok, setOk] = useState<VentaOk | null>(null);
   const [montoInicial, setMontoInicial] = useState("");
@@ -62,7 +64,7 @@ export function PuntoDeVenta() {
   // Si el carrito cambia después de un intento fallido, es otra venta: clave nueva.
   useEffect(() => {
     claveCobro.current = crypto.randomUUID();
-  }, [lineas, descuento, dividir, metodo, pagosDiv]);
+  }, [lineas, descuento, dividir, metodo, pagosDiv, cliente]);
 
   // El carrito sobrevive a recargas y a una sesión vencida (se guarda en este navegador).
   useEffect(() => {
@@ -91,7 +93,9 @@ export function PuntoDeVenta() {
   const cambioDiv = dividir && restante < 0 && -restante <= efectivoDiv ? -restante : 0;
   const cambio = dividir ? (cambioDiv > 0 ? cambioDiv : null) : metodo === "EFECTIVO" && recibidoN > total ? recibidoN - total : null;
   const pagoValido = total > 0 && (dividir ? (restante === 0 || cambioDiv > 0) && pagosDiv.every((p) => (Number(p.valor) || 0) >= 0) && sumaDiv > 0 : metodo !== "EFECTIVO" || recibido === "" || recibidoN >= total);
-  const puedeCobrar = lineas.length > 0 && pagoValido && !cobrando && caja.datos?.session != null;
+  const usaFiado = dividir ? pagosDiv.some((p) => p.metodo === "FIADO" && Number(p.valor) > 0) : metodo === "FIADO";
+  const fiadoRepetido = dividir && pagosDiv.filter((p) => p.metodo === "FIADO").length > 1;
+  const puedeCobrar = lineas.length > 0 && pagoValido && !cobrando && caja.datos?.session != null && (!usaFiado || cliente !== null) && !fiadoRepetido;
 
   // ---------- búsqueda ----------
   useEffect(() => {
@@ -161,6 +165,7 @@ export function PuntoDeVenta() {
     setRecibido("");
     setDividir(false);
     setMetodo("EFECTIVO");
+    setCliente(null);
     setPagosDiv([{ metodo: "EFECTIVO", valor: "" }, { metodo: "NEQUI", valor: "" }]);
     setBusqueda("");
     setResultados(null);
@@ -189,7 +194,7 @@ export function PuntoDeVenta() {
       const res = await llamarApi("/api/sales", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: lineas.map((l) => ({ productId: l.productId, cantidad: l.cantidad })), descuento: desc, pagos, clave: claveCobro.current }),
+        body: JSON.stringify({ items: lineas.map((l) => ({ productId: l.productId, cantidad: l.cantidad })), descuento: desc, pagos, clave: claveCobro.current, ...(cliente ? { customerId: cliente.id } : {}) }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) return void toast.error(data.error ?? "No se pudo registrar la venta");
@@ -202,7 +207,7 @@ export function PuntoDeVenta() {
       cobrandoRef.current = false;
       setCobrando(false);
     }
-  }, [puedeCobrar, dividir, pagosDiv, metodo, total, lineas, desc, cambio, cambioDiv, limpiar, caja, populares]);
+  }, [puedeCobrar, dividir, pagosDiv, metodo, total, lineas, desc, cambio, cambioDiv, cliente, limpiar, caja, populares]);
 
   // ---------- atajos: F2 buscar, F9 cobrar, Esc limpiar búsqueda ----------
   const imprimirRef = useRef<(() => void) | null>(null);
@@ -385,11 +390,13 @@ export function PuntoDeVenta() {
             </div>
           </div>
 
+          <SelectorCliente valor={cliente} onCambio={setCliente} obligatorio={usaFiado} />
+
           {/* ---- forma de pago ---- */}
           {!dividir ? (
             <div className="space-y-3">
-              <div className="grid grid-cols-3 gap-2">
-                {METODOS_PAGO.map((m) => {
+              <div className="grid grid-cols-4 gap-2">
+                {METODOS_VENTA.map((m) => {
                   const Icono = ICONO_METODO[m];
                   return (
                     <button key={m} type="button" onClick={() => setMetodo(m)} className={cn("flex flex-col items-center gap-1 rounded-xl border-2 px-1 py-2 text-xs font-medium transition-colors", metodo === m ? "border-primary bg-secondary text-primary" : "border-transparent bg-muted text-muted-foreground hover:bg-secondary")}>
@@ -427,7 +434,7 @@ export function PuntoDeVenta() {
                     className="h-9 rounded-md border bg-background px-2 text-sm"
                     aria-label={`Método del pago ${i + 1}`}
                   >
-                    {METODOS_PAGO.map((m) => <option key={m} value={m}>{ETIQUETA_METODO[m]}</option>)}
+                    {METODOS_VENTA.map((m) => <option key={m} value={m}>{ETIQUETA_METODO[m]}</option>)}
                   </select>
                   <Input type="number" min={0} step={100} value={p.valor} onChange={(e) => setPagosDiv((ps) => ps.map((x, j) => (j === i ? { ...x, valor: e.target.value } : x)))} placeholder="0" aria-label={`Valor del pago ${i + 1}`} className="h-9 flex-1 text-right" />
                   <button type="button" disabled={restante <= 0 && !p.valor} onClick={() => setPagosDiv((ps) => ps.map((x, j) => (j === i ? { ...x, valor: String(Math.max((Number(x.valor) || 0) + restante, 0)) } : x)))} className="rounded-md border px-2 py-1 text-xs hover:bg-secondary" title="Poner lo que falta">Resto</button>
