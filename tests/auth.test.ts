@@ -150,6 +150,28 @@ describe("cambiar contraseña propia", () => {
     expect(await db.auditLog.count({ where: { accion: "PASSWORD_CAMBIADA", userId: u.id } })).toBe(1);
   });
 
+  it("exige que la nueva mezcle letras y números", async () => {
+    const u = await crearUsuario("ADMIN", "admin@test.com", "Clave1234");
+    const cookie = await cookieDe(u);
+    const cambiar = (nueva: string) => cambiarClave(peticion("/api/auth/password", { method: "POST", cookie, body: { actual: "Clave1234", nueva } }));
+    expect((await cambiar("sololetrasaqui")).status).toBe(400);
+    expect((await cambiar("1234567890")).status).toBe(400);
+    expect((await cambiar("Mezcla12345")).status).toBe(200);
+  });
+
+  it("cierra las otras sesiones abiertas pero conserva la actual", async () => {
+    const u = await crearUsuario("ADMIN", "admin@test.com", "Clave1234");
+    const vieja = await cookieDe(u);
+    const otra = await cookieDe(u);
+    await new Promise((r) => setTimeout(r, 1100)); // el token se fecha en segundos
+    const res = await cambiarClave(peticion("/api/auth/password", { method: "POST", cookie: vieja, body: { actual: "Clave1234", nueva: "NuevaClave99" } }));
+    expect(res.status).toBe(200);
+    const nueva = (res.headers.get("set-cookie") ?? "").split(";")[0];
+    expect((await me(peticion("/api/auth/me", { cookie: otra }))).status).toBe(401);
+    expect((await me(peticion("/api/auth/me", { cookie: vieja }))).status).toBe(401);
+    expect((await me(peticion("/api/auth/me", { cookie: nueva }))).status).toBe(200);
+  });
+
   it("sin sesión responde 401", async () => {
     const res = await cambiarClave(peticion("/api/auth/password", { method: "POST", body: { actual: "x", nueva: "NuevaClave99" } }));
     expect(res.status).toBe(401);

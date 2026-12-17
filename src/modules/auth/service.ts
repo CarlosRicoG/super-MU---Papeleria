@@ -13,7 +13,7 @@ export async function cambiarPassword(userId: number, actual: string, nueva: str
   const user = await db.user.findUniqueOrThrow({ where: { id: userId } });
   if (!(await verifyPassword(actual, user.passwordHash))) throw new ApiError(400, "La contraseña actual no es correcta");
   if (actual === nueva) throw new ApiError(400, "La nueva contraseña debe ser distinta de la actual");
-  await db.user.update({ where: { id: userId }, data: { passwordHash: await hashPassword(nueva) } });
+  await db.user.update({ where: { id: userId }, data: { passwordHash: await hashPassword(nueva), sesionesDesde: new Date() } });
   await registrarAuditoria(db, { userId, accion: "PASSWORD_CAMBIADA", entidad: "User", entidadId: userId });
 }
 

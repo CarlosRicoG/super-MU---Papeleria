@@ -24,6 +24,7 @@ model User {
   activo           Boolean   @default(true)
   intentosFallidos Int       @default(0)
   bloqueadoHasta   DateTime?
+  sesionesDesde    DateTime? // las sesiones emitidas antes de esta fecha ya no valen (cambio de contraseña, desactivación)
   createdAt        DateTime  @default(now())
 
   movimientos   InventoryMovement[]

@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { db } from "./db";
-import { COOKIE_NAME, verificarToken } from "./token";
+import { COOKIE_NAME, sesionVigente, verificarToken } from "./token";
 
 /** Para páginas (server components): usuario activo de la sesión o null. */
 export async function getUsuarioActual() {
@@ -8,5 +8,5 @@ export async function getUsuarioActual() {
   const sesion = await verificarToken(token);
   if (!sesion) return null;
   const user = await db.user.findUnique({ where: { id: sesion.uid }, include: { role: true } });
-  return user && user.activo ? user : null;
+  return user && user.activo && sesionVigente(sesion, user.sesionesDesde) ? user : null;
 }

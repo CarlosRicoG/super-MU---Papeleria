@@ -61,10 +61,11 @@ export async function actualizarUsuario(actorId: number, id: number, input: Actu
   if (input.activo !== undefined) {
     data.activo = input.activo;
     if (input.activo) Object.assign(data, { intentosFallidos: 0, bloqueadoHasta: null });
+    else data.sesionesDesde = new Date(); // al reactivarlo, las sesiones viejas no reviven
   }
   if (input.password !== undefined) {
     data.passwordHash = await hashPassword(input.password);
-    Object.assign(data, { intentosFallidos: 0, bloqueadoHasta: null });
+    Object.assign(data, { intentosFallidos: 0, bloqueadoHasta: null, sesionesDesde: new Date() });
   }
 
   return db.$transaction(async (tx) => {

@@ -22,14 +22,19 @@ export async function firmarToken(payload: SesionPayload) {
     .sign(clave());
 }
 
-export async function verificarToken(token: string | undefined): Promise<SesionPayload | null> {
+/** ¿La sesión se emitió después de que el usuario invalidara las anteriores? Compara en segundos, como el `iat` del token. */
+export function sesionVigente(sesion: { emitido: number }, sesionesDesde: Date | null | undefined) {
+  return !sesionesDesde || sesion.emitido >= Math.floor(sesionesDesde.getTime() / 1000);
+}
+
+export async function verificarToken(token: string | undefined): Promise<(SesionPayload & { emitido: number }) | null> {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, clave());
     if (typeof payload.uid !== "number" || typeof payload.rol !== "string" || typeof payload.nombre !== "string") {
       return null;
     }
-    return { uid: payload.uid, rol: payload.rol, nombre: payload.nombre };
+    return { uid: payload.uid, rol: payload.rol, nombre: payload.nombre, emitido: typeof payload.iat === "number" ? payload.iat : 0 };
   } catch {
     return null;
   }

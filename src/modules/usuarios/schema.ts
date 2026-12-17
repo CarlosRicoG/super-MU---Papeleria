@@ -1,9 +1,7 @@
 import { z } from "zod";
+import { passwordSegura } from "@/modules/auth/schema";
 
-const password = z
-  .string()
-  .min(8, "La contraseña debe tener al menos 8 caracteres")
-  .max(72, "La contraseña es demasiado larga");
+const password = passwordSegura("La contraseña");
 
 export const crearUsuarioSchema = z.object({
   nombre: z.string().trim().min(2, "El nombre es muy corto").max(80, "El nombre es muy largo"),

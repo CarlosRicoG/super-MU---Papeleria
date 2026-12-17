@@ -4,7 +4,8 @@ import { firmarToken, verificarToken } from "@/lib/token";
 describe("token de sesión", () => {
   it("firma y verifica", async () => {
     const t = await firmarToken({ uid: 7, rol: "ADMIN", nombre: "Ana" });
-    expect(await verificarToken(t)).toEqual({ uid: 7, rol: "ADMIN", nombre: "Ana" });
+    expect(await verificarToken(t)).toMatchObject({ uid: 7, rol: "ADMIN", nombre: "Ana" });
+    expect((await verificarToken(t))!.emitido).toBeGreaterThan(0);
   });
   it("rechaza ausente, basura y manipulado", async () => {
     expect(await verificarToken(undefined)).toBeNull();
