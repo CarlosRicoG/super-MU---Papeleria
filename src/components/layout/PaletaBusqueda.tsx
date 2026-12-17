@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CornerDownLeft, Package, Receipt, Search, ShoppingBag, Truck, CornerUpRight } from "lucide-react";
+import { CornerDownLeft, Package, Receipt, Search, ShoppingBag, Truck, CornerUpRight, UserRound } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { llamarApi } from "@/lib/cliente";
@@ -53,6 +53,7 @@ export function PaletaBusqueda({ secciones, abierta, onCambiar }: { secciones: S
     const out: Entrada[] = [];
     for (const p of res?.productos ?? []) out.push({ key: `pr${p.id}`, grupo: "Productos", titulo: p.nombre, detalle: `${formatCOP(p.precioVenta)} · ${p.stockActual} ${p.unidad}${p.sku ? ` · ${p.sku}` : ""}`, href: `/inventario/productos?q=${encodeURIComponent(p.nombre)}`, Icon: Package });
     for (const s of res?.proveedores ?? []) out.push({ key: `pv${s.id}`, grupo: "Proveedores", titulo: s.nombre, detalle: s.empresa ?? undefined, href: `/compras/proveedores?q=${encodeURIComponent(s.nombre)}`, Icon: Truck });
+    for (const c of res?.clientes ?? []) out.push({ key: `cl${c.id}`, grupo: "Clientes", titulo: c.nombre, detalle: c.telefono ?? undefined, href: `/ventas/clientes?q=${encodeURIComponent(c.nombre)}`, Icon: UserRound });
     for (const v of res?.ventas ?? []) out.push({ key: `v${v.id}`, grupo: "Ventas", titulo: `Venta #${v.nro}`, detalle: `${formatCOP(v.total)}${v.estado === "ANULADA" ? " · anulada" : ""}`, href: `/ticket/${v.id}`, Icon: Receipt });
     for (const c of res?.compras ?? []) out.push({ key: `c${c.id}`, grupo: "Compras", titulo: `Factura ${c.nroFactura}`, detalle: `${c.supplier.nombre} · ${formatCOP(c.total)}`, href: `/compras?q=${encodeURIComponent(c.nroFactura ?? "")}`, Icon: ShoppingBag });
     return [...out, ...paginas];
@@ -86,7 +87,7 @@ export function PaletaBusqueda({ secciones, abierta, onCambiar }: { secciones: S
     <Dialog open={abierta} onOpenChange={onCambiar}>
       <DialogContent showCloseButton={false} className="top-[18%] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-xl" onKeyDown={teclas}>
         <DialogTitle className="sr-only">Búsqueda global</DialogTitle>
-        <DialogDescription className="sr-only">Busca productos, proveedores, ventas, compras o pantallas</DialogDescription>
+        <DialogDescription className="sr-only">Busca productos, proveedores, clientes, ventas, compras o pantallas</DialogDescription>
         <div className="flex items-center gap-3 border-b px-4">
           <Search className="size-5 text-primary" />
           <input

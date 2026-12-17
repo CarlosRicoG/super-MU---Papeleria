@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { formatCOP } from "@/lib/money";
 import { agendaPagos } from "@/modules/compras/agenda";
+import { resumenClientes } from "@/modules/clientes/service";
 
 export type Aviso = { id: string; nivel: "alta" | "media" | "info"; titulo: string; detalle: string; href: string };
 
@@ -9,11 +10,12 @@ const plural = (n: number, uno: string, varios: string) => `${n.toLocaleString("
 /** Lo que requiere atención ahora: stock, pagos a proveedores y estado de la caja. `pendientes` no cuenta los avisos informativos. */
 export async function avisos(ahora: Date = new Date()) {
   const inicioHoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
-  const [agotados, bajos, agenda, caja] = await Promise.all([
+  const [agotados, bajos, agenda, caja, porCobrar] = await Promise.all([
     db.product.count({ where: { activo: true, stockActual: { lte: 0 } } }),
     db.product.count({ where: { activo: true, stockActual: { gt: 0, lte: db.product.fields.stockMinimo } } }),
     agendaPagos(ahora),
     db.cashSession.findFirst({ where: { estado: "ABIERTA" }, orderBy: { abiertaEn: "desc" }, select: { abiertaEn: true } }),
+    resumenClientes(),
   ]);
 
   const items: Aviso[] = [];
@@ -30,6 +32,9 @@ export async function avisos(ahora: Date = new Date()) {
   }
   if (bajos > 0) {
     items.push({ id: "bajos", nivel: "media", titulo: `${plural(bajos, "producto con stock bajo", "productos con stock bajo")}`, detalle: "Están por debajo de su mínimo", href: "/inventario/alertas" });
+  }
+  if (porCobrar.deudores > 0) {
+    items.push({ id: "fiados", nivel: "info", titulo: `Te deben ${formatCOP(porCobrar.porCobrar)}`, detalle: `${plural(porCobrar.deudores, "cliente con saldo", "clientes con saldo")} por fiados`, href: "/ventas/clientes" });
   }
   if (!caja) {
     items.push({ id: "caja", nivel: "info", titulo: "La caja está cerrada", detalle: "Ábrela para poder registrar ventas", href: "/caja" });

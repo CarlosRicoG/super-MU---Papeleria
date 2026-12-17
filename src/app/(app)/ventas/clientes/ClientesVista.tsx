@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useQDeUrl } from "@/lib/use-q-param";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, HandCoins, Pencil, Plus, Search, UserRound, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -22,6 +23,7 @@ const PAGE_SIZE = 15;
 export function ClientesVista({ resumen }: { resumen: ResumenClientes }) {
   const router = useRouter();
   const [q, setQ] = useState("");
+  useQDeUrl(setQ);
   const [filtro, setFiltro] = useState("activo");
   const [page, setPage] = useState(1);
   const [datos, setDatos] = useState<{ items: ClienteFila[]; total: number } | null>(null);

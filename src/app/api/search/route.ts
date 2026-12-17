@@ -11,6 +11,7 @@ export const GET = conApi(async (req) => {
   return NextResponse.json({
     productos: tienePermiso(rol, "productos.ver") ? r.productos : [],
     proveedores: tienePermiso(rol, "proveedores.gestionar") ? r.proveedores : [],
+    clientes: tienePermiso(rol, "clientes.gestionar") ? r.clientes : [],
     ventas: tienePermiso(rol, "ventas.ver_propias") ? r.ventas : [],
     compras: tienePermiso(rol, "compras.gestionar") ? r.compras : [],
   });

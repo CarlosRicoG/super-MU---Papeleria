@@ -2,13 +2,13 @@ import { db } from "@/lib/db";
 
 const LIMITE = 6;
 
-/** Búsqueda global (Ctrl+K): productos activos, proveedores, ventas por número y compras por factura. */
+/** Búsqueda global (Ctrl+K): productos activos, proveedores, clientes, ventas por número y compras por factura. */
 export async function buscarGlobal(consulta: string) {
   const q = consulta.trim().replace(/^#/, "");
-  if (q.length < 2) return { productos: [], proveedores: [], ventas: [], compras: [] };
+  if (q.length < 2) return { productos: [], proveedores: [], clientes: [], ventas: [], compras: [] };
   const nro = /^\d{1,9}$/.test(q) ? Number(q) : null;
 
-  const [productos, proveedores, ventas, compras] = await Promise.all([
+  const [productos, proveedores, clientes, ventas, compras] = await Promise.all([
     db.product.findMany({
       where: { activo: true, OR: [{ nombre: { contains: q } }, { sku: { contains: q } }, { barcode: { contains: q } }, { marca: { contains: q } }] },
       select: { id: true, nombre: true, sku: true, precioVenta: true, stockActual: true, unidad: true },
@@ -18,6 +18,12 @@ export async function buscarGlobal(consulta: string) {
     db.supplier.findMany({
       where: { activo: true, OR: [{ nombre: { contains: q } }, { empresa: { contains: q } }, { nit: { contains: q } }] },
       select: { id: true, nombre: true, empresa: true },
+      orderBy: { nombre: "asc" },
+      take: LIMITE,
+    }),
+    db.customer.findMany({
+      where: { activo: true, OR: [{ nombre: { contains: q } }, { documento: { contains: q } }, { telefono: { contains: q } }] },
+      select: { id: true, nombre: true, telefono: true },
       orderBy: { nombre: "asc" },
       take: LIMITE,
     }),
@@ -31,7 +37,7 @@ export async function buscarGlobal(consulta: string) {
       take: LIMITE,
     }),
   ]);
-  return { productos, proveedores, ventas, compras };
+  return { productos, proveedores, clientes, ventas, compras };
 }
 
 export type ResultadosBusqueda = Awaited<ReturnType<typeof buscarGlobal>>;

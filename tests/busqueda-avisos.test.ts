@@ -43,7 +43,7 @@ describe("búsqueda global", () => {
 
   it("limita resultados y devuelve vacío con una consulta muy corta o sin coincidencias", async () => {
     await sembrar();
-    expect(await buscarGlobal("a")).toEqual({ productos: [], proveedores: [], ventas: [], compras: [] });
+    expect(await buscarGlobal("a")).toEqual({ productos: [], proveedores: [], clientes: [], ventas: [], compras: [] });
     expect((await buscarGlobal("zzzz-nada")).productos).toEqual([]);
     const cat = await db.category.findFirstOrThrow();
     for (let i = 0; i < 20; i++) await db.product.create({ data: { nombre: `Resma ${i}`, categoryId: cat.id } });
@@ -97,5 +97,28 @@ describe("avisos", () => {
     expect((await avisosApi(peticion("/api/notices"))).status).toBe(401);
     const res = await avisosApi(peticion("/api/notices", { cookie: await cookieDe(admin) }));
     expect((await res.json()).items.length).toBeGreaterThan(0);
+  });
+});
+
+describe("clientes en búsqueda y avisos", () => {
+  beforeEach(resetDb);
+
+  it("la búsqueda global encuentra clientes activos por nombre, documento o celular", async () => {
+    await db.customer.create({ data: { nombre: "Doña Rosa", documento: "5551234", telefono: "3001112233" } });
+    await db.customer.create({ data: { nombre: "Rosario Inactiva", activo: false } });
+    for (const q of ["rosa", "5551234", "3001112233"]) {
+      expect((await buscarGlobal(q)).clientes.map((c) => c.nombre), q).toEqual(["Doña Rosa"]);
+    }
+  });
+
+  it("avisa cuánto te deben solo si hay fiados pendientes (aviso informativo)", async () => {
+    const admin = await crearUsuario("ADMIN");
+    expect((await avisos(HOY)).items.find((i) => i.id === "fiados")).toBeUndefined();
+    const c = await db.customer.create({ data: { nombre: "Pedro" } });
+    await db.sale.create({ data: { nro: 1, userId: admin.id, subtotal: 8000, total: 8000, ganancia: 3000, customerId: c.id, pagos: { create: [{ metodo: "FIADO", valor: 8000 }] } } });
+    await db.customerPayment.create({ data: { customerId: c.id, valor: 3000, metodo: "EFECTIVO", userId: admin.id } });
+    const a = await avisos(HOY);
+    expect(a.items.find((i) => i.id === "fiados")).toMatchObject({ nivel: "info", href: "/ventas/clientes" });
+    expect(a.items.find((i) => i.id === "fiados")!.titulo).toContain("5.000");
   });
 });
