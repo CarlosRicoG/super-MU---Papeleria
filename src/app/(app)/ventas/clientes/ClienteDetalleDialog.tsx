@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Loader2, MessageCircle, Pencil } from "lucide-react";
+import { FileText, Loader2, MessageCircle, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,7 @@ export function ClienteDetalleDialog({
 }: {
   id: number;
   onCerrar: () => void;
-  onEditar: (c: ClienteFila) => void;
+  onEditar?: (c: ClienteFila) => void;
   onCambio: () => void;
 }) {
   const [c, setC] = useState<ClienteDetalle | null>(null);
@@ -92,7 +92,8 @@ export function ClienteDetalleDialog({
               </div>
               <div className="flex gap-1">
                 {wa && <Button asChild variant="outline" size="icon" aria-label="Recordar por WhatsApp"><a href={wa} target="_blank" rel="noreferrer"><MessageCircle className="text-success" /></a></Button>}
-                <Button variant="outline" size="icon" onClick={() => onEditar(c)} aria-label="Editar cliente"><Pencil /></Button>
+                <Button variant="outline" size="icon" onClick={() => window.open(`/estado-cuenta/${c.id}?auto=1`, "_blank", "width=900,height=700")} aria-label="Estado de cuenta"><FileText /></Button>
+                {onEditar && <Button variant="outline" size="icon" onClick={() => onEditar(c)} aria-label="Editar cliente"><Pencil /></Button>}
               </div>
             </div>
 

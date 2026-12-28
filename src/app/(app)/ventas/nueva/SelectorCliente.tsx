@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Plus, UserRound, X } from "lucide-react";
 import { llamarApi } from "@/lib/cliente";
 import { formatCOP } from "@/lib/money";
+import { ClienteDetalleDialog } from "../clientes/ClienteDetalleDialog";
 import { ClienteDialog } from "../clientes/ClienteDialog";
 import type { ClienteFila } from "../clientes/tipos";
 
@@ -14,6 +15,7 @@ export function SelectorCliente({ valor, onCambio, obligatorio }: { valor: Clien
   const [q, setQ] = useState("");
   const [resultados, setResultados] = useState<ClienteFila[]>([]);
   const [nuevo, setNuevo] = useState(false);
+  const [cobrando, setCobrando] = useState(false);
 
   useEffect(() => {
     const texto = q.trim();
@@ -36,7 +38,19 @@ export function SelectorCliente({ valor, onCambio, obligatorio }: { valor: Clien
         <UserRound className="size-4 text-primary" />
         <span className="flex-1 truncate font-medium">{valor.nombre}</span>
         {valor.saldo > 0 && <span className="text-xs text-warning">Debe {formatCOP(valor.saldo)}</span>}
+        {valor.saldo > 0 && <button type="button" onClick={() => setCobrando(true)} className="rounded-md border border-primary/40 px-2 py-0.5 text-xs font-medium text-primary hover:bg-background">Cobrar deuda</button>}
         <button type="button" onClick={() => onCambio(null)} aria-label="Quitar cliente" className="text-muted-foreground hover:text-destructive"><X className="size-4" /></button>
+        {cobrando && (
+          <ClienteDetalleDialog
+            id={valor.id}
+            onCerrar={() => setCobrando(false)}
+            onCambio={async () => {
+              // el saldo cambió: se vuelve a leer para que el chip y el cupo estén al día
+              const res = await llamarApi(`/api/customers/${valor.id}`).catch(() => null);
+              if (res?.ok) { const { customer } = await res.json(); onCambio({ id: customer.id, nombre: customer.nombre, saldo: customer.saldo, limiteCredito: customer.limiteCredito }); }
+            }}
+          />
+        )}
       </div>
     );
   }
