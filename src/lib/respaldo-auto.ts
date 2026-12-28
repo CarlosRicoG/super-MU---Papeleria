@@ -13,5 +13,5 @@ export function respaldoDiarioEnSegundoPlano() {
   const hoy = nombreRespaldo(new Date());
   if (ultimoDiaIntentado === hoy) return;
   ultimoDiaIntentado = hoy;
-  crearRespaldo(db, { carpeta: join(process.cwd(), "backups") }).catch((e) => console.error("No se pudo crear el respaldo diario:", e));
+  crearRespaldo(db, { carpeta: join(process.cwd(), "backups"), carpetaExtra: process.env.RESPALDO_CARPETA_EXTRA?.trim() || undefined }).catch((e) => console.error("No se pudo crear el respaldo diario:", e));
 }

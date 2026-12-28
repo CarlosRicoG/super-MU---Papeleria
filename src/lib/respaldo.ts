@@ -1,6 +1,6 @@
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import type { PrismaClient } from "@prisma/client";
 
 const PATRON = /^super-mu-\d{4}-\d{2}-\d{2}\.db$/;
@@ -23,18 +23,40 @@ export function podarRespaldos(carpeta: string, conservar: number): string[] {
  */
 export async function crearRespaldo(
   db: PrismaClient,
-  opciones: { carpeta: string; ahora?: Date; conservar?: number },
-): Promise<{ creado: boolean; archivo?: string; borrados: string[] }> {
-  const { carpeta, ahora = new Date(), conservar = 14 } = opciones;
+  opciones: { carpeta: string; ahora?: Date; conservar?: number; carpetaExtra?: string },
+): Promise<{ creado: boolean; archivo?: string; borrados: string[]; copiaExtra?: string }> {
+  const { carpeta, ahora = new Date(), conservar = 14, carpetaExtra } = opciones;
   mkdirSync(carpeta, { recursive: true });
   const destino = join(carpeta, nombreRespaldo(ahora));
-  if (existsSync(destino)) return { creado: false, archivo: destino, borrados: [] };
+  if (existsSync(destino)) return { creado: false, archivo: destino, borrados: [], copiaExtra: copiarAExtra(destino, carpetaExtra, conservar) };
 
   const temporal = `${destino}.tmp`;
   rmSync(temporal, { force: true });
   await db.$executeRawUnsafe(`VACUUM INTO '${temporal.replace(/'/g, "''")}'`);
   renameSync(temporal, destino); // aparece completo o no aparece
-  return { creado: true, archivo: destino, borrados: podarRespaldos(carpeta, conservar) };
+  return { creado: true, archivo: destino, borrados: podarRespaldos(carpeta, conservar), copiaExtra: copiarAExtra(destino, carpetaExtra, conservar) };
+}
+
+/**
+ * Segunda copia en otra carpeta (una carpeta sincronizada con OneDrive/Google Drive/Dropbox, o una USB), para que
+ * una falla del equipo no se lleve también los respaldos. Si la carpeta no está disponible no rompe nada: devuelve undefined.
+ */
+export function copiarAExtra(archivo: string, carpetaExtra: string | undefined, conservar: number): string | undefined {
+  if (!carpetaExtra) return undefined;
+  try {
+    mkdirSync(carpetaExtra, { recursive: true });
+    const destino = join(carpetaExtra, basename(archivo));
+    if (!existsSync(destino)) {
+      const temporal = `${destino}.tmp`;
+      copyFileSync(archivo, temporal);
+      renameSync(temporal, destino);
+    }
+    podarRespaldos(carpetaExtra, conservar);
+    return destino;
+  } catch (e) {
+    console.error("No se pudo copiar el respaldo a la carpeta extra:", e);
+    return undefined;
+  }
 }
 
 /** Copia consistente de la base para descargarla: se crea en una carpeta temporal, se lee y se borra. */

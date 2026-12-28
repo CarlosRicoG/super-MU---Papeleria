@@ -48,7 +48,7 @@ Solo el login y las guías de papelería (`/guias`) son públicos e indexables; 
 | `npm run lint` | ESLint (reglas de Next y React) |
 | `npm run db:demo` | Llena la BD de desarrollo con datos de demostración a gran escala (2.000 productos, ~6.500 ventas, compras, caja y gastos). Reemplaza los datos de negocio, no toca usuarios |
 | `npm run db:demo -- --productos 5000 --dias 365` | Lo mismo con otro volumen |
-| `npm run db:backup` | Copia de seguridad de la base en `backups/` (una por día, conserva 14). También se hace sola la primera vez que alguien entra cada día |
+| `npm run db:backup` | Copia de seguridad de la base en `backups/` (una por día, conserva 14). También se hace sola la primera vez que alguien entra cada día; con `RESPALDO_CARPETA_EXTRA` (carpeta de OneDrive/Drive/USB) deja además una segunda copia fuera del equipo |
 | `npm run db:reset` | Borra y recrea la BD de desarrollo con el seed |
 
 ## Documentación

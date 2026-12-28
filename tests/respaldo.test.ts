@@ -56,6 +56,22 @@ describe("respaldos de la base de datos", () => {
     const r = await crearRespaldo(db, { carpeta: join(carpeta, "sub", "carpeta"), ahora: new Date(2026, 9, 8) });
     expect(r.creado).toBe(true);
   });
+
+  it("deja una segunda copia en la carpeta extra y la poda; si falla, el respaldo principal sigue bien", async () => {
+    const extra = join(carpeta, "nube");
+    const r = await crearRespaldo(db, { carpeta, ahora: new Date(2026, 9, 8, 12), carpetaExtra: extra });
+    expect(r.copiaExtra).toBe(join(extra, "super-mu-2026-10-08.db"));
+    expect(readFileSync(r.copiaExtra!).equals(readFileSync(r.archivo!))).toBe(true);
+    // si el día ya estaba respaldado pero la carpeta extra no tenía la copia (p. ej. la USB estaba desconectada), se completa
+    rmSync(extra, { recursive: true, force: true });
+    const otra = await crearRespaldo(db, { carpeta, ahora: new Date(2026, 9, 8, 18), carpetaExtra: extra });
+    expect(otra.creado).toBe(false);
+    expect(readdirSync(extra)).toEqual(["super-mu-2026-10-08.db"]);
+    // una ruta imposible no rompe el respaldo
+    const mala = await crearRespaldo(db, { carpeta, ahora: new Date(2026, 9, 9, 9), carpetaExtra: join(carpeta, "super-mu-2026-10-08.db", "x") });
+    expect(mala.creado).toBe(true);
+    expect(mala.copiaExtra).toBeUndefined();
+  });
 });
 
 describe("descarga de respaldo", () => {
