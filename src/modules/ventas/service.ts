@@ -4,6 +4,8 @@ import { registrarAuditoria } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { finDelDia, inicioDelDia } from "@/lib/zod-utils";
 import { validarEfectivo } from "@/modules/caja/service";
+import { calcularPromos } from "@/lib/promos";
+import { promosVigentes } from "@/modules/promociones/service";
 import { validarCredito } from "@/modules/clientes/service";
 import { registrarMovimiento } from "@/modules/inventario/service";
 import type { CrearVentaInput, DevolucionInput, ListarVentasInput } from "./schema";
@@ -78,8 +80,13 @@ export async function crearVenta(actorId: number, input: CrearVentaInput) {
       return { productId: p.id, cantidad: i.cantidad, precioUnitario: p.precioVenta, costoUnitario: p.precioCompra, subtotal: p.precioVenta * i.cantidad };
     });
     const subtotal = lineas.reduce((s, l) => s + l.subtotal, 0);
-    if (input.descuento > subtotal) throw new ApiError(400, "El descuento no puede ser mayor que el subtotal");
-    const total = subtotal - input.descuento;
+    const promo = calcularPromos(
+      await promosVigentes(tx),
+      lineas.map((l) => ({ productId: l.productId, categoryId: porId.get(l.productId)!.categoryId, cantidad: l.cantidad, precio: l.precioUnitario })),
+    );
+    if (input.descuento > subtotal - promo.total) throw new ApiError(400, "El descuento no puede ser mayor que el subtotal");
+    const descuentoTotal = input.descuento + promo.total;
+    const total = subtotal - descuentoTotal;
     if (total <= 0) throw new ApiError(400, "El total de la venta debe ser mayor que cero");
     const pagado = input.pagos.reduce((s, p) => s + p.valor, 0);
     if (pagado !== total) throw new ApiError(400, `Los pagos (${pagado}) no suman el total (${total})`);
@@ -92,7 +99,7 @@ export async function crearVenta(actorId: number, input: CrearVentaInput) {
     const ultimo = await tx.sale.findFirst({ orderBy: { nro: "desc" }, select: { nro: true } });
     const venta = await tx.sale.create({
       data: {
-        nro: (ultimo?.nro ?? 0) + 1, userId: actorId, subtotal, descuento: input.descuento, total, ganancia: total - costo,
+        nro: (ultimo?.nro ?? 0) + 1, userId: actorId, subtotal, descuento: descuentoTotal, descuentoPromo: promo.total, total, ganancia: total - costo,
         estado: "COMPLETADA", cashSessionId: sesion.id, claveCobro: input.clave ?? null, customerId: input.customerId ?? null,
         items: { create: lineas },
         pagos: { create: input.pagos },
@@ -104,7 +111,7 @@ export async function crearVenta(actorId: number, input: CrearVentaInput) {
         userId: actorId, refTipo: "Sale", refId: venta.id,
       });
     }
-    await registrarAuditoria(tx, { userId: actorId, accion: "VENTA_CREADA", entidad: "Sale", entidadId: venta.id, detalle: { nro: venta.nro, total } });
+    await registrarAuditoria(tx, { userId: actorId, accion: "VENTA_CREADA", entidad: "Sale", entidadId: venta.id, detalle: { nro: venta.nro, total, ...(promo.total > 0 ? { promos: promo.aplicadas } : {}) } });
     return tx.sale.findUniqueOrThrow({ where: { id: venta.id }, include: detalleInclude });
   });
 }

@@ -39,10 +39,11 @@ model User {
 
 // ---------- Catálogo ----------
 model Category {
-  id       Int       @id @default(autoincrement())
-  nombre   String    @unique
-  activo   Boolean   @default(true)
+  id       Int         @id @default(autoincrement())
+  nombre   String      @unique
+  activo   Boolean     @default(true)
   products Product[]
+  promos   Promotion[]
 }
 
 model Supplier {
@@ -62,25 +63,26 @@ model Supplier {
 }
 
 model Product {
-  id           Int       @id @default(autoincrement())
+  id           Int         @id @default(autoincrement())
+  promos       Promotion[]
   nombre       String
-  sku          String?   @unique
-  barcode      String?   @unique
+  sku          String?     @unique
+  barcode      String?     @unique
   categoryId   Int
-  category     Category  @relation(fields: [categoryId], references: [id])
+  category     Category    @relation(fields: [categoryId], references: [id])
   marca        String?
   descripcion  String?
   imagenUrl    String?
-  tipo         String    @default("VENTA") // VENTA | INSUMO
-  precioCompra Int       @default(0)
-  precioVenta  Int       @default(0)
-  stockActual  Int       @default(0)
-  stockMinimo  Int       @default(0)
-  unidad       String    @default("und")
+  tipo         String      @default("VENTA") // VENTA | INSUMO
+  precioCompra Int         @default(0)
+  precioVenta  Int         @default(0)
+  stockActual  Int         @default(0)
+  stockMinimo  Int         @default(0)
+  unidad       String      @default("und")
   supplierId   Int?
-  supplier     Supplier? @relation(fields: [supplierId], references: [id])
-  activo       Boolean   @default(true)
-  createdAt    DateTime  @default(now())
+  supplier     Supplier?   @relation(fields: [supplierId], references: [id])
+  activo       Boolean     @default(true)
+  createdAt    DateTime    @default(now())
 
   movimientos   InventoryMovement[]
   purchaseItems PurchaseItem[]
@@ -163,21 +165,22 @@ model PurchasePayment {
 
 // ---------- Ventas ----------
 model Sale {
-  id            Int          @id @default(autoincrement())
-  nro           Int          @unique
-  fecha         DateTime     @default(now())
-  userId        Int
-  user          User         @relation(fields: [userId], references: [id])
-  subtotal      Int
-  descuento     Int          @default(0)
-  total         Int
-  ganancia      Int
-  estado        String       @default("COMPLETADA") // COMPLETADA | ANULADA
-  cashSessionId Int?
-  cashSession   CashSession? @relation(fields: [cashSessionId], references: [id])
-  claveCobro    String?      @unique // evita registrar dos veces la misma venta si el cobro se reintenta
-  customerId    Int?
-  customer      Customer?    @relation(fields: [customerId], references: [id])
+  id             Int          @id @default(autoincrement())
+  nro            Int          @unique
+  fecha          DateTime     @default(now())
+  userId         Int
+  user           User         @relation(fields: [userId], references: [id])
+  subtotal       Int
+  descuento      Int          @default(0)
+  total          Int
+  ganancia       Int
+  estado         String       @default("COMPLETADA") // COMPLETADA | ANULADA
+  cashSessionId  Int?
+  cashSession    CashSession? @relation(fields: [cashSessionId], references: [id])
+  claveCobro     String?      @unique // evita registrar dos veces la misma venta si el cobro se reintenta
+  customerId     Int?
+  customer       Customer?    @relation(fields: [customerId], references: [id])
+  descuentoPromo Int          @default(0) // parte de `descuento` que dieron las promociones automáticas
 
   items SaleItem[]
   pagos SalePayment[]
@@ -212,6 +215,23 @@ model SalePayment {
   valor  Int
 
   @@index([saleId])
+}
+
+// ---------- Promociones ----------
+model Promotion {
+  id          Int       @id @default(autoincrement())
+  nombre      String
+  tipo        String // PORCENTAJE | LLEVE_PAGUE | PRECIO_MAYOR
+  productId   Int?
+  product     Product?  @relation(fields: [productId], references: [id])
+  categoryId  Int?
+  category    Category? @relation(fields: [categoryId], references: [id])
+  cantidadMin Int       @default(1)
+  valor       Int
+  desde       DateTime?
+  hasta       DateTime?
+  activo      Boolean   @default(true)
+  creadoEn    DateTime  @default(now())
 }
 
 // ---------- Clientes y fiados ----------

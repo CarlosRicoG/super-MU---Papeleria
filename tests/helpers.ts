@@ -8,6 +8,7 @@ export async function resetDb() {
   await db.$transaction([
     db.meta.deleteMany(),
     db.auditLog.deleteMany(),
+    db.promotion.deleteMany(),
     db.customerPayment.deleteMany(),
     db.salePayment.deleteMany(),
     db.saleItem.deleteMany(),

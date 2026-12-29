@@ -16,12 +16,13 @@ import { Label } from "@/components/ui/label";
 import { llamarApi } from "@/lib/cliente";
 import { ETIQUETA_METODO, METODOS_VENTA } from "@/lib/metodos";
 import { formatCOP } from "@/lib/money";
+import { calcularPromos, type Promo } from "@/lib/promos";
 import { useLista } from "@/lib/use-lista";
 import { cn } from "@/lib/utils";
 import { SelectorCliente, type ClienteElegido } from "./SelectorCliente";
 
-type Prod = { id: number; nombre: string; sku: string | null; precioVenta: number; stockActual: number; stockMinimo: number; unidad: string };
-type Linea = { productId: number; nombre: string; precio: number; stock: number; unidad: string; cantidad: number };
+type Prod = { id: number; categoryId: number; nombre: string; sku: string | null; precioVenta: number; stockActual: number; stockMinimo: number; unidad: string };
+type Linea = { productId: number; categoryId?: number; nombre: string; precio: number; stock: number; unidad: string; cantidad: number };
 type CajaActual = { session: { id: number; abiertaEn: string } | null; resumen: { efectivoEsperado: number } | null };
 type PagoDiv = { metodo: string; valor: string };
 type VentaOk = { id: number; nro: number; total: number; cambio: number | null };
@@ -34,6 +35,7 @@ const BILLETES = [2_000, 5_000, 10_000, 20_000, 50_000, 100_000];
 
 export function PuntoDeVenta() {
   const caja = useLista<CajaActual>("/api/cash/current");
+  const promosVigentes = useLista<{ promos: Promo[] }>("/api/promotions?vigentes=1");
   const populares = useLista<{ products: Prod[] }>("/api/products/popular?limit=24");
   const respaldo = useLista<{ items: Prod[] }>(populares.datos && populares.datos.products.length === 0 ? "/api/products?tipo=VENTA&pageSize=24&orden=stock&dir=desc" : null);
   const [busqueda, setBusqueda] = useState("");
@@ -57,8 +59,13 @@ export function PuntoDeVenta() {
   const carritoRestaurado = useRef(false);
 
   const subtotal = lineas.reduce((s, l) => s + l.precio * l.cantidad, 0);
-  const desc = Math.min(Math.max(Number(descuento) || 0, 0), subtotal);
-  const total = subtotal - desc;
+  // Promociones automáticas: el servidor las recalcula igual, esto es la vista previa.
+  const promo = calcularPromos(
+    promosVigentes.datos?.promos ?? [],
+    lineas.map((l) => ({ productId: l.productId, categoryId: l.categoryId ?? -1, cantidad: l.cantidad, precio: l.precio })),
+  );
+  const desc = Math.min(Math.max(Number(descuento) || 0, 0), subtotal - promo.total);
+  const total = subtotal - promo.total - desc;
   const unidades = lineas.reduce((s, l) => s + l.cantidad, 0);
 
   // Si el carrito cambia después de un intento fallido, es otra venta: clave nueva.
@@ -131,7 +138,7 @@ export function PuntoDeVenta() {
         }
         return ls.map((l) => (l.productId === p.id ? { ...l, cantidad: l.cantidad + 1 } : l));
       }
-      return [...ls, { productId: p.id, nombre: p.nombre, precio: p.precioVenta, stock: p.stockActual, unidad: p.unidad, cantidad: 1 }];
+      return [...ls, { productId: p.id, categoryId: p.categoryId, nombre: p.nombre, precio: p.precioVenta, stock: p.stockActual, unidad: p.unidad, cantidad: 1 }];
     });
     setUltimo(p.id);
     setTimeout(() => setUltimo((u) => (u === p.id ? null : u)), 900);
@@ -374,16 +381,19 @@ export function PuntoDeVenta() {
         <div className="space-y-4 border-t p-4">
           <div className="space-y-1.5 text-sm">
             <div className="flex justify-between text-muted-foreground"><span>Subtotal · {unidades} {unidades === 1 ? "unidad" : "unidades"}</span><span>{formatCOP(subtotal)}</span></div>
+            {promo.aplicadas.map((a) => (
+              <div key={a.productId} className="flex justify-between text-success"><span className="truncate">{a.nombre}</span><span>-{formatCOP(a.descuento)}</span></div>
+            ))}
             <div className="flex items-center justify-between gap-3 text-muted-foreground">
               <span className="flex items-center gap-1.5"><Percent className="size-3.5" /> Descuento</span>
               <div className="flex items-center gap-1.5">
                 {[5, 10].map((p) => (
                   <button key={p} type="button" disabled={subtotal === 0} onClick={() => setDescuento(String(Math.round((subtotal * p) / 100 / 100) * 100))} className="rounded-md border px-1.5 py-0.5 text-xs hover:bg-secondary disabled:opacity-40">{p}%</button>
                 ))}
-                <Input type="number" min={0} max={subtotal} step={100} value={descuento} onChange={(e) => setDescuento(e.target.value)} placeholder="0" aria-label="Descuento en pesos" className="h-8 w-24 text-right" />
+                <Input type="number" min={0} max={subtotal - promo.total} step={100} value={descuento} onChange={(e) => setDescuento(e.target.value)} placeholder="0" aria-label="Descuento en pesos" className="h-8 w-24 text-right" />
               </div>
             </div>
-            {Number(descuento) > subtotal && subtotal > 0 && <p className="text-right text-xs text-warning">El descuento se limitó al subtotal ({formatCOP(subtotal)}).</p>}
+            {Number(descuento) > subtotal - promo.total && subtotal > 0 && <p className="text-right text-xs text-warning">El descuento se limitó a {formatCOP(subtotal - promo.total)}.</p>}
             <div className="flex items-baseline justify-between pt-1">
               <span className="font-bold">Total</span>
               <span className="font-display text-3xl font-bold text-gradient tabular-nums">{formatCOP(total)}</span>
