@@ -22,6 +22,7 @@ export async function resetDb() {
     db.purchaseItem.deleteMany(),
     db.purchase.deleteMany(),
     db.inventoryMovement.deleteMany(),
+    db.kitItem.deleteMany(),
     db.product.deleteMany(),
     db.supplier.deleteMany(),
     db.category.deleteMany(),

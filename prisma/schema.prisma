@@ -84,8 +84,11 @@ model Product {
   supplierId   Int?
   supplier     Supplier?   @relation(fields: [supplierId], references: [id])
   activo       Boolean     @default(true)
+  esKit        Boolean     @default(false) // su stock se calcula con el de sus componentes
   createdAt    DateTime    @default(now())
 
+  componentes   KitItem[]           @relation("Kit")
+  enKits        KitItem[]           @relation("Componente")
   movimientos   InventoryMovement[]
   purchaseItems PurchaseItem[]
   saleItems     SaleItem[]
@@ -93,6 +96,19 @@ model Product {
   @@index([categoryId])
   @@index([supplierId])
   @@index([activo, nombre])
+}
+
+// Un kit (o pack) es un producto vendible armado con otros: al venderlo se descuentan sus componentes.
+model KitItem {
+  id          Int     @id @default(autoincrement())
+  kitId       Int
+  kit         Product @relation("Kit", fields: [kitId], references: [id], onDelete: Cascade)
+  componentId Int
+  component   Product @relation("Componente", fields: [componentId], references: [id])
+  cantidad    Int
+
+  @@unique([kitId, componentId])
+  @@index([componentId])
 }
 
 // ---------- Inventario ----------

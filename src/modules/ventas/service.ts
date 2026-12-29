@@ -7,6 +7,7 @@ import { validarEfectivo } from "@/modules/caja/service";
 import { calcularPromos } from "@/lib/promos";
 import { promosVigentes } from "@/modules/promociones/service";
 import { validarCredito } from "@/modules/clientes/service";
+import { costoDeKit, expandirProducto } from "@/modules/inventario/kits";
 import { registrarMovimiento } from "@/modules/inventario/service";
 import type { CrearVentaInput, DevolucionInput, ListarVentasInput } from "./schema";
 
@@ -75,9 +76,12 @@ export async function crearVenta(actorId: number, input: CrearVentaInput) {
       if (p.stockActual < i.cantidad) throw new ApiError(409, `No hay stock suficiente de "${p.nombre}" (quedan ${p.stockActual})`);
     }
 
+    // El costo de un kit es la suma de lo que cuestan sus componentes hoy.
+    const costos = new Map<number, number>();
+    for (const p of productos) costos.set(p.id, p.esKit ? await costoDeKit(tx, p.id) : p.precioCompra);
     const lineas = input.items.map((i) => {
       const p = porId.get(i.productId)!;
-      return { productId: p.id, cantidad: i.cantidad, precioUnitario: p.precioVenta, costoUnitario: p.precioCompra, subtotal: p.precioVenta * i.cantidad };
+      return { productId: p.id, cantidad: i.cantidad, precioUnitario: p.precioVenta, costoUnitario: costos.get(p.id)!, subtotal: p.precioVenta * i.cantidad };
     });
     const subtotal = lineas.reduce((s, l) => s + l.subtotal, 0);
     const promo = calcularPromos(
@@ -106,10 +110,12 @@ export async function crearVenta(actorId: number, input: CrearVentaInput) {
       },
     });
     for (const l of lineas) {
-      await registrarMovimiento(tx, {
-        productId: l.productId, tipo: "SALIDA", motivo: "VENTA", cantidad: l.cantidad, costoUnitario: l.costoUnitario,
-        userId: actorId, refTipo: "Sale", refId: venta.id,
-      });
+      for (const m of await expandirProducto(tx, l.productId, l.cantidad)) {
+        await registrarMovimiento(tx, {
+          productId: m.productId, tipo: "SALIDA", motivo: "VENTA", cantidad: m.cantidad, costoUnitario: m.costoUnitario,
+          userId: actorId, refTipo: "Sale", refId: venta.id,
+        });
+      }
     }
     if (input.cotizacionId) {
       // Si la venta viene de una cotización abierta, queda marcada como convertida y enlazada.
@@ -131,10 +137,12 @@ export async function anularVenta(actorId: number, id: number, motivo: string) {
       throw new ApiError(409, "La caja de esa venta ya está cerrada: no se puede anular. Registra una devolución en su lugar");
     }
     for (const i of v.items) {
-      await registrarMovimiento(tx, {
-        productId: i.productId, tipo: "ENTRADA", motivo: "ANULACION_VENTA", cantidad: i.cantidad, costoUnitario: i.costoUnitario,
-        userId: actorId, refTipo: "Sale", refId: id, observacion: motivo,
-      });
+      for (const m of await expandirProducto(tx, i.productId, i.cantidad)) {
+        await registrarMovimiento(tx, {
+          productId: m.productId, tipo: "ENTRADA", motivo: "ANULACION_VENTA", cantidad: m.cantidad, costoUnitario: m.costoUnitario,
+          userId: actorId, refTipo: "Sale", refId: id, observacion: motivo,
+        });
+      }
     }
     await tx.sale.update({ where: { id }, data: { estado: "ANULADA" } });
     await registrarAuditoria(tx, { userId: actorId, accion: "VENTA_ANULADA", entidad: "Sale", entidadId: id, detalle: { nro: v.nro, total: v.total, motivo } });
@@ -178,10 +186,12 @@ export async function devolverVenta(actorId: number, id: number, d: DevolucionIn
     for (const { linea, cantidad } of lineas) {
       await tx.saleItem.update({ where: { id: linea.id }, data: { cantidadDevuelta: { increment: cantidad } } });
       if (d.reintegraStock) {
-        await registrarMovimiento(tx, {
-          productId: linea.productId, tipo: "ENTRADA", motivo: "DEVOLUCION_CLIENTE", cantidad, costoUnitario: linea.costoUnitario,
-          userId: actorId, refTipo: "Sale", refId: id, observacion: d.motivo,
-        });
+        for (const m of await expandirProducto(tx, linea.productId, cantidad)) {
+          await registrarMovimiento(tx, {
+            productId: m.productId, tipo: "ENTRADA", motivo: "DEVOLUCION_CLIENTE", cantidad: m.cantidad, costoUnitario: m.costoUnitario,
+            userId: actorId, refTipo: "Sale", refId: id, observacion: d.motivo,
+          });
+        }
       }
     }
     if (principal !== "FIADO") {

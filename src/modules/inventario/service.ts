@@ -3,6 +3,7 @@ import { ApiError } from "@/lib/api";
 import { registrarAuditoria } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { finDelDia, inicioDelDia } from "@/lib/zod-utils";
+import { recalcularKits } from "./kits";
 import type { AjusteManualInput, ConteoFisicoInput, ListarMovimientosInput } from "./schema";
 
 export type DatosMovimiento = {
@@ -27,8 +28,9 @@ export async function registrarMovimiento(tx: Prisma.TransactionClient, d: Datos
     throw new ApiError(400, "La cantidad debe ser un número entero mayor que cero");
   }
 
-  const producto = await tx.product.findUnique({ where: { id: d.productId }, select: { id: true } });
+  const producto = await tx.product.findUnique({ where: { id: d.productId }, select: { id: true, esKit: true } });
   if (!producto) throw new ApiError(404, "Producto no encontrado");
+  if (producto.esKit) throw new ApiError(409, "Un kit no tiene movimientos propios: su stock sale del de sus componentes");
 
   if (d.tipo === "ENTRADA") {
     await tx.product.update({ where: { id: d.productId }, data: { stockActual: { increment: d.cantidad } } });
@@ -42,6 +44,8 @@ export async function registrarMovimiento(tx: Prisma.TransactionClient, d: Datos
     });
     if (count === 0) throw new ApiError(409, "No hay stock suficiente");
   }
+
+  await recalcularKits(tx, [d.productId]);
 
   return tx.inventoryMovement.create({
     data: {
