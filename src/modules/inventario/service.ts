@@ -4,7 +4,7 @@ import { registrarAuditoria } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { finDelDia, inicioDelDia } from "@/lib/zod-utils";
 import { recalcularKits } from "./kits";
-import type { AjusteManualInput, ConteoFisicoInput, ListarMovimientosInput } from "./schema";
+import type { AjusteManualInput, ConteoFisicoInput, ConteoMasivoInput, ListarMovimientosInput } from "./schema";
 
 export type DatosMovimiento = {
   productId: number;
@@ -98,6 +98,50 @@ export async function ajustarPorConteo(actorId: number, d: ConteoFisicoInput) {
       detalle: { conteo: d.stockContado, stockAnterior: p.stockActual, observacion: d.observacion },
     });
     return { movimiento, stockAnterior: p.stockActual, stockNuevo: d.stockContado };
+  });
+}
+
+/**
+ * Conteo físico de varios productos a la vez. Todo o nada: si uno falla no se ajusta ninguno.
+ * Compara contra el stock de AHORA (no el que se veía al contar) y omite los que ya coinciden.
+ */
+export async function ajustarConteoMasivo(actorId: number, d: ConteoMasivoInput) {
+  const ids = d.items.map((i) => i.productId);
+  if (new Set(ids).size !== ids.length) throw new ApiError(400, "Hay productos repetidos en el conteo");
+  return db.$transaction(async (tx) => {
+    const productos = await tx.product.findMany({ where: { id: { in: ids } } });
+    const porId = new Map(productos.map((p) => [p.id, p]));
+    let ajustados = 0;
+    let unidades = 0;
+    let valor = 0;
+    for (const it of d.items) {
+      const p = porId.get(it.productId);
+      if (!p) throw new ApiError(404, `Producto ${it.productId} no encontrado`);
+      if (p.esKit) throw new ApiError(400, `"${p.nombre}" es un kit: su stock sale de sus componentes`);
+      const diferencia = it.stockContado - p.stockActual;
+      if (diferencia === 0) continue;
+      await registrarMovimiento(tx, {
+        productId: p.id, tipo: diferencia > 0 ? "ENTRADA" : "SALIDA", motivo: diferencia > 0 ? "AJUSTE_POSITIVO" : "AJUSTE_NEGATIVO",
+        cantidad: Math.abs(diferencia), costoUnitario: p.precioCompra, userId: actorId, observacion: d.observacion, permitirNegativo: true,
+      });
+      ajustados++;
+      unidades += diferencia;
+      valor += diferencia * p.precioCompra;
+    }
+    await registrarAuditoria(tx, {
+      userId: actorId, accion: "CONTEO_FISICO", entidad: "Product", entidadId: null,
+      detalle: { productos: ajustados, unidades, valor, observacion: d.observacion },
+    });
+    return { ajustados, unidades, valor };
+  });
+}
+
+/** Productos que se pueden contar (sin kits), con lo que el sistema cree que hay. */
+export async function productosParaConteo() {
+  return db.product.findMany({
+    where: { activo: true, esKit: false },
+    orderBy: [{ category: { nombre: "asc" } }, { nombre: "asc" }],
+    select: { id: true, nombre: true, sku: true, stockActual: true, precioCompra: true, unidad: true, category: { select: { nombre: true } } },
   });
 }
 

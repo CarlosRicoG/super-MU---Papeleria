@@ -46,6 +46,16 @@ export const conteoFisicoSchema = z.object({
 });
 export type ConteoFisicoInput = z.infer<typeof conteoFisicoSchema>;
 
+/** Hoja de conteo: varios productos contados de una vez (solo se envían los que cambian). */
+export const conteoMasivoSchema = z.object({
+  observacion,
+  items: z
+    .array(z.object({ productId: idPositivo("Elige un producto"), stockContado: entero("El stock contado") }))
+    .min(1, "No hay diferencias que ajustar")
+    .max(2000, "Demasiados productos en un solo conteo"),
+});
+export type ConteoMasivoInput = z.infer<typeof conteoMasivoSchema>;
+
 const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida (AAAA-MM-DD)");
 
 export const listarMovimientosSchema = z.object({
