@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fredoka, Nunito } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { datosNegocio } from "@/lib/negocio";
@@ -9,6 +9,8 @@ const fredoka = Fredoka({ subsets: ["latin"], variable: "--font-fredoka" });
 
 const negocio = datosNegocio();
 const { coordenadas } = negocio;
+
+export const viewport: Viewport = { themeColor: "#6d28d9", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(negocio.url ?? "http://localhost:3000"),
