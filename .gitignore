@@ -6,3 +6,8 @@ prisma/*.db
 prisma/*.db-journal
 backups/
 *.tsbuildinfo
+
+# Resultados de las pruebas de navegador
+e2e-resultados/
+playwright-report/
+test-results/

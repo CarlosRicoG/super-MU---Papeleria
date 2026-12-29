@@ -101,7 +101,7 @@ export function ClienteDetalleDialog({
               <form onSubmit={abonar} className="space-y-2 rounded-2xl border p-3">
                 <p className="text-sm font-semibold">Registrar abono</p>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Input type="number" min={1} max={c.saldo} step={100} value={valor} onChange={(e) => setValor(e.target.value)} placeholder="Valor" aria-label="Valor del abono" className="h-10 w-32 flex-1" required />
+                  <Input type="number" min={1} max={c.saldo} step={1} value={valor} onChange={(e) => setValor(e.target.value)} placeholder="Valor" aria-label="Valor del abono" className="h-10 w-32 flex-1" required />
                   <select value={metodo} onChange={(e) => setMetodo(e.target.value)} aria-label="Método del abono" className="h-10 rounded-md border bg-background px-2 text-sm">
                     {METODOS_PAGO.map((m) => <option key={m} value={m}>{ETIQUETA_METODO[m]}</option>)}
                   </select>

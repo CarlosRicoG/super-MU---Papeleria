@@ -56,6 +56,7 @@ export function PuntoDeVenta() {
   const buscador = useRef<HTMLInputElement>(null);
   const claveCobro = useRef<string>(crypto.randomUUID()); // misma clave en reintentos; se renueva al cobrar con éxito
   const cobrandoRef = useRef(false);
+  const nuevaVentaRef = useRef<HTMLButtonElement>(null); // recibe el foco al registrar una venta: Enter sigue con la próxima
   const carritoRestaurado = useRef(false);
   const cotizacionId = useRef<number | null>(null); // si el carrito viene de una cotización, la venta la marca como convertida
 
@@ -493,7 +494,7 @@ export function PuntoDeVenta() {
       {/* ---------- venta registrada ---------- */}
       {ok && (
         <Dialog open onOpenChange={(a) => { if (!a) { setOk(null); setTimeout(() => buscador.current?.focus(), 50); } }}>
-          <DialogContent className="rounded-3xl text-center sm:max-w-sm">
+          <DialogContent className="rounded-3xl text-center sm:max-w-sm" onOpenAutoFocus={(e) => { e.preventDefault(); nuevaVentaRef.current?.focus(); }}>
             <Confeti />
             <DialogHeader className="items-center">
               <div className="grid size-16 place-items-center rounded-full tone-success"><CheckCircle2 className="size-9" /></div>
@@ -507,7 +508,7 @@ export function PuntoDeVenta() {
               </div>
             )}
             <div className="grid gap-2">
-              <Button autoFocus className="h-12 text-base font-bold" onClick={() => { setOk(null); setTimeout(() => buscador.current?.focus(), 50); }}>Nueva venta <kbd className="tecla border-white/30 bg-white/15 text-inherit">Enter</kbd></Button>
+              <Button ref={nuevaVentaRef} className="h-12 text-base font-bold" onClick={() => { setOk(null); setTimeout(() => buscador.current?.focus(), 50); }}>Nueva venta <kbd className="tecla border-white/30 bg-white/15 text-inherit">Enter</kbd></Button>
               <Button variant="outline" onClick={() => window.open(`/ticket/${ok.id}?auto=1`, "_blank", "width=420,height=640")}><Printer /> Imprimir ticket <kbd className="tecla">P</kbd></Button>
             </div>
           </DialogContent>

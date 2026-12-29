@@ -78,7 +78,7 @@ export function KitDialog({ onCerrar, onGuardado }: { onCerrar: () => void; onGu
               <Label htmlFor="k-cat">Categoría</Label>
               <select id="k-cat" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="h-10 w-full rounded-md border bg-background px-2 text-sm">{categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select>
             </div>
-            <div className="space-y-2"><Label htmlFor="k-precio">Precio de venta del kit</Label><Input id="k-precio" type="number" min={1} step={100} value={precio} onChange={(e) => setPrecio(e.target.value)} required /></div>
+            <div className="space-y-2"><Label htmlFor="k-precio">Precio de venta del kit</Label><Input id="k-precio" type="number" min={1} step={1} value={precio} onChange={(e) => setPrecio(e.target.value)} required /></div>
           </div>
           <div className="relative">
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar producto para agregar al kit…" aria-label="Buscar componente" />
