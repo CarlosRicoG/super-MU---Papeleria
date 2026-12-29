@@ -50,6 +50,7 @@ export const MENU: SeccionMenu[] = [
     id: "admin", label: "Administración", icono: "admin",
     items: [
       { label: "Usuarios", href: "/admin/usuarios", permiso: "admin.usuarios" },
+      { label: "Seguridad", href: "/admin/seguridad", permiso: "admin.usuarios" },
       { label: "Auditoría", href: "/admin/auditoria", permiso: "admin.auditoria" },
     ],
   },

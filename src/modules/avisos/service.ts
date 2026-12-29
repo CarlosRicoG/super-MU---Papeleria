@@ -10,12 +10,13 @@ const plural = (n: number, uno: string, varios: string) => `${n.toLocaleString("
 /** Lo que requiere atención ahora: stock, pagos a proveedores y estado de la caja. `pendientes` no cuenta los avisos informativos. */
 export async function avisos(ahora: Date = new Date()) {
   const inicioHoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
-  const [agotados, bajos, agenda, caja, porCobrar] = await Promise.all([
+  const [agotados, bajos, agenda, caja, porCobrar, fallosLogin] = await Promise.all([
     db.product.count({ where: { activo: true, stockActual: { lte: 0 } } }),
     db.product.count({ where: { activo: true, stockActual: { gt: 0, lte: db.product.fields.stockMinimo } } }),
     agendaPagos(ahora),
     db.cashSession.findFirst({ where: { estado: "ABIERTA" }, orderBy: { abiertaEn: "desc" }, select: { abiertaEn: true } }),
     resumenClientes(),
+    db.auditLog.count({ where: { accion: "LOGIN_FALLIDO", fecha: { gte: new Date(ahora.getTime() - 3_600_000) } } }),
   ]);
 
   const items: Aviso[] = [];
@@ -32,6 +33,9 @@ export async function avisos(ahora: Date = new Date()) {
   }
   if (bajos > 0) {
     items.push({ id: "bajos", nivel: "media", titulo: `${plural(bajos, "producto con stock bajo", "productos con stock bajo")}`, detalle: "Están por debajo de su mínimo", href: "/inventario/alertas" });
+  }
+  if (fallosLogin >= 10) {
+    items.push({ id: "seguridad", nivel: "alta", titulo: `${plural(fallosLogin, "intento de ingreso fallido", "intentos de ingreso fallidos")} en la última hora`, detalle: "Alguien puede estar probando contraseñas: revisa Seguridad", href: "/admin/seguridad" });
   }
   if (porCobrar.deudores > 0) {
     items.push({ id: "fiados", nivel: "info", titulo: `Te deben ${formatCOP(porCobrar.porCobrar)}`, detalle: `${plural(porCobrar.deudores, "cliente con saldo", "clientes con saldo")} por fiados`, href: "/ventas/clientes" });
