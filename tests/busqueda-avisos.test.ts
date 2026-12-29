@@ -122,3 +122,22 @@ describe("clientes en búsqueda y avisos", () => {
     expect(a.items.find((i) => i.id === "fiados")!.titulo).toContain("5.000");
   });
 });
+
+describe("resumen del día", () => {
+  beforeEach(resetDb);
+
+  it("arma el texto con ventas, ganancia, gastos y lo que hay por atender", async () => {
+    const { resumenDelDia, textoResumen } = await import("@/modules/avisos/resumen");
+    const admin = await crearUsuario("ADMIN");
+    const ahora = new Date();
+    await db.sale.create({ data: { nro: 1, userId: admin.id, subtotal: 10_000, total: 10_000, ganancia: 4_000, fecha: ahora } });
+    await db.sale.create({ data: { nro: 2, userId: admin.id, subtotal: 5_000, total: 5_000, ganancia: 2_000, fecha: ahora, estado: "ANULADA" } });
+    await db.cashEntry.create({ data: { tipo: "EGRESO", valor: 1_500, concepto: "Luz", esGasto: true, userId: admin.id, fecha: ahora } });
+    const r = await resumenDelDia(ahora);
+    expect(r).toMatchObject({ ventas: 1, total: 10_000, ganancia: 4_000, gastos: 1_500 });
+    expect(r.texto).toContain("Ventas: $");
+    expect(r.texto).toContain("(1 venta)");
+    expect(r.texto).toContain("Utilidad del día");
+    expect(textoResumen({ nombre: "X", fecha: ahora, ventas: 0, total: 0, ganancia: 0, gastos: 0, pendientes: [] })).toContain("Hoy no hubo ventas.");
+  });
+});

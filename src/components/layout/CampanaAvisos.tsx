@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AlertTriangle, Bell, CheckCircle2, Info } from "lucide-react";
+import { AlertTriangle, Bell, CheckCircle2, Info, MessageCircle } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { llamarApi } from "@/lib/cliente";
 import { cn } from "@/lib/utils";
@@ -45,6 +46,13 @@ export function CampanaAvisos() {
     };
   }, [abierta]);
 
+  async function enviarResumen() {
+    const res = await llamarApi("/api/notices/summary").catch(() => null);
+    if (!res?.ok) return void toast.error("No se pudo preparar el resumen");
+    const { texto } = await res.json();
+    window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank", "noopener,noreferrer");
+  }
+
   const pendientes = datos?.pendientes ?? 0;
   return (
     <div ref={caja} className="relative">
@@ -83,6 +91,9 @@ export function CampanaAvisos() {
               })}
             </ul>
           )}
+          <button type="button" onClick={enviarResumen} className="flex w-full items-center justify-center gap-2 border-t px-4 py-2.5 text-sm font-medium text-primary hover:bg-secondary/60">
+            <MessageCircle className="size-4 text-success" /> Enviar resumen del día por WhatsApp
+          </button>
         </div>
       )}
     </div>
