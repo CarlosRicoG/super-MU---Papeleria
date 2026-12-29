@@ -24,6 +24,7 @@ Si vas a servir el sitio por https, pon `COOKIE_SECURE="true"` en `.env`. Por ht
 |---|---|
 | **Dashboard** | Ventas, ganancia, gastos y utilidad por período (hoy, ayer, semana, mes o rango), deuda a proveedores, alertas de stock, gráficas, **meta de ventas del mes** (avance, ritmo, proyección y cuánto vender por día) e **informe ejecutivo imprimible/PDF** |
 | **Ventas** | Punto de venta con escáner, descuento, pago dividido y cambio; historial, ticket imprimible, anulación y devoluciones |
+| **Cotizaciones** | Presupuestos imprimibles (tamaño carta) con vigencia para colegios u oficinas; un clic los carga en el punto de venta y quedan marcados como vendidos |
 | **Promociones** | 3x2, porcentaje o precio por mayor por producto o categoría, con vigencia; el punto de venta las aplica solo y el servidor las recalcula |
 | **Clientes y fiados** | Clientes con cupo de crédito, venta a crédito (total o mezclada con otros pagos), abonos (el efectivo entra a la caja), saldo por cliente y recordatorio de cobro por WhatsApp |
 | **Inventario** | Productos y categorías (importación CSV), movimientos, ajustes y conteo físico, alertas de reposición con pedido por WhatsApp y **orden de compra imprimible** por proveedor |

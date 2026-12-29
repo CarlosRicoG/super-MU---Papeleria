@@ -18,6 +18,7 @@ export const crearVentaSchema = z.object({
   descuento: entero("El descuento").default(0),
   clave: z.string().trim().min(8).max(64).optional(),
   customerId: idPositivo("Cliente inválido").optional(),
+  cotizacionId: idPositivo("Cotización inválida").optional(),
   pagos: z
     .array(z.object({ metodo, valor: cantidad("El pago") }))
     .min(1, "Indica cómo paga el cliente")

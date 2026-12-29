@@ -57,6 +57,7 @@ export function PuntoDeVenta() {
   const claveCobro = useRef<string>(crypto.randomUUID()); // misma clave en reintentos; se renueva al cobrar con éxito
   const cobrandoRef = useRef(false);
   const carritoRestaurado = useRef(false);
+  const cotizacionId = useRef<number | null>(null); // si el carrito viene de una cotización, la venta la marca como convertida
 
   const subtotal = lineas.reduce((s, l) => s + l.precio * l.cantidad, 0);
   // Promociones automáticas: el servidor las recalcula igual, esto es la vista previa.
@@ -83,6 +84,25 @@ export function PuntoDeVenta() {
       }
     } catch {}
     carritoRestaurado.current = true;
+  }, []);
+  // Venir de "Vender" en una cotización: carga sus productos con el precio y el stock de hoy.
+  useEffect(() => {
+    const id = Number(new URLSearchParams(window.location.search).get("cotizacion"));
+    if (!Number.isInteger(id) || id <= 0) return;
+    llamarApi(`/api/quotes/${id}?paraVender=1`)
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) return void toast.error(data.error ?? "No se pudo cargar la cotización");
+        const q = data.quote as { id: number; nro: number; cliente: string; items: (Prod & { cantidadCotizada: number })[]; omitidos: string[]; vencida: boolean };
+        cotizacionId.current = q.id;
+        const sinStock = q.items.filter((p) => p.stockActual < p.cantidadCotizada);
+        setLineas(q.items.filter((p) => p.stockActual > 0).map((p) => ({ productId: p.id, categoryId: p.categoryId, nombre: p.nombre, precio: p.precioVenta, stock: p.stockActual, unidad: p.unidad, cantidad: Math.min(p.cantidadCotizada, p.stockActual) })));
+        toast.success(`Cotización #${q.nro} (${q.cliente}) cargada`);
+        if (q.vencida) toast.warning("Esta cotización ya venció: se usan los precios de hoy");
+        if (q.omitidos.length) toast.warning(`Ya no se pueden vender: ${q.omitidos.join(", ")}`);
+        if (sinStock.length) toast.warning(`Stock insuficiente, se ajustó la cantidad de: ${sinStock.map((p) => p.nombre).join(", ")}`);
+      })
+      .catch(() => toast.error("No hay conexión con el servidor"));
   }, []);
   useEffect(() => {
     if (!carritoRestaurado.current) return;
@@ -201,12 +221,13 @@ export function PuntoDeVenta() {
       const res = await llamarApi("/api/sales", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: lineas.map((l) => ({ productId: l.productId, cantidad: l.cantidad })), descuento: desc, pagos, clave: claveCobro.current, ...(cliente ? { customerId: cliente.id } : {}) }),
+        body: JSON.stringify({ items: lineas.map((l) => ({ productId: l.productId, cantidad: l.cantidad })), descuento: desc, pagos, clave: claveCobro.current, ...(cliente ? { customerId: cliente.id } : {}), ...(cotizacionId.current ? { cotizacionId: cotizacionId.current } : {}) }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) return void toast.error(data.error ?? "No se pudo registrar la venta");
       setOk({ id: data.sale.id, nro: data.sale.nro, total: data.sale.total, cambio });
       claveCobro.current = crypto.randomUUID();
+      cotizacionId.current = null;
       limpiar();
       caja.recargar();
       populares.recargar();

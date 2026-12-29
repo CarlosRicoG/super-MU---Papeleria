@@ -111,6 +111,11 @@ export async function crearVenta(actorId: number, input: CrearVentaInput) {
         userId: actorId, refTipo: "Sale", refId: venta.id,
       });
     }
+    if (input.cotizacionId) {
+      // Si la venta viene de una cotización abierta, queda marcada como convertida y enlazada.
+      const cot = await tx.quote.findUnique({ where: { id: input.cotizacionId } });
+      if (cot && cot.estado === "ABIERTA") await tx.quote.update({ where: { id: cot.id }, data: { estado: "CONVERTIDA", saleId: venta.id } });
+    }
     await registrarAuditoria(tx, { userId: actorId, accion: "VENTA_CREADA", entidad: "Sale", entidadId: venta.id, detalle: { nro: venta.nro, total, ...(promo.total > 0 ? { promos: promo.aplicadas } : {}) } });
     return tx.sale.findUniqueOrThrow({ where: { id: venta.id }, include: detalleInclude });
   });
