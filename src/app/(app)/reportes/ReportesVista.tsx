@@ -19,7 +19,7 @@ type Datos = { titulo: string; agrupar: string; periodo: { desde: string; hasta:
 
 const REPORTES: { id: TipoId; etiqueta: string; Icon: LucideIcon; pregunta: string; opciones: [string, string][] }[] = [
   { id: "ventas", etiqueta: "Ventas", Icon: ShoppingCart, pregunta: "¿Cuánto y qué se vendió?", opciones: [["dia", "Por día"], ["producto", "Por producto"], ["categoria", "Por categoría"], ["metodo", "Por método de pago"], ["usuario", "Por usuario"]] },
-  { id: "inventario", etiqueta: "Inventario", Icon: Boxes, pregunta: "¿Qué hay y cómo se ha movido?", opciones: [["stock", "Stock actual"], ["movimientos", "Movimientos del período"]] },
+  { id: "inventario", etiqueta: "Inventario", Icon: Boxes, pregunta: "¿Qué hay y cómo se ha movido?", opciones: [["stock", "Stock actual"], ["movimientos", "Movimientos del período"], ["rotacion", "Rotación y capital parado"]] },
   { id: "compras", etiqueta: "Compras", Icon: Truck, pregunta: "¿Cuánto compré y cuánto debo?", opciones: [["proveedor", "Por proveedor"], ["dia", "Por día"]] },
   { id: "rentabilidad", etiqueta: "Rentabilidad", Icon: TrendingUp, pregunta: "¿Cuánto gané de verdad?", opciones: [["auto", "Automático"], ["dia", "Por día"], ["mes", "Por mes"]] },
   { id: "gastos", etiqueta: "Gastos", Icon: Receipt, pregunta: "¿En qué se va la plata?", opciones: [["categoria", "Por categoría"], ["dia", "Por día"], ["metodo", "Por método de pago"]] },

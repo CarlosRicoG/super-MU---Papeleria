@@ -160,6 +160,34 @@ async function reporteInventario(por: string, per: Periodo, p: ParametrosReporte
     };
   }
 
+  if (por === "rotacion") {
+    const [productos, vendidos] = await Promise.all([
+      db.product.findMany({ where: { activo: true, esKit: false, stockActual: { gt: 0 }, ...(p.categoryId ? { categoryId: p.categoryId } : {}) }, include: { category: { select: { nombre: true } } } }),
+      db.saleItem.groupBy({ by: ["productId"], where: { sale: { estado: "COMPLETADA", fecha: { gte: per.ini, lte: per.fin } } }, _sum: { cantidad: true } }),
+    ]);
+    const vendidoDe = new Map(vendidos.map((v) => [v.productId, v._sum.cantidad ?? 0]));
+    const diasPeriodo = Math.max(1, Math.ceil((per.fin.getTime() - per.ini.getTime()) / 86_400_000));
+    const filas: Fila[] = productos
+      .map((x) => {
+        const vendidas = vendidoDe.get(x.id) ?? 0;
+        return {
+          producto: x.nombre, categoria: x.category.nombre, stock: x.stockActual, vendidas,
+          diasDeStock: vendidas > 0 ? Math.round(x.stockActual / (vendidas / diasPeriodo)) : null,
+          capital: x.stockActual * x.precioCompra,
+          estado: vendidas === 0 ? "Sin ventas" : x.stockActual / (vendidas / diasPeriodo) > 180 ? "Muy lento" : "Rota",
+        };
+      })
+      .sort((a, b) => (b.capital as number) - (a.capital as number))
+      .sort((a, b) => Number(b.estado === "Sin ventas") - Number(a.estado === "Sin ventas") || 0);
+    const parado = suma(filas.filter((f) => f.estado === "Sin ventas").map((f) => f.capital as number));
+    return {
+      titulo: `Rotación del inventario (${diasPeriodo} días): capital parado ${parado.toLocaleString("es-CO")}`,
+      columnas: [col("producto", "Producto"), col("categoria", "Categoría"), col("stock", "Stock", "numero"), col("vendidas", "Vendidas en el período", "numero"), col("diasDeStock", "Días de stock", "numero"), col("capital", "Capital en stock", "moneda"), col("estado", "Estado")],
+      filas,
+      totales: { producto: "TOTAL", stock: suma(filas.map((f) => f.stock as number)), vendidas: suma(filas.map((f) => f.vendidas as number)), capital: suma(filas.map((f) => f.capital as number)) },
+    };
+  }
+
   const productos = await db.product.findMany({
     where: { activo: true, ...(p.categoryId ? { categoryId: p.categoryId } : {}) },
     include: { category: { select: { nombre: true } } },

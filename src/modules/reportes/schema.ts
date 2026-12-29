@@ -5,7 +5,7 @@ export type TipoReporte = (typeof TIPOS_REPORTE)[number];
 
 export const AGRUPACIONES: Record<TipoReporte, readonly string[]> = {
   ventas: ["dia", "producto", "categoria", "metodo", "usuario"],
-  inventario: ["stock", "movimientos"],
+  inventario: ["stock", "movimientos", "rotacion"],
   compras: ["proveedor", "dia"],
   rentabilidad: ["dia", "mes"],
   gastos: ["categoria", "dia", "metodo"],

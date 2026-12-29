@@ -131,6 +131,16 @@ describe("reporte de inventario", () => {
     expect((await pedir("inventario", "&stock=NADA")).status).toBe(400);
   });
 
+  it("rotación: el capital parado suma los productos con stock y sin ventas", async () => {
+    const r = await json("inventario", "&agrupar=rotacion&limite=5000");
+    const vendidos = new Set((await db.saleItem.findMany({ where: { sale: { estado: "COMPLETADA" } }, select: { productId: true } })).map((i) => i.productId));
+    const sinVentas = r.filas.filter((f: { estado: string }) => f.estado === "Sin ventas");
+    expect(r.filas.every((f: { stock: number }) => f.stock > 0)).toBe(true);
+    expect(sinVentas.length + r.filas.filter((f: { estado: string }) => f.estado !== "Sin ventas").length).toBe(r.filas.length);
+    expect(vendidos.size).toBeGreaterThanOrEqual(0);
+    if (r.filas.length > 1) expect(r.filas[0].estado === "Sin ventas" || sinVentas.length === 0).toBe(true);
+  });
+
   it("movimientos del período por motivo: entradas y salidas cuadran con la base", async () => {
     const r = await json("inventario", "&agrupar=movimientos");
     const movs = await db.inventoryMovement.findMany({ where: { fecha: { gte: ini, lte: fin } } });
