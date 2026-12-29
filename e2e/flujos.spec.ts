@@ -69,3 +69,23 @@ test.describe("venta de punta a punta", () => {
     expect(errores).toEqual([]);
   });
 });
+
+test.describe("app instalable (PWA)", () => {
+  test("registra el service worker y, sin red, muestra la pantalla sin conexión", async ({ page, context }) => {
+    await entrar(page);
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    // Esperar a que el service worker controle la página
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    const manifiesto = await (await page.request.get("/manifest.webmanifest")).json();
+    expect(manifiesto.icons.some((i: { sizes: string }) => i.sizes === "512x512")).toBe(true);
+
+    await context.setOffline(true);
+    await page.goto("/ventas").catch(() => {});
+    await expect(page.getByRole("heading", { name: "Sin conexión" })).toBeVisible();
+    await context.setOffline(false);
+    // La API nunca queda guardada en el equipo
+    const claves = await page.evaluate(async () => (await Promise.all((await caches.keys()).map(async (k) => (await (await caches.open(k)).keys()).map((r) => new URL(r.url).pathname)))).flat());
+    expect(claves.some((p) => p.startsWith("/api/"))).toBe(false);
+  });
+});

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fredoka, Nunito } from "next/font/google";
+import { RegistrarSW } from "@/components/layout/RegistrarSW";
 import { Toaster } from "@/components/ui/sonner";
 import { datosNegocio } from "@/lib/negocio";
 import "./globals.css";
@@ -17,6 +18,8 @@ export const metadata: Metadata = {
   title: { default: `${negocio.nombre} · Papelería`, template: `%s · ${negocio.nombre}` },
   description: `Sistema administrativo de la papelería ${negocio.nombre}`,
   applicationName: negocio.nombre,
+  icons: { icon: "/icon.svg", apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: negocio.nombre, statusBarStyle: "default" },
   // todo es privado salvo el login, que se abre a los buscadores en su propia página
   robots: { index: false, follow: false },
   openGraph: { type: "website", locale: "es_CO", siteName: negocio.nombre, title: `${negocio.nombre} · Papelería`, images: [{ url: "/brand/logo.svg" }] },
@@ -38,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         {children}
+        <RegistrarSW />
         <Toaster richColors position="top-center" closeButton />
       </body>
     </html>

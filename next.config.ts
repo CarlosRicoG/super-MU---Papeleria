@@ -34,6 +34,8 @@ const nextConfig: NextConfig = {
           ...(process.env.COOKIE_SECURE === "true" ? [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }] : []),
         ],
       },
+      // El service worker no se guarda en caché para que las versiones nuevas lleguen enseguida.
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Service-Worker-Allowed", value: "/" }] },
       // Nada de lo que devuelve la API (ventas, clientes, sesión) debe quedar en cachés.
       { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
     ];

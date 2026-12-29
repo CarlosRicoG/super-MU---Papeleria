@@ -9,6 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     name: `${nombre} · Papelería`,
     short_name: nombre,
     description: `Sistema administrativo de ${nombre}`,
+    id: "/",
+    scope: "/",
     start_url: "/",
     orientation: "any",
     categories: ["business", "productivity", "shopping"],
@@ -23,8 +25,10 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#6d28d9",
     lang: "es",
     icons: [
+      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
-      { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" },
     ],
   };
 }

@@ -9,6 +9,7 @@ import { ETIQUETA_ROL } from "@/lib/permisos";
 import type { SeccionMenu } from "@/lib/menu";
 import { CambiarPasswordDialog } from "./CambiarPasswordDialog";
 import { CampanaAvisos } from "./CampanaAvisos";
+import { InstalarApp } from "./InstalarApp";
 import { NavContenido } from "./NavContenido";
 import { PaletaBusqueda } from "./PaletaBusqueda";
 import { ThemeToggle } from "./ThemeToggle";
@@ -63,6 +64,7 @@ export function Topbar({ nombre, rol, secciones }: { nombre: string; rol: string
       </button>
       <div className="flex-1" />
       <Button variant="ghost" size="icon" className="sm:hidden" aria-label="Buscar" onClick={() => setBuscando(true)}><Search /></Button>
+      <InstalarApp />
       <CampanaAvisos />
       <ThemeToggle />
       <button type="button" onClick={() => setCambiandoPassword(true)} title="Cambiar mi contraseña" aria-label="Cambiar mi contraseña" className="flex items-center gap-3 rounded-xl text-left transition-opacity hover:opacity-80">
