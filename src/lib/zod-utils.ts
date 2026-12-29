@@ -4,13 +4,13 @@ export const MAX_INT = 2_000_000_000;
 
 export const entero = (nombre: string) =>
   z
-    .number({ invalid_type_error: `${nombre} debe ser un número`, required_error: `${nombre} es obligatorio` })
+    .number({ error: (i) => (i.input === undefined ? `${nombre} es obligatorio` : `${nombre} debe ser un número`) })
     .int(`${nombre} debe ser un número entero`)
     .min(0, `${nombre} no puede ser negativo`)
     .max(MAX_INT, `${nombre} es demasiado grande`);
 
 export const idPositivo = (mensaje: string) =>
-  z.number({ invalid_type_error: mensaje, required_error: mensaje }).int(mensaje).positive(mensaje).max(MAX_INT, mensaje);
+  z.number({ error: (i) => (i.input === undefined ? mensaje : mensaje) }).int(mensaje).positive(mensaje).max(MAX_INT, mensaje);
 
 /** Vacío o solo espacios -> null; ausente -> undefined (no tocar). */
 export const textoOpcional = (max: number) =>
@@ -19,7 +19,8 @@ export const textoOpcional = (max: number) =>
     .trim()
     .max(max, `Máximo ${max} caracteres`)
     .nullish()
-    .transform((v) => (v === undefined ? undefined : v || null));
+    .transform((v) => (v === undefined ? undefined : v || null))
+  .optional();
 
 /** Fecha 'AAAA-MM-DD' -> inicio del día local. */
 export function inicioDelDia(fecha: string) {

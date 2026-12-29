@@ -1,5 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { ZodError } from "zod";
+import { ZodError, z } from "zod";
+
+// Los mensajes de validación que no escribimos a mano (campo faltante, tipo equivocado…) salen en español.
+z.config(z.locales.es());
 
 export class ApiError extends Error {
   constructor(

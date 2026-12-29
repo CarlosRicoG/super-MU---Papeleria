@@ -2,9 +2,9 @@ import { z } from "zod";
 import { METODOS_PAGO } from "@/lib/metodos";
 import { MAX_INT, entero, idPositivo, textoOpcional } from "@/lib/zod-utils";
 
-const metodo = z.enum(METODOS_PAGO, { errorMap: () => ({ message: "Método de pago inválido" }) });
+const metodo = z.enum(METODOS_PAGO, { error: "Método de pago inválido" });
 const valorPositivo = (nombre: string) =>
-  z.number({ invalid_type_error: `${nombre} debe ser un número`, required_error: `${nombre} es obligatorio` })
+  z.number({ error: (i) => (i.input === undefined ? `${nombre} es obligatorio` : `${nombre} debe ser un número`) })
     .int(`${nombre} debe ser un número entero`)
     .positive(`${nombre} debe ser mayor que cero`)
     .max(MAX_INT, `${nombre} es demasiado grande`);

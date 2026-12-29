@@ -38,7 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         {children}
-        <Toaster richColors position="bottom-right" closeButton />
+        <Toaster richColors position="top-center" closeButton />
       </body>
     </html>
   );

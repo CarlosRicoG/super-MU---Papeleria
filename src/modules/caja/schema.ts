@@ -8,7 +8,7 @@ export const CATEGORIAS_GASTO = [
 ] as const;
 
 const valorPositivo = (nombre: string) =>
-  z.number({ invalid_type_error: `${nombre} debe ser un número`, required_error: `${nombre} es obligatorio` })
+  z.number({ error: (i) => (i.input === undefined ? `${nombre} es obligatorio` : `${nombre} debe ser un número`) })
     .int(`${nombre} debe ser un número entero`)
     .positive(`${nombre} debe ser mayor que cero`)
     .max(MAX_INT, `${nombre} es demasiado grande`);
@@ -19,16 +19,16 @@ const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida (AAAA-MM-
 export const abrirCajaSchema = z.object({ montoInicial: entero("El monto inicial") });
 export const cerrarCajaSchema = z.object({ efectivoContado: entero("El efectivo contado") });
 export const movimientoCajaSchema = z.object({
-  tipo: z.enum(["INGRESO", "EGRESO", "RETIRO"], { errorMap: () => ({ message: "Tipo de movimiento inválido" }) }),
+  tipo: z.enum(["INGRESO", "EGRESO", "RETIRO"], { error: "Tipo de movimiento inválido" }),
   valor: valorPositivo("El valor"),
   concepto,
 });
 
 export const crearGastoSchema = z.object({
-  categoria: z.enum(CATEGORIAS_GASTO, { errorMap: () => ({ message: "Categoría de gasto inválida" }) }),
+  categoria: z.enum(CATEGORIAS_GASTO, { error: "Categoría de gasto inválida" }),
   concepto,
   valor: valorPositivo("El valor"),
-  metodoPago: z.enum(METODOS_PAGO, { errorMap: () => ({ message: "Método de pago inválido" }) }),
+  metodoPago: z.enum(METODOS_PAGO, { error: "Método de pago inválido" }),
   fecha: fecha.optional(),
   comprobanteUrl: textoOpcional(300),
 });

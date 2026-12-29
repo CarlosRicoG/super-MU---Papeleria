@@ -7,7 +7,8 @@ const telefono = z
   .max(30, "El teléfono es demasiado largo")
   .regex(/^[0-9+()\-\s.]*$/, "El teléfono solo puede tener números, espacios y + - ( )")
   .nullish()
-  .transform((v) => (v === undefined ? undefined : v || null));
+  .transform((v) => (v === undefined ? undefined : v || null))
+  .optional();
 
 const correo = z
   .string()
@@ -15,7 +16,8 @@ const correo = z
   .max(120, "El correo es demasiado largo")
   .refine((v) => v === "" || z.string().email().safeParse(v).success, "Escribe un correo válido")
   .nullish()
-  .transform((v) => (v === undefined ? undefined : v || null));
+  .transform((v) => (v === undefined ? undefined : v || null))
+  .optional();
 
 const campos = z.object({
   nombre: z.string().trim().min(2, "El nombre es muy corto").max(80, "El nombre es muy largo"),

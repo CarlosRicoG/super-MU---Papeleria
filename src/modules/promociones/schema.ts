@@ -6,7 +6,7 @@ const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida (AAAA-MM-
 
 const base = z.object({
   nombre: z.string().trim().min(2, "El nombre es muy corto").max(80, "El nombre es muy largo"),
-  tipo: z.enum(TIPOS_PROMO, { errorMap: () => ({ message: "Tipo de promoción inválido" }) }),
+  tipo: z.enum(TIPOS_PROMO, { error: "Tipo de promoción inválido" }),
   productId: idPositivo("Producto inválido").nullish(),
   categoryId: idPositivo("Categoría inválida").nullish(),
   cantidadMin: entero("La cantidad mínima").refine((v) => v >= 1 && v <= 1000, "La cantidad mínima debe estar entre 1 y 1000"),

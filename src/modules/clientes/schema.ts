@@ -8,10 +8,11 @@ const telefono = z
   .max(30, "El teléfono es demasiado largo")
   .regex(/^[0-9+()\-\s.]*$/, "El teléfono solo puede tener números, espacios y + - ( )")
   .nullish()
-  .transform((v) => (v === undefined ? undefined : v || null));
+  .transform((v) => (v === undefined ? undefined : v || null))
+  .optional();
 
 const limite = z
-  .number({ invalid_type_error: "El cupo debe ser un número" })
+  .number({ error: "El cupo debe ser un número" })
   .int("El cupo debe ser un número entero")
   .min(0, "El cupo no puede ser negativo")
   .max(MAX_INT, "El cupo es demasiado grande")
@@ -47,7 +48,7 @@ export type ListarClientesInput = z.infer<typeof listarClientesSchema>;
 
 export const abonoSchema = z.object({
   valor: entero("El abono").refine((v) => v > 0, "El abono debe ser mayor que cero"),
-  metodo: z.enum(METODOS_PAGO, { errorMap: () => ({ message: "Método de pago inválido" }) }),
+  metodo: z.enum(METODOS_PAGO, { error: "Método de pago inválido" }),
   nota: textoOpcional(200),
 });
 export type AbonoInput = z.infer<typeof abonoSchema>;

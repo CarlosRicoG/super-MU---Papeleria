@@ -9,7 +9,7 @@ export const crearCotizacionSchema = z.object({
   items: z
     .array(z.object({
       productId: idPositivo("Producto inválido"),
-      cantidad: z.number({ invalid_type_error: "La cantidad debe ser un número" }).int("La cantidad debe ser entera").positive("La cantidad debe ser mayor que cero").max(MAX_INT),
+      cantidad: z.number({ error: "La cantidad debe ser un número" }).int("La cantidad debe ser entera").positive("La cantidad debe ser mayor que cero").max(MAX_INT),
     }))
     .min(1, "Agrega al menos un producto")
     .max(200, "Máximo 200 líneas"),

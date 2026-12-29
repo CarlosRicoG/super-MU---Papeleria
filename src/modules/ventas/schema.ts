@@ -3,12 +3,12 @@ import { METODOS_VENTA } from "@/lib/metodos";
 import { MAX_INT, entero, idPositivo } from "@/lib/zod-utils";
 
 const cantidad = (nombre: string) =>
-  z.number({ invalid_type_error: `${nombre} debe ser un número`, required_error: `${nombre} es obligatoria` })
+  z.number({ error: (i) => (i.input === undefined ? `${nombre} es obligatoria` : `${nombre} debe ser un número`) })
     .int(`${nombre} debe ser un número entero`)
     .positive(`${nombre} debe ser mayor que cero`)
     .max(MAX_INT, `${nombre} es demasiado grande`);
 
-const metodo = z.enum(METODOS_VENTA, { errorMap: () => ({ message: "Método de pago inválido" }) });
+const metodo = z.enum(METODOS_VENTA, { error: "Método de pago inválido" });
 
 export const crearVentaSchema = z.object({
   items: z

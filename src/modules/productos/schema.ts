@@ -24,7 +24,7 @@ const campos = z.object({
   marca: textoOpcional(60),
   descripcion: textoOpcional(500),
   imagenUrl: textoOpcional(300),
-  tipo: z.enum(["VENTA", "INSUMO"], { errorMap: () => ({ message: "Tipo inválido" }) }),
+  tipo: z.enum(["VENTA", "INSUMO"], { error: "Tipo inválido" }),
   precioCompra: entero("El precio de compra"),
   precioVenta: entero("El precio de venta"),
   stockMinimo: entero("El stock mínimo"),

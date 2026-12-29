@@ -26,11 +26,11 @@ const observacion = z.string().trim().min(3, "Escribe una observación (mínimo 
 export const ajusteManualSchema = z
   .object({
     productId: idPositivo("Elige un producto"),
-    tipo: z.enum(["ENTRADA", "SALIDA"], { errorMap: () => ({ message: "Tipo inválido" }) }),
+    tipo: z.enum(["ENTRADA", "SALIDA"], { error: "Tipo inválido" }),
     motivo: z.enum(["AJUSTE_POSITIVO", "AJUSTE_NEGATIVO", "DANADO", "PERDIDO", "CONSUMO_INTERNO", "DEVOLUCION_PROVEEDOR"], {
-      errorMap: () => ({ message: "Motivo inválido" }),
+      error: "Motivo inválido",
     }),
-    cantidad: z.number({ invalid_type_error: "La cantidad debe ser un número" }).int("La cantidad debe ser un número entero").positive("La cantidad debe ser mayor que cero").max(2_000_000_000, "La cantidad es demasiado grande"),
+    cantidad: z.number({ error: "La cantidad debe ser un número" }).int("La cantidad debe ser un número entero").positive("La cantidad debe ser mayor que cero").max(2_000_000_000, "La cantidad es demasiado grande"),
     observacion,
   })
   .refine((d) => (MOTIVOS_MANUALES[d.tipo] as readonly string[]).includes(d.motivo), {
