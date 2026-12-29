@@ -40,6 +40,7 @@ export const MENU: SeccionMenu[] = [
       { label: "Caja actual", href: "/caja", permiso: "caja.operar" },
       { label: "Gastos", href: "/caja/gastos", permiso: "gastos.gestionar" },
       { label: "Cierres", href: "/caja/cierres", permiso: "caja.operar" },
+      { label: "Conciliación", href: "/caja/conciliacion", permiso: "caja.operar" },
     ],
   },
   { id: "reportes", label: "Reportes", icono: "reportes", items: [{ label: "Reportes", href: "/reportes", permiso: "reportes.ver" }] },
