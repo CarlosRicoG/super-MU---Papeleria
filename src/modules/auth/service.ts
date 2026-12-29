@@ -2,6 +2,7 @@ import { ApiError } from "@/lib/api";
 import { registrarAuditoria } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { hashPassword, verifyPassword } from "@/lib/hash";
+import { excedido, limpiarFallos, registrarFallo } from "@/lib/limite-intentos";
 import { firmarToken } from "@/lib/token";
 
 const MAX_INTENTOS = 5;
@@ -11,7 +12,14 @@ const MENSAJE_CREDENCIALES = "Correo o contraseña incorrectos";
 /** El usuario cambia su propia contraseña: exige la actual y no admite repetirla. */
 export async function cambiarPassword(userId: number, actual: string, nueva: string) {
   const user = await db.user.findUniqueOrThrow({ where: { id: userId } });
-  if (!(await verifyPassword(actual, user.passwordHash))) throw new ApiError(400, "La contraseña actual no es correcta");
+  // Con una sesión robada no se puede adivinar la contraseña actual a fuerza bruta.
+  if (excedido(`pw:${userId}`)) throw new ApiError(429, "Demasiados intentos. Espera unos minutos");
+  if (!(await verifyPassword(actual, user.passwordHash))) {
+    registrarFallo(`pw:${userId}`);
+    await registrarAuditoria(db, { userId, accion: "LOGIN_FALLIDO", entidad: "User", entidadId: userId, detalle: { motivo: "cambio de contraseña" } });
+    throw new ApiError(400, "La contraseña actual no es correcta");
+  }
+  limpiarFallos(`pw:${userId}`);
   if (actual === nueva) throw new ApiError(400, "La nueva contraseña debe ser distinta de la actual");
   await db.user.update({ where: { id: userId }, data: { passwordHash: await hashPassword(nueva), sesionesDesde: new Date() } });
   await registrarAuditoria(db, { userId, accion: "PASSWORD_CAMBIADA", entidad: "User", entidadId: userId });
@@ -42,7 +50,9 @@ export async function iniciarSesion(emailCrudo: string, password: string) {
       data: { intentosFallidos: { increment: 1 } },
       select: { intentosFallidos: true },
     });
+    await registrarAuditoria(db, { userId: user.id, accion: "LOGIN_FALLIDO", entidad: "User", entidadId: user.id, detalle: { intentos: intentosFallidos } });
     if (intentosFallidos >= MAX_INTENTOS) {
+      await registrarAuditoria(db, { userId: user.id, accion: "CUENTA_BLOQUEADA", entidad: "User", entidadId: user.id, detalle: { minutos: BLOQUEO_MINUTOS } });
       await db.user.update({
         where: { id: user.id },
         data: { intentosFallidos: 0, bloqueadoHasta: new Date(Date.now() + BLOQUEO_MINUTOS * 60_000) },

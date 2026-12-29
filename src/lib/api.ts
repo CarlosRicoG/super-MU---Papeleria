@@ -13,9 +13,28 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Defensa extra contra CSRF (además de SameSite=Lax): una petición que cambia datos y trae un `Origin`
+ * de otro sitio se rechaza. Sin `Origin` (herramientas, pruebas) se deja pasar: no la manda un navegador cruzado.
+ */
+export function verificarOrigen(req: NextRequest) {
+  if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return;
+  const origen = req.headers.get("origin");
+  if (!origen) return;
+  const propio = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
+  let host = "";
+  try {
+    host = new URL(origen).host;
+  } catch {
+    /* origen ilegible: se rechaza abajo */
+  }
+  if (!propio || host !== propio.split(",")[0].trim()) throw new ApiError(403, "Origen no permitido");
+}
+
 export function conApi<A extends unknown[]>(handler: (req: NextRequest, ...args: A) => Promise<Response>) {
   return async (req: NextRequest, ...args: A): Promise<Response> => {
     try {
+      verificarOrigen(req);
       return await handler(req, ...args);
     } catch (e) {
       if (e instanceof ApiError) return NextResponse.json({ error: e.message }, { status: e.status });
