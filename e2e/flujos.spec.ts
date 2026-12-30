@@ -61,7 +61,7 @@ test.describe("venta de punta a punta", () => {
   test("las pantallas nuevas cargan sin errores", async ({ page }) => {
     const errores: string[] = [];
     page.on("pageerror", (e) => errores.push(e.message));
-    for (const ruta of ["/ventas/clientes", "/ventas/cotizaciones", "/inventario/promociones", "/inventario/kits", "/caja/conciliacion", "/etiquetas", "/caja/cierres", "/inventario/conteo", "/inventario/margenes", "/admin/seguridad"]) {
+    for (const ruta of ["/ventas/clientes", "/ventas/cotizaciones", "/inventario/promociones", "/inventario/kits", "/caja/conciliacion", "/etiquetas", "/caja/cierres", "/inventario/conteo", "/ventas/cobranza", "/inventario/margenes", "/admin/seguridad"]) {
       const res = await page.goto(ruta);
       expect(res?.status(), ruta).toBeLessThan(400);
       await expect(page.locator("h1").first(), ruta).toBeVisible();

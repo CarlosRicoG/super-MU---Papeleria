@@ -13,6 +13,7 @@ export const MENU: SeccionMenu[] = [
       { label: "Historial", href: "/ventas", permiso: "ventas.ver_propias" },
       { label: "Cotizaciones", href: "/ventas/cotizaciones", permiso: "ventas.crear" },
       { label: "Clientes y fiados", href: "/ventas/clientes", permiso: "clientes.gestionar" },
+      { label: "Cobranza", href: "/ventas/cobranza", permiso: "clientes.gestionar" },
     ],
   },
   {
