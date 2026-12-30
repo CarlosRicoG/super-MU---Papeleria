@@ -22,6 +22,7 @@ export const MENU: SeccionMenu[] = [
       { label: "Movimientos", href: "/inventario/movimientos", permiso: "inventario.gestionar" },
       { label: "Alertas", href: "/inventario/alertas", permiso: "inventario.gestionar" },
       { label: "Conteo físico", href: "/inventario/conteo", permiso: "inventario.gestionar" },
+      { label: "Márgenes y precios", href: "/inventario/margenes", permiso: "productos.editar" },
       { label: "Kits y packs", href: "/inventario/kits", permiso: "productos.editar" },
       { label: "Promociones", href: "/inventario/promociones", permiso: "productos.editar" },
       { label: "Etiquetas", href: "/etiquetas", permiso: "productos.ver" },
