@@ -1,6 +1,6 @@
-// Super MU es un sistema administrativo: hoy existe un único rol, ADMIN.
-// El mapa rol -> permisos se mantiene para poder añadir roles más adelante sin tocar el resto.
-export const ROLES = ["ADMIN"] as const;
+// ADMIN lo puede todo. CAJERO atiende el mostrador: vende, cobra fiados, ve el catálogo y opera su caja,
+// pero no anula ventas, no ve costos ni reportes y sus descuentos manuales tienen tope (LIMITE_DESCUENTO_CAJERO).
+export const ROLES = ["ADMIN", "CAJERO"] as const;
 export type RolNombre = (typeof ROLES)[number];
 
 export const PERMISOS = [
@@ -11,6 +11,7 @@ export const PERMISOS = [
   "ventas.anular",
   "clientes.gestionar",
   "productos.ver",
+  "productos.consultar",
   "productos.editar",
   "inventario.gestionar",
   "compras.gestionar",
@@ -23,12 +24,17 @@ export const PERMISOS = [
 ] as const;
 export type Permiso = (typeof PERMISOS)[number];
 
+/** Descuento manual máximo (% del subtotal) que puede dar un cajero sin que lo autorice un administrador. */
+export const LIMITE_DESCUENTO_CAJERO = 10;
+
 const POR_ROL: Record<RolNombre, readonly Permiso[]> = {
   ADMIN: PERMISOS,
+  CAJERO: ["ventas.crear", "ventas.ver_propias", "clientes.gestionar", "productos.consultar", "caja.operar"],
 };
 
 export const ETIQUETA_ROL: Record<string, string> = {
   ADMIN: "Administrador",
+  CAJERO: "Cajero",
 };
 
 export function permisosDe(rol: string): Permiso[] {

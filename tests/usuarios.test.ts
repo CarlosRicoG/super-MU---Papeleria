@@ -32,7 +32,7 @@ describe("permisos de /api/users y /api/roles", () => {
     const admin = await crearUsuario("ADMIN");
     const res = await roles(peticion("/api/roles", { cookie: await cookieDe(admin) }));
     const { roles: lista } = await res.json();
-    expect(lista.map((r: { nombre: string }) => r.nombre)).toEqual(["ADMIN"]);
+    expect(lista.map((r: { nombre: string }) => r.nombre)).toEqual(["ADMIN", "CAJERO"]);
   });
 });
 

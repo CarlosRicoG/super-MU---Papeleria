@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { ApiError } from "@/lib/api";
 import { registrarAuditoria } from "@/lib/audit";
 import { db } from "@/lib/db";
+import { LIMITE_DESCUENTO_CAJERO } from "@/lib/permisos";
 import { finDelDia, inicioDelDia } from "@/lib/zod-utils";
 import { validarEfectivo } from "@/modules/caja/service";
 import { calcularPromos } from "@/lib/promos";
@@ -49,7 +50,7 @@ export async function listarVentas(f: ListarVentasInput, soloUsuarioId?: number)
   return { items, total, page: f.page, pageSize: f.pageSize, totalVendido: suma._sum.total ?? 0, gananciaTotal: suma._sum.ganancia ?? 0 };
 }
 
-export async function crearVenta(actorId: number, input: CrearVentaInput) {
+export async function crearVenta(actorId: number, input: CrearVentaInput, rol?: string) {
   const ids = input.items.map((i) => i.productId);
   if (new Set(ids).size !== ids.length) throw new ApiError(400, "Hay un producto repetido: junta las cantidades en una sola línea");
 
@@ -89,6 +90,9 @@ export async function crearVenta(actorId: number, input: CrearVentaInput) {
       lineas.map((l) => ({ productId: l.productId, categoryId: porId.get(l.productId)!.categoryId, cantidad: l.cantidad, precio: l.precioUnitario })),
     );
     if (input.descuento > subtotal - promo.total) throw new ApiError(400, "El descuento no puede ser mayor que el subtotal");
+    if (rol === "CAJERO" && input.descuento > (subtotal * LIMITE_DESCUENTO_CAJERO) / 100) {
+      throw new ApiError(403, `Un cajero puede dar hasta ${LIMITE_DESCUENTO_CAJERO}% de descuento. Pide autorización a un administrador`);
+    }
     const descuentoTotal = input.descuento + promo.total;
     const total = subtotal - descuentoTotal;
     if (total <= 0) throw new ApiError(400, "El total de la venta debe ser mayor que cero");

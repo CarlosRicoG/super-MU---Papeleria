@@ -89,3 +89,30 @@ test.describe("app instalable (PWA)", () => {
     expect(claves.some((p) => p.startsWith("/api/"))).toBe(false);
   });
 });
+
+test.describe("rol cajero", () => {
+  test("el administrador crea un cajero que vende pero no entra a lo administrativo", async ({ page, browser }) => {
+    await entrar(page);
+    const roles = await (await page.request.get("/admin/usuarios")).text();
+    // Los roles viajan en la propia pantalla de usuarios (JSON escapado dentro del HTML)
+    const idCajero = Number(/\\"id\\":(\d+),\\"nombre\\":\\"CAJERO\\"/.exec(roles)?.[1]);
+    expect(idCajero).toBeGreaterThan(0);
+    const correo = `cajero${Date.now()}@e2e.test`;
+    const creado = await page.request.post("/api/users", { data: { nombre: "Cajero E2E", email: correo, password: "CajeroE2E-2026", roleId: idCajero } });
+    expect(creado.status()).toBe(201);
+
+    const ctx = await browser.newContext();
+    const p2 = await ctx.newPage();
+    await p2.goto("/login");
+    await p2.getByLabel("Correo").fill(correo);
+    await p2.locator("#password").fill("CajeroE2E-2026");
+    await p2.getByRole("button", { name: /entrar|ingresar|iniciar/i }).click();
+    await expect(p2).toHaveURL(/\/ventas\/nueva/);
+    await p2.goto("/admin/usuarios");
+    await expect(p2).not.toHaveURL(/admin\/usuarios/);
+    await p2.goto("/reportes");
+    await expect(p2).not.toHaveURL(/\/reportes/);
+    expect((await p2.request.get("/api/reports/ventas")).status()).toBe(403);
+    await ctx.close();
+  });
+});

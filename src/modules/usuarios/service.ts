@@ -3,6 +3,7 @@ import { ApiError } from "@/lib/api";
 import { registrarAuditoria } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { hashPassword } from "@/lib/hash";
+import { ROLES } from "@/lib/permisos";
 import { normalizarEmail } from "@/modules/auth/service";
 import type { ActualizarUsuarioInput, CrearUsuarioInput } from "./schema";
 
@@ -17,7 +18,11 @@ export const usuarioSelect = {
 
 export const listarUsuarios = () => db.user.findMany({ select: usuarioSelect, orderBy: { nombre: "asc" } });
 
-export const listarRoles = () => db.role.findMany({ orderBy: { id: "asc" } });
+/** Garantiza que existan todos los roles del sistema (una base creada antes de agregar un rol lo recibe aquí). */
+export async function listarRoles() {
+  for (const nombre of ROLES) await db.role.upsert({ where: { nombre }, update: {}, create: { nombre } });
+  return db.role.findMany({ orderBy: { id: "asc" } });
+}
 
 export async function crearUsuario(actorId: number, input: CrearUsuarioInput) {
   const email = normalizarEmail(input.email);

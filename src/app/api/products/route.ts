@@ -1,13 +1,16 @@
 import { NextResponse } from "next/server";
 import { conApi, leerJson } from "@/lib/api";
 import { requireUser } from "@/lib/guard";
+import { sinCostos } from "@/lib/costos";
+import { tienePermiso } from "@/lib/permisos";
 import { crearProductoSchema, listarProductosSchema } from "@/modules/productos/schema";
 import { crearProducto, listarProductos } from "@/modules/productos/service";
 
 export const GET = conApi(async (req) => {
-  await requireUser(req, "productos.ver");
+  const u = await requireUser(req, "productos.consultar");
   const filtros = listarProductosSchema.parse(Object.fromEntries(req.nextUrl.searchParams));
-  return NextResponse.json(await listarProductos(filtros));
+  const datos = await listarProductos(filtros);
+  return NextResponse.json(tienePermiso(u.role.nombre, "productos.ver") ? datos : sinCostos(datos));
 });
 
 export const POST = conApi(async (req) => {

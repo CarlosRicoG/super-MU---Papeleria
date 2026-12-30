@@ -5,7 +5,7 @@ import { crearCategoriaSchema } from "@/modules/categorias/schema";
 import { crearCategoria, listarCategorias } from "@/modules/categorias/service";
 
 export const GET = conApi(async (req) => {
-  await requireUser(req, "productos.ver");
+  await requireUser(req, "productos.consultar");
   return NextResponse.json({ categories: await listarCategorias() });
 });
 
