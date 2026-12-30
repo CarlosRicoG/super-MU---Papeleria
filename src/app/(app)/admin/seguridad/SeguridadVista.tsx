@@ -10,6 +10,8 @@ import { Card } from "@/components/ui/card";
 import { llamarApi } from "@/lib/cliente";
 import { fechaHora } from "@/lib/fechas";
 import { cn } from "@/lib/utils";
+import type { ControlVentas } from "@/modules/seguridad/control-ventas";
+import { formatCOP } from "@/lib/money";
 import type { ResumenSeguridad } from "@/modules/seguridad/service";
 
 // Tras pasar por JSON las fechas llegan como texto.
@@ -26,7 +28,9 @@ const EVENTO: Record<string, string> = {
 };
 const GRAVES = new Set(["LOGIN_FALLIDO", "CUENTA_BLOQUEADA", "SESIONES_CERRADAS"]);
 
-export function SeguridadVista({ resumen: r }: { resumen: Resumen }) {
+type Control = Omit<ControlVentas, "sospechosas"> & { sospechosas: (Omit<ControlVentas["sospechosas"][number], "fecha"> & { fecha: string })[] };
+
+export function SeguridadVista({ resumen: r, control: c }: { resumen: Resumen; control: Control }) {
   const router = useRouter();
   const [ocupado, setOcupado] = useState(false);
 
@@ -74,6 +78,34 @@ export function SeguridadVista({ resumen: r }: { resumen: Resumen }) {
           ))}
         </Card>
       )}
+
+      <Card className="rounded-2xl p-5">
+        <h2 className="font-bold">Control de ventas (últimos {c.dias} días)</h2>
+        <p className="mb-3 text-xs text-muted-foreground">Descuentos, anulaciones y devoluciones por persona. Lo normal es que sean pocos y parecidos entre sí: si alguien se sale mucho, pregunta por qué.</p>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="text-left text-xs text-muted-foreground"><tr><th className="py-2">Persona</th><th className="text-right">Ventas</th><th className="text-right">Vendido</th><th className="text-right">Descuentos</th><th className="text-right">Anuladas</th><th className="text-right">Devoluciones</th></tr></thead>
+            <tbody>
+              {c.usuarios.length === 0 && <tr><td colSpan={6} className="py-4 text-center text-muted-foreground">Sin ventas en el período</td></tr>}
+              {c.usuarios.map((u) => (
+                <tr key={u.usuario} className="border-t">
+                  <td className="py-2 font-medium">{u.usuario}</td><td className="text-right tabular-nums">{u.ventas}</td><td className="text-right tabular-nums">{formatCOP(u.vendido)}</td>
+                  <td className={cn("text-right tabular-nums", u.pctDescuento >= 10 && "font-semibold text-destructive")}>{formatCOP(u.descuento)} ({u.pctDescuento}%)</td>
+                  <td className="text-right tabular-nums">{u.anuladas} · {formatCOP(u.valorAnulado)}</td><td className="text-right tabular-nums">{u.devoluciones} · {formatCOP(u.reembolsado)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {c.sospechosas.length > 0 && (
+          <div className="mt-4 border-t pt-3">
+            <p className="mb-2 text-sm font-semibold">Ventas con descuento de {c.umbral}% o más</p>
+            {c.sospechosas.map((s) => (
+              <p key={s.id} className="flex justify-between gap-2 py-1 text-sm"><span>Venta #{s.nro} · {s.usuario} · {fechaHora(s.fecha)}</span><span className="font-semibold text-destructive tabular-nums">{s.pct}% ({formatCOP(s.descuento)})</span></p>
+            ))}
+          </div>
+        )}
+      </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="rounded-2xl p-5">
